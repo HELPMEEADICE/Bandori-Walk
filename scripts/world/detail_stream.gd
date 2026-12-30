@@ -118,6 +118,7 @@ func _plan(at:Vector3,velocity:Vector3,forward:Vector3,initial:bool)->void:
 	wanted.sort_custom(func(a,b):return a.score<b.score)
 	if not oldest.is_empty():
 		active.erase(oldest.path)
+		oldest.root.visible=false
 		oldest.root.queue_free()
 		oldest.erase("root")
 		oldest.erase("instances")
@@ -152,6 +153,7 @@ func _run(budget:int)->void:
 		used+=int(p.bytes)
 	while pending.size()+building.size()<5 and not wanted.is_empty():
 		var p:Dictionary=wanted.pop_front()
+		if p.stage!=0 or pending.has(p.path) or active.has(p.path):continue
 		if ResourceLoader.load_threaded_request(p.path,"",false,ResourceLoader.CACHE_MODE_IGNORE)!=OK:
 			_failed(p)
 			continue

@@ -2023,3 +2023,33 @@ msgstr "상주 / 전체 · 읽기 → 생성"
 
 msgid "STAT_CACHE_DETAIL"
 msgstr "원본 / 해제 / 실패"
+
+msgid "INSPECT_16"
+msgstr "역방향 깊이 버퍼"
+
+msgid "INSPECT_17"
+msgstr "깊이 정밀도 지도"
+
+msgid "INSPECT_18"
+msgstr "로그 거리"
+
+msgid "INSPECT_19"
+msgstr "동일 평면 후보"
+
+msgid "INSPECT_20"
+msgstr "중복 인스턴스"
+
+msgid "CMD_Z_NEXT"
+msgstr "다음 검사 지점으로 이동"
+
+msgid "Z_EMPTY"
+msgstr "해당 기록이 없습니다"
+
+msgid "INSPECT_21"
+msgstr "오브젝트 및 인스턴스 ID"
+
+msgid "INSPECT_22"
+msgstr "예상 LOD 단계"
+
+msgid "INSPECT_23"
+msgstr "동작 재투영 오차"

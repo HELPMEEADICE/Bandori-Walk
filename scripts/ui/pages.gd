@@ -9,7 +9,7 @@ var _clock_dirty := false
 var _forecast_id := -1
 
 const TIMES := [5.5, 7.5, 10.0, 12.0, 14.5, 16.5, 17.5, 19.0, 21.0, 0.0]
-const MODES := ["normal", "wireframe", "unshaded", "normals", "depth", "materials", "uv", "collision", "interaction", "zones", "bounds", "lod", "transparent", "lights", "probes", "gi"]
+const MODES := ["normal", "wireframe", "unshaded", "normals", "depth", "materials", "uv", "collision", "interaction", "zones", "bounds", "lod", "transparent", "lights", "probes", "gi", "raw_depth", "precision", "distance", "conflicts", "duplicates", "object_id", "lod_estimate", "velocity_error"]
 const ACTION_KEYS := {"move_forward":"forward", "move_back":"backward", "move_backward":"backward", "move_left":"left", "move_right":"right", "back":"backward", "run":"sprint", "use":"interact", "torch":"flashlight", "light":"flashlight", "photo":"screenshot", "toggle_fullscreen":"fullscreen", "toggle_debug":"debug", "toggle_pause":"pause"}
 
 func populate() -> void:
@@ -603,6 +603,7 @@ func _inspector_page() -> void:
 			names.append(tr("INSPECT_" + str(i)))
 			indexes.append(i)
 	tiles("inspector", names, indexes)
+	action("z_next")
 	fold("overlays")
 	toggle("show_collisions")
 	toggle("show_interactions")

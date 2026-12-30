@@ -77,6 +77,16 @@ func _decode(school:String, minimal:bool) -> Dictionary:
 			if not walls.is_empty() and walls.size()%36==0:
 				data.wall_vertices=walls.to_vector3_array()
 				data.wall_indices=PackedInt32Array(range(data.wall_vertices.size()))
+	# A patch is valid only for the precise page layout that was scanned.
+	var patch:=folder+"depth.bw"
+	if data.has("pages") and FileAccess.file_exists(patch) and not "--baseline016" in OS.get_cmdline_user_args():
+		var info=JSON.parse_string(FileAccess.get_file_as_string(patch))
+		if info is Dictionary and info.get("paths") is Dictionary and info.get("source")==FileAccess.get_sha256(folder+"stream.bw") and info.paths.values().all(func(p):return ResourceLoader.exists(p)):
+			for i in data.banks.size():
+				data.banks[i]=info.paths.get(data.banks[i],data.banks[i])
+			for page in data.pages:
+				page.path=info.paths.get(page.path,page.path)
+		else:push_warning("Skipped stale depth patch "+school)
 	return {"source":data,"roof":roof}
 
 func _update(value:float) -> void:

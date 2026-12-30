@@ -31,6 +31,7 @@ layout(push_constant, std430) uniform Params {
 	vec4 finish;   // sharpening, vignette, flare, visible solar intensity
 	vec4 sun;      // screen UV, projection scale, reversed-Z projection coefficient
 	mat4 previous_from_current;
+	vec4 diagnostic;
 } pc;
 shared float sun_visibility;
 vec3 neutral(vec3 v) {
@@ -172,6 +173,24 @@ void main() {
 	barrier();
 	if(any(greaterThanEqual(p,size))) return;
 	vec2 uv=(vec2(p)+.5)/vec2(size);
+	if(pc.diagnostic.x>0.) {
+		float z=texelFetch(z_buffer,p,0).r;
+		float denom=max(z+pc.sun.w,1.e-10);
+		float metres=pc.diagnostic.y/denom;
+		float ulp=uintBitsToFloat(floatBitsToUint(z)+1u)-z;
+		float step_um=1.e6*metres*ulp/denom;
+		vec3 col=vec3(z);
+		if(pc.diagnostic.x==2.) col=mix(vec3(.015,.12,.52),vec3(1.,.09,.01),clamp(log2(1.+step_um)/5.,0.,1.));
+		if(pc.diagnostic.x==4.) {
+			vec4 prev=pc.previous_from_current*vec4(uv*2.-1.,z,1.);
+			vec2 expected=prev.xy/max(prev.w,1.e-6)*.5+.5-uv;
+			vec2 motion=texelFetch(velocity,p,0).xy;
+			col=vec3(smoothstep(0.75,5.,length((expected-motion)*vec2(size))),min(1.,length(motion*vec2(size))*.05),0.);
+		}
+		if(pc.diagnostic.x==3.) col=vec3(log2(1.+metres)/10.);
+		imageStore(surface,p,vec4(z>0.?col:vec3(0.),1.));
+		return;
+	}
 	vec4 hdr=texelFetch(scene,p,0);
 	float blurred;
 	vec3 color=resolve_motion(p,uv,vec2(size),hdr.rgb,blurred);
@@ -197,6 +216,12 @@ var _meter: RID
 var _unit_meter: RID
 var _guard:=Mutex.new()
 var _params:=PackedFloat32Array([1.,1.,1.,0.,0.,0.,0.,0.])
+var diagnostic:=0:
+	set(value):
+		_guard.lock()
+		diagnostic=value
+		_guard.unlock()
+var _logged_depth:=false
 var _solar:=Vector3.UP
 var _last_target: RID
 var _last_size:=Vector2i.ZERO
@@ -247,7 +272,8 @@ func set_grade(exposure:float, gamma:float) -> void:
 # Projection and pose are read from RenderData for each view, including photo captures.
 func configure(settings:Dictionary, neutral:bool, _camera:Camera3D, sun_dir:Vector3, sun_power:float) -> void:
 	var shutter:=clampf(settings.get("shutter",.2),0.,1.) if settings.get("motion_blur",true) else 0.
-	if needs_motion_vectors!=(shutter>0.):needs_motion_vectors=shutter>0.
+	var vectors:=shutter>0. or diagnostic==4
+	if needs_motion_vectors!=vectors:needs_motion_vectors=vectors
 	_guard.lock()
 	_params[2]=1. if neutral else 0.
 	_params[3]=shutter
@@ -284,8 +310,9 @@ func _render_callback(stage:int, data:RenderData) -> void:
 	_guard.lock()
 	var values:=_params.duplicate()
 	var solar:=_solar
+	var inspect:=diagnostic
 	_guard.unlock()
-	if not _meter.is_valid() and values[2]+values[3]+values[4]+values[5]+values[6]<=0.:return
+	if not inspect and not _meter.is_valid() and values[2]+values[3]+values[4]+values[5]+values[6]<=0.:return
 	var scene:=data.get_render_scene_data()
 	var pose:=scene.get_cam_transform()
 	var proj:=scene.get_cam_projection()
@@ -306,6 +333,7 @@ func _render_callback(stage:int, data:RenderData) -> void:
 	values.append_array([uv.x,uv.y,absf(proj.y.y),proj.z.z])
 	for col in [reprojection.x,reprojection.y,reprojection.z,reprojection.w]:
 		values.append_array([col.x,col.y,col.z,col.w])
+	values.append_array([float(inspect),proj.w.z,0.,0.])
 	_snapshot(buffers,size)
 	var cols:=ceili(size.x/8.)
 	var rows:=ceili(size.y/8.)
@@ -313,7 +341,12 @@ func _render_callback(stage:int, data:RenderData) -> void:
 		var color:=buffers.get_color_layer(layer)
 		var depth:=buffers.get_depth_layer(layer)
 		if not color.is_valid() or not depth.is_valid():continue
-		var motion:=buffers.get_velocity_layer(layer) if values[3]>0. else RID()
+		if not _logged_depth and OS.get_environment("ZTAG")!="":
+			_logged_depth=true
+			var raw:=buffers.get_depth_layer(layer,true) if buffers.get_msaa_3d()!=RenderingServer.VIEWPORT_MSAA_DISABLED else depth
+			print("ATTACHMENT ",_device.texture_get_format(raw).format," R32=",RenderingDevice.DATA_FORMAT_R32_SFLOAT)
+			print("DEPTH_PROBE ",_device.texture_get_format(depth).format," D32=",RenderingDevice.DATA_FORMAT_D32_SFLOAT," D32S8=",RenderingDevice.DATA_FORMAT_D32_SFLOAT_S8_UINT," ",proj)
+		var motion:=buffers.get_velocity_layer(layer) if values[3]>0. or inspect==4 else RID()
 		if not motion.is_valid():
 			values[3]=0.
 			motion=depth

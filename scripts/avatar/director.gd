@@ -220,6 +220,7 @@ func camera(dt:float)->void:
 	cam.transform=Transform3D.IDENTITY
 	var wanted:bool=cfg.third_person and body.mode==0 and model!=null
 	blend=move_toward(blend,1. if wanted else 0.,dt*3.2)
+	cam.near=lerpf(.02,.035,smoothstep(.6,1.,blend))
 	if blend<=0.:
 		if model:model.set_fade(0.)
 		follow=body.global_position

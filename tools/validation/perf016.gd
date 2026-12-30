@@ -79,7 +79,11 @@ func start(game):
 		actor.view_pitch.rotation.x=.17
 		var n:=60 if small else 160
 		await take("gate",n)
-		if "--first" in args:break
+		if "--first" in args:
+			var gate_file=FileAccess.open(dir+"data.json",FileAccess.WRITE)
+			gate_file.store_string(JSON.stringify(results))
+			gate_file.close()
+			break
 		host.set_value("free_camera",true)
 		host.photo.eye.position=Vector3(27.,54.,28.)
 		host.photo.eye.look_at(Vector3(-10.,0.,-58.),Vector3.UP)

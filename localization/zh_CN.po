@@ -2023,3 +2023,33 @@ msgstr "驻留 / 总数 · 读取 → 构建"
 
 msgid "STAT_CACHE_DETAIL"
 msgstr "源大小 / 淘汰 / 失败"
+
+msgid "INSPECT_16"
+msgstr "原始反向深度"
+
+msgid "INSPECT_17"
+msgstr "深度精度热力图"
+
+msgid "INSPECT_18"
+msgstr "对数视距"
+
+msgid "INSPECT_19"
+msgstr "共面候选"
+
+msgid "INSPECT_20"
+msgstr "重复实例"
+
+msgid "CMD_Z_NEXT"
+msgstr "飞到下一处问题坐标"
+
+msgid "Z_EMPTY"
+msgstr "本次扫描无此类记录"
+
+msgid "INSPECT_21"
+msgstr "对象与实例 ID"
+
+msgid "INSPECT_22"
+msgstr "估算 LOD 层级"
+
+msgid "INSPECT_23"
+msgstr "运动重投影误差"

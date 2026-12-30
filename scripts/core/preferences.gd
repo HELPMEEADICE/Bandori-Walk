@@ -57,7 +57,7 @@ const RANGES:={
 	"surface_detail":[0.,1.5],"refraction":[0.,1.],"coat":[0.,1.],"reflections":[0.,1.],
 	"ibl_weight":[0.,1.],"bounce":[0.,2.],"ao_strength":[0.,3.],"air_density":[0.,2.],"glow_gain":[0.,.5],
 	"meter_speed":[.2,6.],"quality":[0,5],"render_scale":[.5,2.],"msaa":[0,3],"anisotropy":[0,4],"shadow_quality":[0,3],"lod_bias":[.1,4.],"vegetation":[0.,1.],"view_distance":[40.,1000.],"glass_quality":[0,2],"water_quality":[0,2],"shader_quality":[0,2],"texture_filter":[0,2],"fps_limit":[0,540],
-	"head_bob":[0.,1.],"sensitivity":[.01,.5],"fov":[20.,115.],"step_height":[.05,.45],"eye_height":[.8,2.1],"gravity":[1.,30.],"jump_height":[.1,3.],"walk_speed":[.5,7.],"crouch_speed":[.25,4.],"sprint_speed":[1.,14.],"fly_speed":[.5,45.],"body_height":[1.2,2.2],"body_radius":[.18,.45],"ui_scale":[.7,1.6],"player_mode":[0,2],"inspector":[0,15],"focus_distance":[.1,250.]
+	"head_bob":[0.,1.],"sensitivity":[.01,.5],"fov":[20.,115.],"step_height":[.05,.45],"eye_height":[.8,2.1],"gravity":[1.,30.],"jump_height":[.1,3.],"walk_speed":[.5,7.],"crouch_speed":[.25,4.],"sprint_speed":[1.,14.],"fly_speed":[.5,45.],"body_height":[1.2,2.2],"body_radius":[.18,.45],"ui_scale":[.7,1.6],"player_mode":[0,2],"inspector":[0,23],"focus_distance":[.1,250.]
 }
 var values:Dictionary={}
 var defaults:Dictionary={}

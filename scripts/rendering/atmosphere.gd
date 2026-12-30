@@ -248,6 +248,7 @@ func set_inspector(mode) -> void:
 		match index:
 			11:_host.get_viewport().debug_draw=Viewport.DEBUG_DRAW_DISABLE_LOD
 			_:_host.get_viewport().debug_draw=Viewport.DEBUG_DRAW_DISABLED
+	if _neutral:_neutral.diagnostic={16:1,17:2,18:3,23:4}.get(index,0)
 	_mode=index if index in [2,3,4,5,6,12] else 0
 	refresh_scene()
 
@@ -488,7 +489,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	var neutral:=mapper==5 and _neutral!=null and post
 	if _neutral:
 		_incident.enabled=post
-		_neutral.enabled=post
+		_neutral.enabled=post or _neutral.diagnostic>0
 		var power:=sun.light_energy if sun.visible and daylight.y>0. else 0.
 		_incident.configure(_config,daylight,power,day)
 		_neutral.configure(_config,neutral,get_viewport().get_camera_3d(),daylight,power)

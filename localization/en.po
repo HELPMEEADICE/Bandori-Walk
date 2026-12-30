@@ -2023,3 +2023,33 @@ msgstr "Live / total · read → build"
 
 msgid "STAT_CACHE_DETAIL"
 msgstr "Source / evict / fail"
+
+msgid "INSPECT_16"
+msgstr "Raw reverse Z"
+
+msgid "INSPECT_17"
+msgstr "Depth precision"
+
+msgid "INSPECT_18"
+msgstr "Log distance"
+
+msgid "INSPECT_19"
+msgstr "Coplanar candidates"
+
+msgid "INSPECT_20"
+msgstr "Duplicate instances"
+
+msgid "CMD_Z_NEXT"
+msgstr "Fly to next finding"
+
+msgid "Z_EMPTY"
+msgstr "No matches in this scan"
+
+msgid "INSPECT_21"
+msgstr "Object and instance IDs"
+
+msgid "INSPECT_22"
+msgstr "Estimated LOD"
+
+msgid "INSPECT_23"
+msgstr "Motion reprojection error"

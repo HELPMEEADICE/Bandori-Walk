@@ -1,10 +1,18 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.6 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
+0.1.7 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.7 深度诊断与几何修复
+
+按 Del 打开「场景分析」，可查看反向深度、深度精度、对数视距、对象与实例 ID、估算 LOD 和运动重投影误差。「飞到下一处问题坐标」使用独立摄影机，保留玩家位置。共面候选与重复实例来自本地扫描快照。
+
+- [运行时采集](tools/validation/z17.gd)展开三校常驻网格和分页实例。[Rust 扫描器](tools/z17/scan.rs)在世界坐标建立 BVH，按平面距离、法线夹角和实际重叠面积筛选三角形对。
+- [几何修复](tools/z17/repair.py)从原有派生流生成局部补丁，保留上游工程。[场景回归](tools/validation/zviews.gd)覆盖三校 300 个机位，分别测试 TAA 开关。几何候选仍需结合实际视角判断，全场景与性能验收尚未完成。
+- [回归入口](tools/z17/pipeline.py)需要 Python、NumPy、Shapely 2.1 以上、Pillow、Rust 2021、FFmpeg 和 Godot 图形环境。另需本地校园包、中间流、对应的扫描基线、裁切记录及机位数据。可通过 GODOT_BIN 或 GODOT_EXE 指定引擎。补丁配方依赖源版本和批次编号，布局改变后应先复核对应关系。
 
 ## 0.1.6 场景管理与性能
 

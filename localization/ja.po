@@ -2023,3 +2023,33 @@ msgstr "常駐 / 全体 · 読込 → 生成"
 
 msgid "STAT_CACHE_DETAIL"
 msgstr "元サイズ / 解放 / 失敗"
+
+msgid "INSPECT_16"
+msgstr "逆深度バッファ"
+
+msgid "INSPECT_17"
+msgstr "深度精度マップ"
+
+msgid "INSPECT_18"
+msgstr "対数距離"
+
+msgid "INSPECT_19"
+msgstr "同一平面の候補"
+
+msgid "INSPECT_20"
+msgstr "重複インスタンス"
+
+msgid "CMD_Z_NEXT"
+msgstr "次の検査地点へ飛ぶ"
+
+msgid "Z_EMPTY"
+msgstr "該当する記録はありません"
+
+msgid "INSPECT_21"
+msgstr "オブジェクトとインスタンス ID"
+
+msgid "INSPECT_22"
+msgstr "推定 LOD レベル"
+
+msgid "INSPECT_23"
+msgstr "再投影誤差"

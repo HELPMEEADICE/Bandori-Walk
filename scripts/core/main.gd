@@ -39,7 +39,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.6 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.7 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -113,6 +113,7 @@ func before_unload(campus:Node3D) -> void:
 	if is_instance_valid(campus.motion):
 		manager.flags[campus.school]=campus.motion.modified.duplicate(true)
 	if is_instance_valid(inspector):
+		if inspector.has_method("restore"):inspector.restore()
 		inspector.queue_free()
 		inspector=null
 
@@ -132,6 +133,7 @@ func commit_trip(campus:Node3D) -> bool:
 	return true
 
 func _arrived(_key:String) -> void:
+	_review(settings.inspector)
 	overlay.close()
 	_input_mode()
 
@@ -268,7 +270,7 @@ func get_value(key:String) -> Variant:
 		"bookmarks":return travel.bookmarks()
 		"bindings":return preferences.key_labels()
 		"disabled_actions":return [] if is_instance_valid(manager.current) else ["reload","gate"]
-		"inspector_modes":return [0,2,3,4,5,6,9,11,12]
+		"inspector_modes":return [0,2,3,4,5,6,9,11,12,16,17,18,19,20,21,22,23]
 		"room_lights","building_lights":
 			var ids:=_indoor(key)
 			if ids.is_empty():return null
@@ -328,11 +330,28 @@ func set_value(key:String,value:Variant) -> void:
 			display.depth()
 			photo.change(clean)
 			_input_mode()
-		"inspector":atmosphere.set_inspector(clean)
+		"inspector":
+			atmosphere.set_inspector(clean)
+			_review(clean)
 		"focus_distance","dof":display.depth()
 		"language":overlay.refresh()
 	if get_tree().paused or key in ["quality","photo_ev","free_camera"]:atmosphere.refresh_scene()
 	if key not in Preferences.TRANSIENT:preferences.mark()
+
+func _review(mode:int):
+	if is_instance_valid(inspector):
+		if inspector.has_method("restore"):inspector.restore()
+		inspector.queue_free()
+		inspector=null
+	if mode in [21,22] and is_instance_valid(manager.current):
+		inspector=preload("res://scripts/debug/batch_review.gd").new()
+		manager.current.add_child(inspector)
+		inspector.setup(manager.current,mode)
+	if mode in [19,20] and is_instance_valid(manager.current):
+		inspector=preload("res://scripts/debug/depth_review.gd").new()
+		manager.current.add_child(inspector)
+		inspector.setup(manager.current,mode)
+		if inspector.rows.is_empty():overlay.toast("Z_EMPTY")
 
 func _reset(group:String) -> void:
 	match group:
@@ -350,6 +369,7 @@ func _reset(group:String) -> void:
 			if is_instance_valid(manager.current):
 				manager.current.apply_distance(settings.view_distance,settings.vegetation,settings.occlusion,settings.lod_bias)
 			atmosphere.set_inspector(0)
+			_review(0)
 		"reset_time":
 			for key in SETTINGS_TIME:set_value(key,preferences.defaults[key])
 		"reset_weather":
@@ -373,6 +393,10 @@ func perform(command:String,arg:Variant=null) -> void:
 			_input_mode()
 		"school":manager.request(arg)
 		"reload":manager.request(travel.school,true)
+		"z_next":
+			if manager.loading:return
+			if settings.inspector not in [19,20]:set_value("inspector",19)
+			if is_instance_valid(inspector):inspector.jump(self)
 		"gate":return_gate()
 		"quit":_quit()
 		"reset_all","reset_time","reset_weather","reset_lighting","reset_keys":_reset(command)
@@ -395,7 +419,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.6","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.7","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
