@@ -115,6 +115,8 @@ func mount(c):
 	campus=c
 	surface=Surface.new()
 	surface.setup(c)
+	surface.manager=host.atmosphere.weather
+	host.atmosphere.rain.canopy(surface.trees)
 	sources=Node3D.new()
 	add_child(sources)
 	c.motion.sound.connect(device)
@@ -175,6 +177,18 @@ func shot(id:String,pos:Vector3,db:float=0.,bus:String="Interaction",pitch:float
 	count(id)
 	return s
 
+func thunder(distance:float)->void:
+	if not is_instance_valid(campus):return
+	var s:=AudioStreamPlayer.new()
+	s.bus="Weather"
+	s.stream=sample("thunder","field")
+	s.pitch_scale=rng.randf_range(.84,1.04)
+	s.volume_linear=clampf(680./distance,.19,.84)
+	sources.add_child(s)
+	s.finished.connect(s.queue_free)
+	s.play()
+	count("thunder")
+
 func variant(mat:String)->String:
 	var pick=rng.randi_range(0,4)
 	if previous.get(mat)==pick:pick=(pick+1+rng.randi_range(0,3))%5
@@ -188,7 +202,7 @@ func foot(kind:String,side:float,run:float,duck:float,grade:float,impact:float):
 	if hit.is_empty() or hit.collider is AnimatableBody3D:return
 	p=hit.position
 	var mat=surface.finish(p,campus.collision_info(hit))
-	var wet=surface.water(p,host.atmosphere.weather.current)
+	var wet=surface.water(p,host.atmosphere.weather.current,mat,hit.normal.y)
 	var gain=-2.5+run*3.2-duck*8.
 	var rate=1.+run*.075-duck*.055
 	if kind=="jump":
@@ -202,6 +216,7 @@ func foot(kind:String,side:float,run:float,duck:float,grade:float,impact:float):
 		kind="up" if grade>0. else "down"
 		rate+=.05 if grade>0. else -.065
 		gain+=-.6 if grade>0. else 1.4
+	if wet=="puddle":host.atmosphere.footprint(p)
 	last_step=mat+" "+wet+" "+kind
 	count(kind)
 	shot(variant(mat),p,gain-(3. if wet=="puddle" else 0.),"Footsteps",rate)

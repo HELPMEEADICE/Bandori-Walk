@@ -6,6 +6,7 @@ const TRACK_TITLES := ["いつもの日常", "おつかれさま!", "デイタ�
 var _now_playing: Label
 var _clock_inputs: Array[LineEdit] = []
 var _clock_dirty := false
+var _forecast_id := -1
 
 const TIMES := [5.5, 7.5, 10.0, 12.0, 14.5, 16.5, 17.5, 19.0, 21.0, 0.0]
 const MODES := ["normal", "wireframe", "unshaded", "normals", "depth", "materials", "uv", "collision", "interaction", "zones", "bounds", "lod", "transparent", "lights", "probes", "gi"]
@@ -226,6 +227,13 @@ func _time_page() -> void:
 	toggle("freeze_time")
 	slider("time_scale", 0, 9000, 1, "×", 0)
 	indexed("season", "SEASON_", 4)
+	slider("year", 2000, 2099, 1, "", 0)
+	slider("month", 1, 12, 1, "", 0)
+	slider("date_day", 1, 31, 1, "", 0)
+	data(["sunrise", "sunset", "solar_angles", "moon_phase"])
+	slider("moon_offset", -1, 1, .01)
+	slider("moon_energy", 0, 3, .01)
+	slider("city_glow", 0, 3, .01)
 	fold("sun")
 	toggle("sun_manual")
 	if bool(read("sun_manual", true)):
@@ -239,6 +247,13 @@ func _time_page() -> void:
 
 func poll() -> void:
 	super()
+	if _forecast_id>=0 and page=="weather" and _forecast_id!=int(read("weather")):
+		_forecast_id=-1
+		ui.refresh()
+	for key in ["season","environment_quality"]:
+		if elements.has(key):
+			var menu:OptionButton=elements[key]
+			if not menu.get_popup().visible:menu.select(int(read(key)))
 	if is_instance_valid(_now_playing):
 		var playing := int(read("audio_now", -1))
 		_now_playing.text = TRACK_TITLES[playing] if playing >= 0 and playing < TRACK_TITLES.size() else tr("MENU_OFF")
@@ -268,24 +283,40 @@ func _set_time(hour: float) -> void:
 
 
 func _weather_page() -> void:
+	_forecast_id=int(read("weather"))
 	fold("presets")
 	var skies := []
-	for i in 8:
+	var order := [0,8,1,2,9,3,4,5,10,11,6,12,7]
+	var icons := []
+	for i in order:
 		skies.append(tr("WEATHER_" + str(i)))
-	tiles("weather", skies, range(8), Ink.WEATHER_ICONS)
+		icons.append(Ink.WEATHER_ICONS[i])
+	tiles("weather", skies, order, icons)
+	indexed("environment_quality", "QUALITY_", 4)
+	toggle("auto_weather")
+	slider("weather_period", 10, 1800, 1, "s", 0)
+	toggle("lightning")
+	slider("bolt_rate", .25, 3, .05, "×")
 	slider("transition", 0, 120, 0.1, "s", 1)
 	fold("sky")
+	slider("cloud_speed", 0, 8, .05, "×")
+	slider("cloud_shadow", 0, 1, .01, "%")
 	slider("cloud", 0, 1, 0.01, "%")
 	slider("fog_density", 0, 0.1, 0.0001, "", 4)
 	slider("sky_brightness", 0, 5, 0.01)
 	fold("rain")
+	data(["live_rain"])
 	slider("rain", 0, 1, 0.01, "%")
 	slider("rain_speed", 1, 50, 0.5, "m/s", 1)
 	toggle("rain_glass")
 	fold("wind")
+	slider("gusts", 0, 2, .01, "×")
 	slider("wind_direction", -180, 180, 1, "°", 0)
 	slider("wind_speed", 0, 50, 0.1, "m/s", 1)
 	fold("ground")
+	data(["live_film","live_pool"])
+	slider("air_temp", -10, 45, .5, "°C", 1)
+	slider("evaporation", 0, 8, .05, "×")
 	slider("wetness", 0, 1, 0.01, "%")
 	slider("puddles", 0, 1, 0.01, "%")
 	action("reset_weather", "RESET_WEATHER", "reset")

@@ -10,8 +10,8 @@ const Schools=preload("res://scripts/world/school_manager.gd")
 const Interactions=preload("res://scripts/interaction/interaction_manager.gd")
 const Travel=preload("res://scripts/core/travel.gd")
 const SCHOOL_KEYS:={KEY_1:0,KEY_2:1,KEY_3:2,KEY_KP_1:0,KEY_KP_2:1,KEY_KP_3:2}
-const SETTINGS_TIME:=["hour","auto_time","time_scale","sun_manual","sun_azimuth","sun_elevation","sun_energy","season","freeze_time"]
-const SETTINGS_WEATHER:=["weather","rain","rain_speed","wind_direction","wind_speed","cloud","fog_density","wetness","puddles","rain_glass","transition","freeze_weather"]
+const SETTINGS_TIME:=["year","month","date_day","moon_offset","moon_energy","city_glow","hour","auto_time","time_scale","sun_manual","sun_azimuth","sun_elevation","sun_energy","season","freeze_time"]
+const SETTINGS_WEATHER:=["auto_weather","weather_period","evaporation","air_temp","gusts","lightning","bolt_rate","cloud_speed","cloud_shadow","weather","rain","rain_speed","wind_direction","wind_speed","cloud","fog_density","wetness","puddles","rain_glass","transition","freeze_weather"]
 const SETTINGS_LIGHT:=["sun_enabled","sun_color","sun_energy","ambient_color","ambient_energy","exposure","temperature","indoor_lights","street_lights","windows_glow","shadows","shadow_distance","shadow_bias","indirect","reflection_probe","ssao","ssil","ssr","fog","glow","tonemap","sky_brightness"]
 var audio_mix=preload("res://scripts/audio/mixer.gd").new()
 var preferences:=Preferences.new()
@@ -34,7 +34,7 @@ var _closing:=false
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.2 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.3 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -58,6 +58,7 @@ func _ready() -> void:
 	atmosphere.process_mode=Node.PROCESS_MODE_PAUSABLE
 	add_child(atmosphere)
 	atmosphere.setup(self)
+	atmosphere.weather.restore(settings.weather_memory,preferences)
 	manager.name="SchoolManager"
 	add_child(manager)
 	manager.setup(self,player,atmosphere)
@@ -156,14 +157,21 @@ func _notification(what:int) -> void:
 		focusing=what==NOTIFICATION_APPLICATION_FOCUS_IN
 		_input_mode()
 
+func _save_environment()->void:
+	if testing or not is_instance_valid(atmosphere):return
+	var w=atmosphere.weather
+	settings.weather_memory=w.snapshot()
+	preferences.mark()
+	preferences.flush()
+
 func _quit() -> void:
 	_closing=true
-	preferences.flush()
+	_save_environment()
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	get_tree().quit()
 
 func _exit_tree() -> void:
-	preferences.flush()
+	if not _closing:_save_environment()
 
 func _process(delta:float) -> void:
 	preferences.tick(delta)
@@ -256,8 +264,11 @@ func set_value(key:String,value:Variant) -> void:
 	if key=="motion_preset":
 		for field in Preferences.MOTION:settings[field]=Preferences.MOTION[field][clean]
 		player.reset_view()
-	elif clean==settings[key] and key!="audio_track":return
+	elif clean==settings[key] and key not in ["audio_track","weather"]:return
 	settings[key]=clean
+	if key=="season":settings.month=[4,7,10,1][clean]
+	if key=="month":settings.season=[3,3,0,0,0,1,1,1,2,2,2,3][clean-1]
+	if key=="weather":atmosphere.weather.assign_preset(clean,settings)
 	if key in ["audio_mode","audio_track"]:audio_mix.score.change(key)
 	if key.begins_with("audio_") and overlay.is_open() and not audio_mix._ui.playing:audio_mix._ui.play()
 	if key=="quality":preferences.set_quality(clean)
@@ -340,7 +351,9 @@ func perform(command:String,arg:Variant=null) -> void:
 
 func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
-	var info:={"version":"0.1.2","godot":Engine.get_version_info().string,"school":travel.school,
+	var sun=atmosphere.weather.sky
+	var rain=atmosphere.weather.current
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.3","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,

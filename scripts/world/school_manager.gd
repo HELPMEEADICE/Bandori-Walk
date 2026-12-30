@@ -194,7 +194,7 @@ func _run(key:String) -> void:
 	if not host.commit_trip(campus):
 		_abort_current(key)
 		return
-	atmosphere.force_update()
+	atmosphere.refresh_scene()
 	_update(.99)
 	await get_tree().process_frame
 	campus.load_ms=Time.get_ticks_msec()-start
@@ -245,4 +245,3 @@ func _continue_load() -> void:
 
 func _exit_tree() -> void:
 	_drain()
-

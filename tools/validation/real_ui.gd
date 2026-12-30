@@ -10,9 +10,9 @@ const SIZES := [
 	Vector2i(1280,720), Vector2i(1366,768), Vector2i(1920,1080), Vector2i(2560,1440),
 	Vector2i(3840,2160), Vector2i(3440,1440), Vector2i(1024,700), Vector2i(1280,1024)
 ]
-const REPORT := "res://reports/audio/ui_actual"
-const IMAGES := "res://screenshots/audio/ui/"
-const FEATURED := {"zh_CN":"audio", "ja":"audio", "en":"audio", "ko":"audio"}
+const REPORT := "res://reports/weather/ui_actual"
+const IMAGES := "res://screenshots/weather/ui/"
+const FEATURED := {"zh_CN":"weather", "ja":"time", "en":"weather", "ko":"time"}
 
 var host: Node
 var ui: Overlay
@@ -400,10 +400,10 @@ func _check_audio_preferences() -> void:
 	# Use an isolated configuration file. Never replace the player's preferences.
 	var path := report_path.get_base_dir() + "/ui_audio_test.cfg"
 	var prefs = host.Preferences.new()
-	prefs.setup({}, true, path)
+	prefs.setup(host.Atmosphere.defaults(), true, path)
 	prefs.nodisk = false
 	var fixture := {
-		"audio_master": 93, "audio_ambience": 74, "audio_bgm": 0, "audio_weather": 100,
+		"year":2028, "month":2, "date_day":29, "weather":11, "auto_weather":true, "environment_quality":3, "evaporation":1.7, "audio_master": 93, "audio_ambience": 74, "audio_bgm": 0, "audio_weather": 100,
 		"audio_footsteps": 44, "audio_interaction": 62, "audio_ui": 15,
 		"audio_mode": 2, "audio_track": 3, "audio_reverb": false, "audio_debug": true,
 	}
@@ -411,9 +411,9 @@ func _check_audio_preferences() -> void:
 	prefs.mark()
 	prefs.flush()
 	var reloaded = host.Preferences.new()
-	reloaded.setup({}, false, path)
+	reloaded.setup(host.Atmosphere.defaults(), false, path)
 	for key in fixture:
-		_check(reloaded.values[key] == fixture[key], "audio persistence " + key)
+		_check(reloaded.values[key] == fixture[key], "settings persistence " + key)
 	_check(reloaded.validated("audio_bgm", NAN) == 80, "audio nonfinite input")
 	_check(reloaded.validated("audio_master", -10) == 0 and reloaded.validated("audio_ui", 101) == 100, "audio volume range")
 	_check(reloaded.validated("audio_mode", 99) == 4 and reloaded.validated("audio_track", 4) == 3, "audio playlist range")

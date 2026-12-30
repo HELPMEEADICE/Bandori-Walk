@@ -4,12 +4,15 @@ var campus:Node3D
 var trees:PackedVector3Array
 var doors:Dictionary
 var grid:Dictionary={}
+var basin:Image
+var manager
 var roof:Image
 var rect:Array
 var source:=""
 
 func setup(c:Node3D):
 	campus=c
+	basin=Image.create_from_data(1024,1024,false,Image.FORMAT_R8,FileAccess.get_file_as_bytes("res://assets/schools/"+c.school+"/basins.bw"))
 	var file=FileAccess.open_compressed("res://assets/audio/"+c.school+".bw",FileAccess.READ,FileAccess.COMPRESSION_ZSTD)
 	var data=file.get_var()
 	trees=data[1]
@@ -59,21 +62,19 @@ func finish(p:Vector3,box:Array)->String:
 	if "metal" in tag:return "metal"
 	return "concrete"
 
-# Same world-space patch function as climate.gdshaderinc / roof.gdshaderinc.
-func _hash(p:Vector2)->float:
-	var q=(Vector3(p.x,p.y,p.x)*Vector3(.1031,.103,.0973)).posmod(1.)
-	q+=Vector3.ONE*q.dot(Vector3(q.y,q.z,q.x)+Vector3.ONE*33.33)
-	return fposmod((q.x+q.y)*q.z,1.)
-
-func _noise(p:Vector2)->float:
-	var i=p.floor()
-	var t=p-i
-	t=t*t*(Vector2.ONE*3.-2.*t)
-	return lerpf(lerpf(_hash(i),_hash(i+Vector2.RIGHT),t.x),lerpf(_hash(i+Vector2.DOWN),_hash(i+Vector2.ONE),t.x),t.y)
-
-func water(pos:Vector3,climate:Dictionary)->String:
-	if climate.wetness<.16 or not exposed(pos):return ""
+# Matches the shader's projected sun samples and basin retention.
+func water(pos:Vector3,climate:Dictionary,material:String="",up:float=1.)->String:
+	if not exposed(pos) or manager==null:return ""
 	var uv=Vector2(pos.x,pos.z)
-	var patch=.64*_noise(uv*.87)+.36*_noise(uv*3.03)
-	var depth:float=climate.puddles
-	return "puddle" if depth*climate.wetness*smoothstep(.78-.58*depth,.96-.56*depth,patch)>.22 else "wet"
+	var grid=(uv-Vector2(rect[0],rect[1]))/Vector2(rect[2],rect[3])*1024.
+	var patch:float=.64*manager.noise(uv*.87)+.36*manager.noise(uv*3.03)+basin.get_pixelv(Vector2i(grid)).r-.502
+	var shade:float=manager.obscuration(pos)
+	var light:Vector3=manager.light_direction
+	for d in [1.5,3.,6.,12.]:
+		if not exposed(pos+light*d/maxf(.01,Vector2(light.x,light.z).length())):shade=1.
+	var film:=lerpf(climate.wetness,manager.shadow_film,shade)
+	if film<.16:return ""
+	var drain:float={"stone":.86,"grass":.08,"soil":.42,"gravel":.42}.get(material,1.)
+	var depth:=lerpf(climate.puddles,manager.shadow_pool,shade)*drain*smoothstep(.958,.999,up)
+	var pooled:=film*smoothstep(.12,.79,depth)*smoothstep(.89-.43*depth,.99-.43*depth,patch)
+	return "puddle" if pooled>.22 else "wet"

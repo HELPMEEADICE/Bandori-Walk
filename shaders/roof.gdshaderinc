@@ -94,22 +94,48 @@ vec2 bw_ring(vec2 p, float clock) {
 	return xy * ring / max(.032,r);
 }
 
+uniform sampler2D basin_map : filter_linear, repeat_disable;
+uniform int soil_kind = 0;
+float bw_shaded(vec3 p) {
+	vec3 ray=bw_sun.xyz/max(.01,length(bw_sun.xz));
+	float cover=bw_footprint(p);
+	for(int i=0;i<4;i++) {
+		vec3 q=p+ray*(1.5*exp2(float(i)));
+		cover=max(cover,smoothstep(.08,.72,bw_height(q.xz)-q.y));
+	}
+	return cover;
+}
+vec2 bw_step_wave(vec3 wp, vec4 hit) {
+	float age=bw_wind.z-hit.w;
+	if(hit.w<=0. || age<0. || age>1. || abs(wp.y-hit.y)>.092) return vec2(0.);
+	vec2 p=wp.xz-hit.xz;
+	float r=length(p);
+	float d=r-.64*age;
+	return p/max(.015,r)*cos(86.*d)*exp(-abs(d)*17.)*(1.-age);
+}
 void bw_moisture(vec3 wp, vec3 wn, float camera_distance, mat3 to_view, inout vec3 albedo, inout vec3 emission, inout vec3 normal, inout float spec, inout float rough) {
-	if (bw_conditions.y < .001 || wn.y < .32 || bw_roof.z < .01) return;
-	float exposed = bw_exposure(wp);
-	if (exposed < .01) return;
-	float wet = exposed*smoothstep(.32,.96,wn.y)*bw_conditions.y;
-	float patch = .64*bw_noise2(wp.xz*.87) + .36*bw_noise2(wp.xz*3.03);
-	float water = wet * smoothstep(.78 - .58*bw_conditions.z, .96 - .56*bw_conditions.z, patch)*bw_conditions.z;
-	float wet_swatch = wet*(.76+.24*patch);
-	albedo *= (1.-.31*wet_swatch-.08*water);
-	emission *= 1.-.27*wet_swatch;
-	rough = mix(rough, min(rough,.265), wet_swatch);
-	rough = mix(rough, .066, water);
-	spec = mix(spec, max(.56,spec), wet) + water*.18;
-	if (water > .015 && bw_conditions.x > .01 && bw_quality.w > .5 && camera_distance < 38.) {
-		float t = bw_wind.z;
-		vec2 rain = bw_ring(wp.xz*2.31,t*1.47) + bw_ring(wp.zx*3.55,t*1.06).yx;
-		normal = normalize(normal+to_view*vec3(rain.x,0.,rain.y)*water*bw_conditions.x*.22*(1.-smoothstep(9.,38.,camera_distance)));
+	if(max(bw_conditions.y,bw_reservoir.x)<.001 || wn.y<.32 || bw_roof.z<.01) return;
+	float exposed=bw_exposure(wp);
+	if(exposed<.01) return;
+	vec2 water_state=bw_conditions.yz;
+	if(distance(bw_reservoir.xy,water_state)>.001) water_state=mix(water_state,bw_reservoir.xy,bw_shaded(wp));
+	float wet=exposed*smoothstep(.32,.96,wn.y)*water_state.x;
+	float terrain=textureLod(basin_map,bw_world_uv(wp.xz),0.).r-.502;
+	float patch=.64*bw_weather(wp.xz*.87)+.36*bw_weather(wp.xz*3.03)+terrain;
+	float drain=soil_kind==3?.42:(soil_kind==4?.08:(soil_kind==2?.86:1.));
+	float depth=water_state.y*drain*smoothstep(.958,.999,wn.y);
+	float water=wet*smoothstep(.89-.43*depth,.99-.43*depth,patch)*smoothstep(.12,.79,depth);
+	float film=wet*(.68+.32*patch);
+	float dark=soil_kind==1?.46:(soil_kind==3?.53:(soil_kind==4?.22:.35));
+	albedo*=1.-dark*film-.29*water;
+	emission*=1.-.42*film-.25*water;
+	rough=mix(rough,min(rough,soil_kind>=3?.49:.33),film);
+	rough=mix(rough,.038,water);
+	spec=mix(spec,max(.51,spec),wet)+water*.43;
+	if(water>.008 && bw_quality.z>.5 && camera_distance<38.) {
+		float t=bw_wind.z;
+		vec2 rain=bw_ring(wp.xz*2.31,t*1.47)+bw_ring(wp.zx*3.55,t*1.06).yx;
+		vec2 slope=rain*bw_conditions.x*.155+(bw_step_wave(wp,bw_step_a)+bw_step_wave(wp,bw_step_b))*.34;
+		normal=normalize(normal+to_view*vec3(slope.x,0.,slope.y)*water*(1.-smoothstep(9.,38.,camera_distance)));
 	}
 }

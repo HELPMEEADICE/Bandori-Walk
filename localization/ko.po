@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.2\n"
+"Project-Id-Version: Bandori Walk 0.1.3\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -909,13 +909,13 @@ msgid "WEATHER_4"
 msgstr "비"
 
 msgid "WEATHER_5"
-msgstr "폭우"
+msgstr "강한 비"
 
 msgid "WEATHER_6"
 msgstr "비 갠 뒤"
 
 msgid "WEATHER_7"
-msgstr "안개"
+msgstr "짙은 안개"
 
 msgid "SET_CLOUD"
 msgstr "구름 양"
@@ -1344,7 +1344,7 @@ msgid "LIGHTING_NOTE"
 msgstr "개별 스위치, 방, 건물, 학교 전체 순서로 우선 적용합니다."
 
 msgid "SUN_AUTO_NOTE"
-msgstr "수동 설정을 켜면 태양의 방위각과 고도각을 변경할 수 있습니다."
+msgstr "도쿄 시간 기준입니다. 방위각은 북쪽에서 시계 방향입니다."
 
 msgid "TELEPORT_NOTE"
 msgstr "Godot 월드 좌표를 미터 단위로 입력하세요. 위쪽은 Y축입니다."
@@ -1669,3 +1669,87 @@ msgstr "점프"
 
 msgid "SND_LAND"
 msgstr "착지"
+
+msgid "WEATHER_8"
+msgstr "구름 조금"
+
+msgid "WEATHER_9"
+msgstr "이슬비"
+
+msgid "WEATHER_10"
+msgstr "폭우"
+
+msgid "WEATHER_11"
+msgstr "뇌우"
+
+msgid "WEATHER_12"
+msgstr "아침 안개"
+
+msgid "SET_YEAR"
+msgstr "연도"
+
+msgid "SET_MONTH"
+msgstr "월"
+
+msgid "SET_DATE_DAY"
+msgstr "일"
+
+msgid "SET_MOON_OFFSET"
+msgstr "달 위상 보정"
+
+msgid "SET_MOON_ENERGY"
+msgstr "달빛 밝기"
+
+msgid "SET_CITY_GLOW"
+msgstr "도시 불빛"
+
+msgid "SET_ENVIRONMENT_QUALITY"
+msgstr "환경 품질"
+
+msgid "SET_AUTO_WEATHER"
+msgstr "자동 날씨"
+
+msgid "SET_WEATHER_PERIOD"
+msgstr "날씨 변경 간격"
+
+msgid "SET_EVAPORATION"
+msgstr "증발 속도"
+
+msgid "SET_AIR_TEMP"
+msgstr "기온"
+
+msgid "SET_GUSTS"
+msgstr "돌풍 강도"
+
+msgid "SET_LIGHTNING"
+msgstr "번개"
+
+msgid "SET_BOLT_RATE"
+msgstr "낙뢰 빈도"
+
+msgid "SET_CLOUD_SPEED"
+msgstr "구름 속도"
+
+msgid "SET_CLOUD_SHADOW"
+msgstr "구름 그림자"
+
+msgid "STAT_SUNRISE"
+msgstr "도쿄 일출"
+
+msgid "STAT_SUNSET"
+msgstr "도쿄 일몰"
+
+msgid "STAT_SOLAR_ANGLES"
+msgstr "고도 / 방위각"
+
+msgid "STAT_MOON_PHASE"
+msgstr "달 조명 비율"
+
+msgid "STAT_LIVE_RAIN"
+msgstr "현재 강수량"
+
+msgid "STAT_LIVE_FILM"
+msgstr "현재 습윤도"
+
+msgid "STAT_LIVE_POOL"
+msgstr "현재 고인 물"

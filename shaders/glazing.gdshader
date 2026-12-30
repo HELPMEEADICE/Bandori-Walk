@@ -1,5 +1,5 @@
 shader_type spatial;
-// Thin solid panes: transparent surfaces do not claim depth or screen-space refraction.
+// Preserve the original pane response outside the droplet mask.
 render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/climate.gdshaderinc"
 #include "res://shaders/roof.gdshaderinc"
@@ -31,16 +31,22 @@ void vertex() {
 	local_ray=transpose(mat3(MODEL_MATRIX))*(CAMERA_POSITION_WORLD-wp);
 }
 
-vec2 raindrop(vec2 coord, float t) {
-	vec2 i=floor(coord);
-	float seed=bw_hash12(i);
-	float phase=fract(t*.26 + seed);
-	vec2 p=fract(coord)-vec2(.21+.58*fract(seed*5.9),.28+.42*fract(seed*17.8)-phase*.11);
-	float shape=length(p*vec2(1.,1.23));
-	float density=step(seed,bw_conditions.x*.89);
-	float spot=1.-smoothstep(.016,.113,shape);
-	float condensation=smoothstep(.01,.129,phase)*(1.-smoothstep(.45,.975,phase));
-	return p*(26.*density*condensation*spot);
+uniform sampler2D scene_color : hint_screen_texture, filter_linear, repeat_disable;
+// Independent bead cells with a growth phase, release and decaying trail.
+// Two scales merge by adding their height gradients where the beads touch.
+vec3 bead(vec2 grid, float t, float rain, float slide) {
+	vec2 id=floor(grid);
+	float seed=bw_hash12(id);
+	float a=fract(t*(.095+.19*fract(seed*13.))+seed);
+	float release=smoothstep(.25,.94,a);
+	float trail=slide*release;
+	vec2 q=fract(grid)-vec2(.19+.62*fract(seed*6.1),.81-trail*.68);
+	q.x+=.046*sin(17.*q.y+seed*31.)*trail;
+	float live=smoothstep(seed-.04,seed+.05,rain)*smoothstep(.0,.19,a)*(1.-smoothstep(.88,1.,a));
+	float r=.072+.101*fract(19.*seed)+.045*release;
+	float spot=1.-smoothstep(.25*r,r,length(q*vec2(1.,1.27+slide*.55)));
+	float streak=(1.-smoothstep(.013,.052+.038*rain,abs(q.x)))*smoothstep(0.,.09,q.y)*(1.-smoothstep(.0,.68*trail+.01,q.y));
+	return vec3(q/r*spot*2.4+vec2(q.x*7.,0.)*streak,spot+streak*.46)*live;
 }
 
 void fragment() {
@@ -127,21 +133,28 @@ void fragment() {
 	} else if (!thin) {
 		alpha+=f*.21*(1.-opacity);
 	}
-	if (!thin && bw_quality.y>.5 && bw_effects.x>.01 && bw_conditions.x>.01 && length(VERTEX)<16. && (facade>.02 || framed>.02)) {
+	if(!thin && bw_quality.y>.5 && bw_effects.x>.01 && bw_storm.z>.002 && length(VERTEX)<14. && (facade>.02 || framed>.02)) {
 		vec3 out_n=length(outside_normal)>.7?outside_normal:wn;
-		float sky_side=max(bw_exposure(wp+out_n*.73),bw_exposure(wp-out_n*.73));
-		if(sky_side>.02) {
-			float horizon=dot(wp.xz,normalize(vec2(-out_n.z,out_n.x)+vec2(.0001,.0001)));
-			vec2 q=vec2(horizon,wp.y)*vec2(23.,13.);
-			vec2 slope=raindrop(q,bw_wind.z);
-			if (bw_quality.y>1.5) {
-				slope+=raindrop(q*1.87+vec2(.38,.53),bw_wind.z*1.162)*.83;
+		if(bw_exposure(wp-out_n*.91)>bw_exposure(wp+out_n*.91)) out_n=-out_n;
+		float exposure=max(bw_exposure(wp+out_n*.91),.72*bw_exposure(wp+out_n*1.48));
+		if(exposure>.01 && abs(out_n.y)<.26) {
+			vec3 tangent=normalize(vec3(-out_n.z,0.,out_n.x));
+			float drive=clamp(.68-dot(bw_wind.xy,out_n.xz)*.057,.24,1.);
+			float rain=exposure*drive*sqrt(bw_storm.z)*(1.-smoothstep(6.,14.,length(VERTEX)));
+			vec2 uv=vec2(dot(wp,tangent),wp.y);
+			vec3 drop=bead(uv*vec2(14.,5.),bw_wind.z,rain,1.);
+			if(bw_quality.y>1.5){
+				drop+=bead(uv*vec2(34.,27.)+7.16,bw_wind.z*.59,rain,.18);
+				drop+=bead(uv*vec2(9.,1.3),bw_wind.z*1.92,rain*smoothstep(.53,1.,bw_conditions.x),1.)*1.36;
 			}
-			vec3 tangent=vec3(-out_n.z,0.,out_n.x);
-			NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*(tangent*slope.x+vec3(0.,slope.y,0.))*.61);
-			float edge=min(1.,length(slope));
-			alpha+=edge*.22;
-			fill+=edge*.35*(.1+.9*sky);
+			vec3 slope=mat3(VIEW_MATRIX)*(tangent*drop.x+vec3(0.,drop.y,0.));
+			NORMAL=normalize(NORMAL+slope*.58);
+			float edge=clamp(drop.z,0.,1.);
+			vec3 refracted=textureLod(scene_color,SCREEN_UV+slope.xy*.009/max(.8,length(VERTEX)*.56),0.).rgb;
+			alpha=mix(alpha,.85,edge);
+			body*=1.-.88*edge;
+			fill=mix(fill,refracted+vec3(.36,.43,.51)*max(.0,slope.y)*(.27+.73*sky),edge);
+			rough=mix(rough,.052,edge);
 		}
 	}
 	if (bw_quality.y<.5) {spec*=.32;fill*=.58;}

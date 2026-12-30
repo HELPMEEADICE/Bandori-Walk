@@ -3,6 +3,7 @@ extends RefCounted
 ## No uid or import path is inferred from a human-readable display name.
 
 const TABLE_WIDTH := 2048
+var basins:ImageTexture
 var school := ""
 var metadata: Dictionary = {}
 var recipes: Dictionary = {}
@@ -109,6 +110,7 @@ func clear_campus() -> void:
 	lamp_materials.clear()
 	_table = null
 	_roof = null
+	basins=null
 	room_transfer=null
 	errors.clear()
 
@@ -135,6 +137,8 @@ func set_campus(which: String, roof: Texture2D) -> void:
 		empty.fill(Color(-1000.,0.,0.,1.))
 		_blank = ImageTexture.create_from_image(empty)
 	_roof = roof if roof != null else _blank
+	var pixels:=FileAccess.get_file_as_bytes("res://assets/schools/"+school+"/basins.bw")
+	basins=ImageTexture.create_from_image(Image.create_from_data(1024,1024,false,Image.FORMAT_R8,pixels))
 	_build_table()
 
 func _build_table() -> void:
@@ -249,6 +253,7 @@ func set_probe_active(enabled:bool) -> void:
 		mat.set_shader_parameter("use_probe",enabled)
 
 func _set_shelter(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter("basin_map",basins)
 	mat.set_shader_parameter("use_probe",_use_probe)
 	mat.set_shader_parameter("roof_map",_roof)
 	if room_transfer!=null:
@@ -280,6 +285,12 @@ func get_material(blender_name: String, variant: Dictionary = {}) -> Material:
 	mat.shader=shader(r.shader)
 	_set_shelter(mat)
 	_pigment(mat,r,variant)
+	var kind:=0
+	if blender_name in ["Asphalt","StaffAsphalt","Tarmac"]:kind=1
+	elif blender_name in ["Paver","BrickWalk","StoneTile","Terrace","Brick","WalkBrick","Sunbrick","Ashlar","RoseCourt","RoofBrick","Limestone","venue_LaneBrick"]:kind=2
+	elif blender_name in ["Sand","Soil","Yamichi","Gravel"]:kind=3
+	elif blender_name=="Lawn" or blender_name.begins_with("venue_Turf"):kind=4
+	if kind!=0:mat.set_shader_parameter("soil_kind",kind)
 	match r.shader:
 		"glazing":
 			_pane(mat,r,variant)

@@ -186,7 +186,11 @@ func _gain(rec: Dictionary) -> float:
 	if rec.outdoor:
 		return _outside_factor
 	var native: float=rec.native_gain
-	if native<.01:return 0.
+	if native<.01:
+		var zone:=str(rec.room)
+		var passage:bool=zone.is_empty() or "orridor" in zone or "tair" in zone or zone=="Global"
+		var enabled:bool=passage or absi(hash(zone))%4==0
+		return _outside_factor*.68 if enabled else 0.
 	return lerpf(1.,native,_day)
 
 func _refresh_gains() -> void:

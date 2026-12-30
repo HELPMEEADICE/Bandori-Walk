@@ -5,6 +5,7 @@ const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa",
 const TRANSIENT:=["player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
 const CONTROLS:={"forward":KEY_W,"backward":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_C,"interact":KEY_E,"flashlight":KEY_F,"pause":KEY_ESCAPE,"debug":KEY_DELETE,"fullscreen":KEY_F11,"screenshot":KEY_F12}
 const PRESETS:={
+	"environment_quality":[0,1,2,3],
 	"render_scale":[.75,.92,1.,1.],"msaa":[0,0,1,2],"taa":[false,false,false,false],"fxaa":[true,true,false,false],"fsr":[true,true,false,false],
 	"shadow_quality":[0,1,2,3],"shadows":[true,true,true,true],"shadow_distance":[20.,28.,36.,85.],
 	"texture_filter":[1,2,2,2],"anisotropy":[1,2,3,4],"lod_bias":[.35,.65,1.,1.55],
@@ -25,6 +26,9 @@ const MOTION:={
 	"stairs":[.85,.76,.65,0.]
 }
 const RANGES:={
+	"year":[2000,2099],"month":[1,12],"date_day":[1,31],"moon_offset":[-1.,1.],"moon_energy":[0.,3.],
+	"city_glow":[0.,3.],"environment_quality":[0,3],"weather_period":[10.,1800.],"evaporation":[0.,8.],
+	"air_temp":[-10.,45.],"gusts":[0.,2.],"bolt_rate":[.25,3.],"cloud_speed":[0.,8.],"cloud_shadow":[0.,1.],
 	"audio_master":[0,100],"audio_bgm":[0,100],"audio_ambience":[0,100],"audio_weather":[0,100],
 	"audio_footsteps":[0,100],"audio_interaction":[0,100],"audio_ui":[0,100],
 	"audio_track":[0,3],"audio_mode":[0,4],
@@ -33,7 +37,7 @@ const RANGES:={
 	"bob_roll":[0.,1.],"bob_pitch":[0.,1.],
 	"lean":[0.,2.],"inertia":[0.,2.],"stiffness":[70.,500.],"damping":[.5,1.5],
 	"breath":[0.,2.],"impact":[0.,2.],"fov_gain":[0.,12.],"stairs":[0.,1.],
-	"hour":[0.,24.],"time_scale":[0.,9000.],"weather":[0,7],"rain":[0.,1.],"rain_speed":[1.,50.],"wind_direction":[-180.,180.],"wind_speed":[0.,50.],"cloud":[0.,1.],"wetness":[0.,1.],"puddles":[0.,1.],"transition":[0.,120.],
+	"hour":[0.,24.],"time_scale":[0.,9000.],"weather":[0,12],"rain":[0.,1.],"rain_speed":[1.,50.],"wind_direction":[-180.,180.],"wind_speed":[0.,50.],"cloud":[0.,1.],"wetness":[0.,1.],"puddles":[0.,1.],"transition":[0.,120.],
 	"sun_elevation":[-90.,90.],"sun_azimuth":[-180.,180.],"sun_energy":[0.,5.],"ambient_energy":[0.,5.],"season":[0,3],"temperature":[2000.,12000.],"exposure":[.05,8.],"indirect":[0.,4.],"sky_brightness":[0.,5.],"shadow_distance":[10.,400.],"shadow_bias":[.001,.5],"tonemap":[0,5],"indoor_lights":[0,2],"fog_density":[0.,.1],
 	"quality":[0,4],"render_scale":[.5,2.],"msaa":[0,3],"anisotropy":[0,4],"shadow_quality":[0,3],"lod_bias":[.1,4.],"vegetation":[0.,1.],"view_distance":[40.,1000.],"glass_quality":[0,2],"water_quality":[0,2],"shader_quality":[0,2],"texture_filter":[0,2],"fps_limit":[0,540],
 	"head_bob":[0.,1.],"sensitivity":[.01,.5],"fov":[20.,115.],"step_height":[.05,.45],"eye_height":[.8,2.1],"gravity":[1.,30.],"jump_height":[.1,3.],"walk_speed":[.5,7.],"crouch_speed":[.25,4.],"sprint_speed":[1.,14.],"fly_speed":[.5,45.],"body_height":[1.2,2.2],"body_radius":[.18,.45],"ui_scale":[.7,1.6],"player_mode":[0,2],"inspector":[0,15],"focus_distance":[.1,250.]
@@ -56,7 +60,7 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 		"audio_footsteps":80,"audio_interaction":80,"audio_ui":80,
 		"audio_track":0,"audio_mode":0,"audio_reverb":true,"audio_debug":false,
 		"language":lang if lang in ["ja","en","ko"] else "zh_CN","ui_scale":1.,"hud":true,"prompts":true,
-		"debug_page":"overview","debug_simulation":true,"inspector":0,"show_collisions":false,"show_interactions":false,
+		"weather_memory":{},"debug_page":"overview","debug_simulation":true,"inspector":0,"show_collisions":false,"show_interactions":false,
 		"grid":false,"dof":false,"focus_distance":4.5,"free_camera":false,
 		"player_mode":0,"freeze_player":false,"walk_speed":1.8,"sprint_speed":4.8,"crouch_speed":.9,"fly_speed":7.5,
 		"gravity":9.81,"jump_height":.52,"eye_height":1.55,"body_height":1.65,"body_radius":.28,"step_height":.21,
@@ -109,6 +113,8 @@ func read_file() -> void:
 				values[key]=defaults[key]
 	# Upgrade only unmodified ranges from the earlier stock presets.
 	var preset:int=values.quality
+	if values.has("season") and not file.has_section_key("settings","month"):values.month=[4,7,10,1][values.season]
+	if preset<4 and not file.has_section_key("settings","environment_quality"):values.environment_quality=preset
 	if preset<4 and values.shadow_distance==[27.,44.,70.,120.][preset]:
 		values.shadow_distance=PRESETS.shadow_distance[preset]
 	var proposed:=CONTROLS.duplicate()

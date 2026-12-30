@@ -1,10 +1,20 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.2 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
+0.1.3 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.3 天气与昼夜
+
+按 Del 打开「时间」和「天气」。默认晴天正午，时间推进与自动天气可独立开启。时间倍率设为 3600 时，每秒经过一小时。可选择 13 种天气和四档环境质量。雷阵雨有闪光，可在天气页关闭雷电。
+
+- [东京历法](scripts/rendering/ephemeris.gd)按日期和日本标准时间估算日出日落、太阳方向及月相。[WeatherManager](scripts/rendering/campus_weather.gd)控制风、云、降水、退水和雷声延迟。
+- [天空着色器](shaders/campus_sky.gdshader)在高和极高档使用半分辨率体积采样，低和中档使用多层程序化云。[地表](shaders/roof.gdshaderinc)和[玻璃](shaders/glazing.gdshader)结合各校遮雨高度图与室外立面标记模拟湿润、涟漪和雨痕。
+- 先准备三校的 `assets/schools/<校区>/rain.bw`、`reports/raw/<校区>/members.json` 和 `assets/audio/field/` 目录，再运行 `python tools/weather/bake.py` 生成云噪声、局部积水与屋檐数据和雷声。
+- [逻辑检查](tools/validation/weather_logic.gd)覆盖历法、预设和退水。备齐本地资源后可用[图形测试场景](tools/validation/weather.tscn)检查三校晴雨与昼夜，输出目录为 `reports/weather/`。[性能和遮雨测试](tools/validation/weather_bench.gd)及[显存记录](tools/validation/weather_memory.gd)均需要图形设备。
+- 连续切校时显存总量曾上升，长期稳定性仍需复查。室外玻璃、局部排水和屏幕空间反射为近似效果，Linux 仅做过无窗口运行检查。
 
 ## 0.1.2 校园音频
 

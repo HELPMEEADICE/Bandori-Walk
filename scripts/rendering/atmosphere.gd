@@ -6,13 +6,16 @@ const Lamps = preload("res://scripts/rendering/lamp_bank.gd")
 const Rain = preload("res://scripts/rendering/rain_field.gd")
 const Neutral = preload("res://scripts/rendering/neutral_grade.gd")
 const KEYS := {
+	"year":2026,"month":4,"date_day":12,"moon_offset":0.,"moon_energy":1.,"city_glow":1.,
+	"environment_quality":2,"auto_weather":false,"weather_period":120.,"evaporation":1.,"air_temp":22.,
+	"gusts":1.,"lightning":true,"bolt_rate":1.,"cloud_speed":1.,"cloud_shadow":1.,
 	"hour":12., "auto_time":false, "time_scale":60.,
 	"sun_manual":false, "sun_azimuth":150., "sun_elevation":55.,
 	"sun_energy":1., "sun_enabled":true, "sun_color":Color.WHITE,
 	"ambient_energy":1., "ambient_color":Color.WHITE, "temperature":6500., "exposure":1.,
 	"weather":0, "rain":0., "rain_speed":12., "wind_direction":20., "wind_speed":1.8,
 	"cloud":.15, "fog_density":.001, "wetness":0., "puddles":0., "rain_glass":true,
-	"transition":3., "indoor_lights":0, "street_lights":true, "windows_glow":true,
+	"transition":12., "indoor_lights":0, "street_lights":true, "windows_glow":true,
 	"shadows":true, "shadow_distance":36., "shadow_quality":2, "shadow_bias":.03, "sky_brightness":1.,
 	"fog":true, "ssao":true, "ssil":false, "ssr":false, "glow":true, "tonemap":5,
 	"freeze_weather":false, "freeze_time":false, "season":0, "indirect":1.,
@@ -20,6 +23,16 @@ const KEYS := {
 	"postprocess":true, "texture_filter":2
 }
 const GLOBALS := {
+	"bw_front":Vector4.ZERO,
+	"bw_storm":Vector4.ZERO,
+	"bw_moon":Vector4.ZERO,
+	"bw_reservoir":Vector4.ZERO,
+	"bw_draft":Vector4.ZERO,
+	"bw_step_a":Vector4.ZERO,
+	"bw_step_b":Vector4.ZERO,
+	"bw_flags":Vector4.ZERO,
+	"bw_observer":Vector4.ZERO,
+
 	"bw_conditions":Vector4(0.,0.,0.,1.), "bw_wind":Vector4(0.,0.,0.,12.),
 	"bw_sun":Vector4(.12664,.90458,.40706,1.), "bw_quality":Vector4(0.,2.,2.,2.),
 	"bw_effects":Vector4(1.,0.,0.,2.), "bw_roof":Vector4.ZERO, "bw_optics":Vector4.ZERO,
@@ -55,6 +68,11 @@ var _env_key := 0
 var _next_env := 0.
 var _next_poll := 0.
 
+var _adapt:=1.
+var _cover:=0.
+var _step_index:=0
+var _opening:=Vector4.ZERO
+var _last_flash:=0.
 var _sync_globals := {}
 
 static func defaults() -> Dictionary:
@@ -78,6 +96,13 @@ func setup(host) -> void:
 	sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
 	_sky_surface=ShaderMaterial.new()
 	_sky_surface.shader=library.shader("campus_sky")
+	if _renderer:
+		var bytes:=FileAccess.get_file_as_bytes("res://assets/cloud.bw")
+		var slices:Array[Image]=[]
+		for i in 96:slices.append(Image.create_from_data(96,96,false,Image.FORMAT_L8,bytes.slice(i*9216,(i+1)*9216)))
+		var lut:=ImageTexture3D.new()
+		if lut.create(Image.FORMAT_L8,96,96,96,false,slices)!=OK:push_error("Weather volume")
+		_sky_surface.set_shader_parameter("vapor",lut)
 	sky.sky_material=_sky_surface
 	environment.sky=sky
 	environment.background_mode=Environment.BG_SKY
@@ -142,7 +167,10 @@ func _global(key: String, value: Vector4) -> void:
 func clear_campus() -> void:
 	if not _active:return
 	school=""
-	_sky_surface.set_shader_parameter("cloud_map",null)
+	weather.thunder_queue.clear()
+	_opening=Vector4.ZERO
+	_global("bw_step_a",Vector4.ZERO)
+	_global("bw_step_b",Vector4.ZERO)
 	_global("bw_roof",Vector4.ZERO)
 	rain.set_roof(null)
 	lamps.clear_campus()
@@ -163,14 +191,13 @@ func set_campus(which: String, lights: Array=[], roof_map: Dictionary={}) -> voi
 	lamps.set_campus(school,lights,library.lamp_materials)
 	library.room_transfer=lamps.build_room_map(rect) if tex else null
 	rain.set_roof(tex)
-	var sources:Dictionary=library.colors
+	var edges:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/schools/"+school+"/edges.bw"))
+	rain.prepare(edges)
+	var flags:Array=edges.flags
+	_global("bw_flags",Vector4(flags[0][0],flags[1][0],flags[0][1],flags[0][2]) if flags.size()==2 else Vector4.ZERO)
 	_sky_surface.set_shader_parameter("profile",_profile)
-	_sky_surface.set_shader_parameter("azimuth_shift",[.4084,0.,-.26][_profile])
-	_sky_surface.set_shader_parameter("cloud_map",library.texture(sources.get("cloud_map","")))
-	_sky_surface.set_shader_parameter("upper_night",Vector3(.0036,.0081,.037))
-	_sky_surface.set_shader_parameter("dusk",Vector3(1.486,.622,.37))
-	_sky_surface.set_shader_parameter("daylight",Vector3.ONE)
-	force_update()
+	_refresh_settings()
+	_tick(0.,false)
 
 func get_material(blender_material_name: String, variant: Dictionary={}) -> Material:
 	return library.get_material(blender_material_name,variant)
@@ -193,11 +220,15 @@ func reset_light_overrides() -> void:
 func set_inspector(mode) -> void:
 	var index:=int(mode) if mode is int or mode is float else int(MODES.get(str(mode).to_lower(),0))
 	_mode=index if index in [2,3,4,5,6,12] else 0
+	refresh_scene()
+
+func refresh_scene()->void:
 	_next_env=0.
-	force_update()
+	_next_poll=0.
+	_tick(0.,false)
 
 func apply_weather(which: int, immediate: bool=false) -> void:
-	_config.weather=clampi(which,0,7)
+	_config.weather=clampi(which,0,12)
 	if _host!=null:
 		_host.set_value("weather",_config.weather)
 	weather.assign_preset(_config.weather,_config)
@@ -223,6 +254,11 @@ func _refresh_settings() -> void:
 			if value is String:value=Color.from_string(value,Color.WHITE)
 			if not value is Color:continue
 		_config[key]=value
+
+func footprint(pos:Vector3)->void:
+	_global("bw_step_a" if _step_index==0 else "bw_step_b",Vector4(pos.x,pos.y,pos.z,weather.elapsed))
+	rain.splash(pos)
+	_step_index=1-_step_index
 
 func _process(delta: float) -> void:
 	if not _active:return
@@ -252,10 +288,28 @@ func _tick(delta: float, force: bool) -> void:
 	_global("bw_optics",Vector4(weather.drift.x,weather.drift.y,weather.fall,weather.phase))
 	var camera:=get_viewport().get_camera_3d()
 	var pos:=camera.global_position if camera else Vector3.ZERO
-	rain.tick(pos,amount,q,_mode)
+	var tier:int=_config.environment_quality
+	var astro=weather.sky
+	var flash:float=weather.flash
+	_global("bw_front",Vector4(weather.cloud_offset.x,weather.cloud_offset.y,tier,_config.cloud_shadow))
+	_global("bw_moon",Vector4(astro.moon.x,astro.moon.y,astro.moon.z,astro.phase))
+	_global("bw_storm",Vector4(flash,weather.strike.x,weather.glass,weather.runoff))
+	_global("bw_reservoir",Vector4(weather.shadow_film,weather.shadow_pool,weather.offset.x,weather.offset.y))
+	_global("bw_observer",Vector4(pos.x,pos.y,pos.z,0.))
+	if _host!=null and is_instance_valid(_host.audio_mix.surface):
+		var field=_host.audio_mix.field
+		var gain:=1.15 if field.interior else 1.
+		_adapt=lerpf(_adapt,gain,1.-exp(-delta*1.52))
+		var draft:Vector4=field.draft
+		_opening=_opening.lerp(draft,1.-exp(-delta*5.))
+		_global("bw_draft",_opening)
+	rain.tick(pos,amount,tier,_mode)
+	rain.runoff(pos,weather.runoff,tier,_mode)
 	lamps.tick(pos,delta,day,cloud,int(_config.indoor_lights),bool(_config.street_lights),q,force)
-	if force or _next_env<=0.:
-		var signature:=hash([_config,climate,_mode,school])
+	if force or _next_env<=0. or flash>.002 or _last_flash>.002:
+		_last_flash=flash
+		_cover=weather.obscuration(pos)*float(_config.cloud_shadow)
+		var signature:=hash([_config,climate,_mode,school,_cover,_adapt,flash,int(weather.elapsed*4.)])
 		if force or signature!=_env_key:
 			_illuminate(day,climate,q)
 			_env_key=signature
@@ -287,7 +341,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	var profile: Dictionary=library.colors
 	var climate_ratio:=smoothstep(.15,1.,float(climate.cloud))
 	var daylight:Vector3=weather.light_direction
-	var night:=1.-smoothstep(-.16,.04,daylight.y)
+	var night:=1.-smoothstep(-.18,-.06,daylight.y)
 	var reference=profile.get("color",[1.,.93,.84])
 	var solar:=Color(reference[0],reference[1],reference[2])
 	var twilight: float=weather.twilight
@@ -300,10 +354,14 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	sun.light_color=(solar*sun_color.srgb_to_linear()*balance).linear_to_srgb()
 	var gain:=float(profile.get("energy",5.94))/PI
 	gain*=float(weather.sun_factor)*lerpf(1.,.057,climate_ratio)
-	gain+=night*.113*(1.-.66*climate_ratio)
+	gain*=1.-.56*_cover
+	var moon:Vector3=weather.sky.moon
+	var moonlight:float=_config.moon_energy*(.5-.5*cos(TAU*weather.sky.phase))*smoothstep(.0,.27,moon.y)
+	gain+=night*.149*(1.-.66*climate_ratio)*moonlight
+	gain+=weather.flash*1.48
 	sun.light_energy=gain*float(_config.sun_energy)
 	sun.visible=bool(_config.sun_enabled) and _mode==0
-	var direction:=daylight if daylight.y>=-.06 else -daylight
+	var direction:=daylight if daylight.y>=-.06 else moon
 	if not direction.is_equal_approx(_sun_aim):
 		sun.basis=Basis.looking_at(-direction,Vector3.FORWARD if absf(direction.y)>.998 else Vector3.UP)
 		_sun_aim=direction
@@ -327,12 +385,14 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	reflected*=day*lerpf(1.,.87,climate_ratio)
 	_global("bw_shade",Vector4(reflected.r,reflected.g,reflected.b,lerpf(.84,shade.a,day)))
 	environment.ambient_light_color=ambient.linear_to_srgb()
-	environment.ambient_light_energy=float(_config.ambient_energy)*float(_config.indirect)
+	environment.ambient_light_energy=float(_config.ambient_energy)*float(_config.indirect)+weather.flash*2.75
+	environment.ambient_light_color=environment.ambient_light_color.lerp(Color(.72,.81,1.),weather.flash*.77)
 	environment.fog_enabled=bool(_config.fog) and float(climate.fog_density)>.000001 and _mode==0
 	# Keep the weather slider continuous while retaining the three source distances.
 	var density:=maxf(0.,float(climate.fog_density))
 	var air:float=[.405,.52,1.23][_profile]
-	environment.fog_density=density*lerpf(air,1.,smoothstep(.001,.007,density))
+	var dawn:=1.-smoothstep(.0,1.42,absf(_config.hour-weather.sky.sunrise-.39))
+	environment.fog_density=.0034*dawn+density*lerpf(air,1.,smoothstep(.001,.007,density))
 	environment.fog_light_color=Color(.145,.201,.326).lerp(Color(.862,.914,.994).lerp(Color(.984,.736,.615),twilight),day)
 	environment.fog_light_energy=.97
 	environment.fog_sky_affect=.08
@@ -342,9 +402,9 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	if _renderer:
 		environment.ssao_enabled=bool(_config.ssao) and post
 		environment.ssil_enabled=bool(_config.ssil) and post
-		environment.ssr_enabled=bool(_config.ssr) and post
+		environment.ssr_enabled=(bool(_config.ssr) or (_config.environment_quality>=2 and climate.puddles>.08)) and post
 	environment.glow_enabled=bool(_config.glow) and post
-	var multiplier:=float(profile.get("exposure",1.))*float(_config.exposure)*lerpf(1.32,1.,day)
+	var multiplier:=_adapt*float(profile.get("exposure",1.))*float(_config.exposure)*lerpf(1.32,1.,day)
 	var mapper:=int(_config.tonemap)
 	var neutral:=mapper==5 and _neutral!=null and post
 	if _neutral:
@@ -355,8 +415,8 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	environment.tonemap_white=3.2 if mapper==Environment.TONE_MAPPER_REINHARDT and post else 1.
 	environment.tonemap_exposure=1. if neutral or _mode!=0 else multiplier
 	_sky_surface.set_shader_parameter("sun_tint",Vector3(solar.r,solar.g,solar.b))
-	_sky_surface.set_shader_parameter("sun_altitude",daylight.y)
+	_sky_surface.set_shader_parameter("moon_gain",_config.moon_energy)
 	_sky_surface.set_shader_parameter("brightness",float(_config.sky_brightness))
-	_sky_surface.set_shader_parameter("shade",lerpf(1.,.57,float(climate.rain)))
+	_sky_surface.set_shader_parameter("pollution",_config.city_glow)
 	_sky_surface.set_shader_parameter("mist",smoothstep(.004,.052,float(climate.fog_density))*.84 if _config.fog else 0.)
 	_sky_surface.set_shader_parameter("solar_disc",float(_config.sun_energy)*day if _config.sun_enabled else 0.)

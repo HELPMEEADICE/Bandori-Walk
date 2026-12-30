@@ -11,8 +11,14 @@ varying flat vec4 baked_pigment;
 varying flat vec4 baked_bounce;
 varying flat vec4 baked_finish;
 varying flat vec3 surface_id;
+#include "res://shaders/breeze.gdshaderinc"
 void vertex() {
 	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	if(flex.z>.5 || bw_flags.w>bw_flags.z) {
+		vec3 delta=bend(wp,VERTEX.y,0.);
+		wp+=delta;
+		VERTEX+=inverse(mat3(MODEL_MATRIX))*delta;
+	}
 	int index = int(round(UV2.x));
 	baked_pigment = texelFetch(pigment_table,ivec2(index,0),0);
 	baked_bounce = texelFetch(pigment_table,ivec2(index,1),0);
@@ -26,6 +32,9 @@ void fragment() {
 	float rough=baked_finish.x;
 	float spec=baked_finish.z;
 	bw_moisture(wp, wn, length(VERTEX), mat3(VIEW_MATRIX), base, fill, NORMAL, spec, rough);
+	float mask=bw_shadow(wp);
+	base*=mask;
+	fill*=mask;
 	ALBEDO=base;
 	ROUGHNESS=rough;
 	METALLIC=baked_finish.y;

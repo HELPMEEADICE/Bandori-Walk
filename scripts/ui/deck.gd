@@ -7,8 +7,8 @@ const LOOKUP := {
 	"overview": ["debug_simulation", "@performance", "@location", "@resources"],
 	"school": ["!gate", "!reload"],
 	"teleport": ["@bookmarks", "@coordinates", "@waypoints"],
-	"time": ["hour", "auto_time", "freeze_time", "time_scale", "season", "sun_manual", "sun_azimuth", "sun_elevation", "sun_energy"],
-	"weather": ["weather", "transition", "cloud", "fog_density", "sky_brightness", "rain", "rain_speed", "rain_glass", "wind_direction", "wind_speed", "wetness", "puddles"],
+	"time": ["year","month","date_day","moon_offset","moon_energy","city_glow","hour", "auto_time", "freeze_time", "time_scale", "season", "sun_manual", "sun_azimuth", "sun_elevation", "sun_energy"],
+	"weather": ["auto_weather","weather_period","environment_quality","gusts","lightning","bolt_rate","cloud_speed","cloud_shadow","evaporation","air_temp","weather", "transition", "cloud", "fog_density", "sky_brightness", "rain", "rain_speed", "rain_glass", "wind_direction", "wind_speed", "wetness", "puddles"],
 	"lighting": ["sun_enabled", "sun_color", "sun_energy", "temperature", "ambient_color", "ambient_energy", "exposure", "indirect", "indoor_lights", "building_lights", "room_lights", "street_lights", "windows_glow", "shadows", "shadow_distance", "shadow_bias", "reflection_probe", "ssao", "ssil", "ssr", "fog", "glow", "tonemap"],
 	"player": ["player_mode", "walk_speed", "sprint_speed", "sprint_multiplier", "crouch_speed", "fly_speed", "freeze_player", "gravity", "jump_height", "step_height", "body_height", "body_radius", "show_collisions", "eye_height", "fov", "sensitivity", "head_bob", "invert_y", "!safe", "!zero_velocity"],
 	"audio": ["audio_mode", "audio_track", "audio_master", "audio_bgm", "audio_ambience", "audio_weather", "audio_footsteps", "audio_interaction", "audio_ui", "audio_reverb", "audio_debug"],
@@ -193,7 +193,7 @@ func _school_strip(content: VBoxContainer) -> void:
 	var title := skin.label(tr("SCHOOL_" + school), 14.0, Ink.TEXT, true, true)
 	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(title)
-	var weather := clampi(int(read("weather", 0)), 0, 7)
+	var weather := clampi(int(read("weather", 0)), 0, 12)
 	if read("weather") != null:
 		row.add_child(skin.glyph(Ink.WEATHER_ICONS[weather], Ink.GOLD, 18))
 	if read("hour") != null:

@@ -121,6 +121,11 @@ func add_draw(i: int) -> void:
 	elif category==2:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		node.extra_cull_margin=.22
+	var part:=str(members[0][0])
+	var cloth:bool="Curtain" in part or "Drape" in part
+	if category==2 or cloth:
+		var bounds:=mesh.get_aabb()
+		node.set_instance_shader_parameter("flex",Vector4(bounds.position.y,bounds.size.y,2. if cloth else 1.,0.))
 	node.name="Batch"+str(i)
 	add_child(node)
 	categories[category].append([node,float(g[3]),float(g[5]) if g.size()>5 else 0.])

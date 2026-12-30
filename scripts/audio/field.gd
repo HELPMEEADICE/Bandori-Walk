@@ -15,6 +15,7 @@ var opening:=0.
 var cutoff:=19000.
 var elapsed:=0.
 var scan:=0.
+var draft:=Vector4.ZERO
 var train_in:=15.
 var birds_in:=2.
 var cars={}
@@ -44,6 +45,7 @@ func reset():
 	riding=false
 	scan=0.
 	opening=0.
+	draft=Vector4.ZERO
 
 func mount():
 	eye=mix.player.camera.global_position
@@ -173,18 +175,22 @@ func probe():
 		narrow=minf(narrow,width)
 	zone=_classify(p,box,where)
 	ground="metal" if riding else mix.surface.finish(p,box)
-	var film=mix.surface.water(p,mix.host.atmosphere.weather.current)
+	var film=mix.surface.water(p,mix.host.atmosphere.weather.current,ground)
 	softness=.16 if ground in ["rubber","grass","soil"] else (.08 if ground=="wood" else 0.)
 	interior=zone in ["class","music","gym","hall","stairs","corridor","lift"]
 	if not film.is_empty() and not interior:ground=film
 	opening=0.
+	draft.w=0.
 	if interior and not riding:
 		for key in c.motion.nearby_keys(eye,10.):
 			var g=c.motion.groups[key]
 			if g.kind!="window" or g.value<.01 or absf(g.center.y-eye.y)>2.:continue
 			var wall=mix.cast(eye,g.center.move_toward(eye,.35),1|16)
 			if not wall.is_empty() and wall.position.distance_to(g.center)>.7:continue
-			opening=maxf(opening,g.value*(1.-smoothstep(1.8,10.,eye.distance_to(g.center))))
+			var airflow:float=g.value*(1.-smoothstep(1.8,10.,eye.distance_to(g.center)))
+			if airflow>opening:
+				opening=airflow
+				draft=Vector4(g.center.x,g.center.y,g.center.z,g.value)
 	if zone=="eaves" and not near_edge:
 		# Arcades can be wider than the indoor probe. Find the first exposed roof column.
 		for direction in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]:
@@ -240,7 +246,7 @@ func _levels(dt:float):
 	var hour:float=cfg.hour
 	var day:float=weather.daylight
 	var rain:float=climate.rain
-	var wind:float=climate.wind_speed
+	var wind:float=weather.wind.length()
 	var summer:bool=cfg.season==1
 	var dry=1.-smoothstep(.06,.66,rain)
 	var hot=smoothstep(8.,11.,hour)*(1.-smoothstep(16.,18.7,hour)) if summer else 0.
@@ -255,7 +261,7 @@ func _levels(dt:float):
 	target.grass=.56*dry if zone=="field" else 0.
 	target.cicada=ambient_pulse()*.58*hot*dry*ambience
 	target.night=ambience*(1.-day)*.39*dry if cfg.season!=3 else 0.
-	target.drip=(.36*rain+.32*climate.wetness) if near_edge and zone=="eaves" else 0.
+	target.drip=(.36*rain+.32*weather.runoff) if near_edge and zone=="eaves" else 0.
 	target.runoff=rain*.38 if near_edge and zone=="eaves" else 0.
 	train_in-=dt
 	birds_in-=dt

@@ -8,18 +8,13 @@ uniform int leaf_kind;
 varying vec3 wp;
 varying float crown_height;
 
+#include "res://shaders/breeze.gdshaderinc"
 void vertex() {
 	wp = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	crown_height = clamp(UV2.y,0.,1.);
-	// Only leaf materials are deformed. Stems, branch skins and trunk meshes remain anchored.
-	vec2 wind = bw_wind.xy;
-	float gust = .73+.27*sin(dot(wp.xz,vec2(.626,.387))+.84*bw_wind.z);
-	float tip = sin(dot(wp,vec3(2.781,.831,1.643))+bw_wind.z*(2.284+.115*length(wind)));
-	vec2 offset = (gust*.0075+tip*.0022)*wind*smoothstep(.04,.89,crown_height);
-	float speed=length(offset);
-	offset*=min(1.,.183/max(.0001,speed));
-	vec3 delta=vec3(offset.x,tip*.008*min(1.,speed*13.),offset.y);
-	POSITION = PROJECTION_MATRIX*MODELVIEW_MATRIX*vec4(VERTEX,1.) + PROJECTION_MATRIX*VIEW_MATRIX*vec4(delta,0.);
+	vec3 delta=bend(wp,VERTEX.y,.43+.57*crown_height);
+	wp+=delta;
+	VERTEX+=inverse(mat3(MODEL_MATRIX))*delta;
 }
 
 void fragment() {
@@ -58,6 +53,9 @@ void fragment() {
 	fill += thin*back*base*.42;
 	float wet = bw_conditions.y>.001 ? bw_conditions.y*bw_exposure(wp) : 0.;
 	base*=1.-.11*wet;
+	float mask=bw_shadow(wp);
+	base*=mask;
+	fill*=mask;
 	ALBEDO=base;
 	METALLIC=0.;
 	ROUGHNESS=max(.035,finish.x-wet*.187);

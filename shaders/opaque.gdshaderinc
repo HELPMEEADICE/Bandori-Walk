@@ -9,8 +9,14 @@ uniform int detail_kind = 0;
 varying vec3 wp;
 varying vec3 local_ray;
 
+#include "res://shaders/breeze.gdshaderinc"
 void vertex() {
 	wp = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	if(flex.z>.5 || bw_flags.w>bw_flags.z) {
+		vec3 delta=bend(wp,VERTEX.y,0.);
+		wp+=delta;
+		VERTEX+=inverse(mat3(MODEL_MATRIX))*delta;
+	}
 	local_ray=transpose(mat3(MODEL_MATRIX))*(CAMERA_POSITION_WORLD-wp);
 }
 
@@ -62,6 +68,13 @@ void fragment() {
 		NORMAL_MAP_DEPTH = 0.;
 	}
 	if (!lamp) bw_moisture(wp, wn, length(VERTEX), mat3(VIEW_MATRIX), base, fill, NORMAL, spec, rough);
+	if(soil_kind==4) {
+		float wave=bw_gust(wp)-.73;
+		base*=1.+.23*wave*smoothstep(.1,6.,length(bw_wind.xy));
+	}
+	float mask=lamp?1.:bw_shadow(wp);
+	base*=mask;
+	fill*=mask;
 	ALBEDO=base;
 	METALLIC=finish.y;
 	SPECULAR=spec;

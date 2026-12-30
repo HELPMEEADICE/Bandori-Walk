@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.2\n"
+"Project-Id-Version: Bandori Walk 0.1.3\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -912,10 +912,10 @@ msgid "WEATHER_5"
 msgstr "大雨"
 
 msgid "WEATHER_6"
-msgstr "雨后"
+msgstr "雨后初晴"
 
 msgid "WEATHER_7"
-msgstr "雾天"
+msgstr "浓雾"
 
 msgid "SET_CLOUD"
 msgstr "云量"
@@ -1344,7 +1344,7 @@ msgid "LIGHTING_NOTE"
 msgstr "单独的灯具开关优先，其次是房间、建筑和全校设置。"
 
 msgid "SUN_AUTO_NOTE"
-msgstr "开启手动调整后可设置方位角和高度角。"
+msgstr "东京时间。方位角从正北向东计算。"
 
 msgid "TELEPORT_NOTE"
 msgstr "输入 Godot 世界坐标，单位为米，Y 轴向上。"
@@ -1669,3 +1669,87 @@ msgstr "起跳"
 
 msgid "SND_LAND"
 msgstr "落地"
+
+msgid "WEATHER_8"
+msgstr "少云"
+
+msgid "WEATHER_9"
+msgstr "毛毛雨"
+
+msgid "WEATHER_10"
+msgstr "暴雨"
+
+msgid "WEATHER_11"
+msgstr "雷阵雨"
+
+msgid "WEATHER_12"
+msgstr "晨雾"
+
+msgid "SET_YEAR"
+msgstr "年"
+
+msgid "SET_MONTH"
+msgstr "月"
+
+msgid "SET_DATE_DAY"
+msgstr "日"
+
+msgid "SET_MOON_OFFSET"
+msgstr "月相偏移"
+
+msgid "SET_MOON_ENERGY"
+msgstr "月光亮度"
+
+msgid "SET_CITY_GLOW"
+msgstr "城市光污染"
+
+msgid "SET_ENVIRONMENT_QUALITY"
+msgstr "环境质量"
+
+msgid "SET_AUTO_WEATHER"
+msgstr "自动天气"
+
+msgid "SET_WEATHER_PERIOD"
+msgstr "天气演化间隔"
+
+msgid "SET_EVAPORATION"
+msgstr "蒸发速度"
+
+msgid "SET_AIR_TEMP"
+msgstr "气温"
+
+msgid "SET_GUSTS"
+msgstr "阵风强度"
+
+msgid "SET_LIGHTNING"
+msgstr "雷电闪光"
+
+msgid "SET_BOLT_RATE"
+msgstr "雷电频率"
+
+msgid "SET_CLOUD_SPEED"
+msgstr "云层速度"
+
+msgid "SET_CLOUD_SHADOW"
+msgstr "云影强度"
+
+msgid "STAT_SUNRISE"
+msgstr "东京日出"
+
+msgid "STAT_SUNSET"
+msgstr "东京日落"
+
+msgid "STAT_SOLAR_ANGLES"
+msgstr "高度角 / 方位角"
+
+msgid "STAT_MOON_PHASE"
+msgstr "月面照亮比例"
+
+msgid "STAT_LIVE_RAIN"
+msgstr "当前雨量"
+
+msgid "STAT_LIVE_FILM"
+msgstr "实时湿润度"
+
+msgid "STAT_LIVE_POOL"
+msgstr "实时积水量"

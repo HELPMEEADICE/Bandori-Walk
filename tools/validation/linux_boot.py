@@ -45,7 +45,7 @@ def add(file,name,kind,data=b'',major=0,minor=0):
         with data.open('rb') as src:shutil.copyfileobj(src,file,2**22)
     else:file.write(data)
     file.write(b'\0'*(-file.tell()%4))
-archive=D/'boot.cpio'
+archive=D/(args.tag+'.cpio')
 guest_args='--verify-banks' if args.bank_check else ''
 shell=f"""#!/bin/busybox sh
 BB=/bin/busybox
@@ -97,7 +97,7 @@ if args.init_only:sys.exit(0)
 where=D/'env/ucrt64'
 emu=where/'bin/qemu-system-x86_64.exe'
 assert emu.exists()
-cmd=[str(emu),'-L','env/ucrt64/share/qemu','-display','none','-serial','stdio','-monitor','none','-nodefaults','-no-reboot','-nic','none','-machine','pc,accel=tcg','-cpu','max','-smp','4','-m','5632','-kernel','downloads/vmlinuz','-initrd','boot.cpio','-append','console=ttyS0,115200 quiet loglevel=4 earlyprintk=serial panic=-1 nokaslr random.trust_cpu=on']
+cmd=[str(emu),'-L','env/ucrt64/share/qemu','-display','none','-serial','stdio','-monitor','none','-nodefaults','-no-reboot','-nic','none','-machine','pc,accel=tcg','-cpu','max','-smp','4','-m','5632','-kernel','downloads/vmlinuz','-initrd',archive.name,'-append','console=ttyS0,115200 quiet loglevel=4 earlyprintk=serial panic=-1 nokaslr random.trust_cpu=on']
 start=time.monotonic()
 log=P/'.work/logs'/(args.tag+'.log')
 env=dict(os.environ,PATH=str(where/'bin')+os.pathsep+str(MSYS/'ucrt64/bin')+os.pathsep+os.environ['PATH'])

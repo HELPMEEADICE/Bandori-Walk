@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.2\n"
+"Project-Id-Version: Bandori Walk 0.1.3\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -912,10 +912,10 @@ msgid "WEATHER_5"
 msgstr "Heavy rain"
 
 msgid "WEATHER_6"
-msgstr "After rain"
+msgstr "Clearing"
 
 msgid "WEATHER_7"
-msgstr "Fog"
+msgstr "Dense fog"
 
 msgid "SET_CLOUD"
 msgstr "Cloud cover"
@@ -1344,7 +1344,7 @@ msgid "LIGHTING_NOTE"
 msgstr "Individual switches take priority, followed by room, building and campus settings."
 
 msgid "SUN_AUTO_NOTE"
-msgstr "Enable manual position to set the sun’s azimuth and elevation."
+msgstr "Tokyo time. Azimuth runs clockwise from north."
 
 msgid "TELEPORT_NOTE"
 msgstr "Enter Godot world coordinates in metres, with Y pointing up."
@@ -1669,3 +1669,87 @@ msgstr "Jump"
 
 msgid "SND_LAND"
 msgstr "Landing"
+
+msgid "WEATHER_8"
+msgstr "Few clouds"
+
+msgid "WEATHER_9"
+msgstr "Drizzle"
+
+msgid "WEATHER_10"
+msgstr "Downpour"
+
+msgid "WEATHER_11"
+msgstr "Thunderstorm"
+
+msgid "WEATHER_12"
+msgstr "Morning mist"
+
+msgid "SET_YEAR"
+msgstr "Year"
+
+msgid "SET_MONTH"
+msgstr "Month"
+
+msgid "SET_DATE_DAY"
+msgstr "Day"
+
+msgid "SET_MOON_OFFSET"
+msgstr "Phase offset"
+
+msgid "SET_MOON_ENERGY"
+msgstr "Moonlight"
+
+msgid "SET_CITY_GLOW"
+msgstr "City glow"
+
+msgid "SET_ENVIRONMENT_QUALITY"
+msgstr "Environment quality"
+
+msgid "SET_AUTO_WEATHER"
+msgstr "Auto weather"
+
+msgid "SET_WEATHER_PERIOD"
+msgstr "Forecast interval"
+
+msgid "SET_EVAPORATION"
+msgstr "Evaporation"
+
+msgid "SET_AIR_TEMP"
+msgstr "Air temperature"
+
+msgid "SET_GUSTS"
+msgstr "Gust strength"
+
+msgid "SET_LIGHTNING"
+msgstr "Lightning"
+
+msgid "SET_BOLT_RATE"
+msgstr "Strike rate"
+
+msgid "SET_CLOUD_SPEED"
+msgstr "Cloud speed"
+
+msgid "SET_CLOUD_SHADOW"
+msgstr "Cloud shadows"
+
+msgid "STAT_SUNRISE"
+msgstr "Tokyo sunrise"
+
+msgid "STAT_SUNSET"
+msgstr "Tokyo sunset"
+
+msgid "STAT_SOLAR_ANGLES"
+msgstr "Altitude / azimuth"
+
+msgid "STAT_MOON_PHASE"
+msgstr "Moon illuminated"
+
+msgid "STAT_LIVE_RAIN"
+msgstr "Current rain"
+
+msgid "STAT_LIVE_FILM"
+msgstr "Surface film"
+
+msgid "STAT_LIVE_POOL"
+msgstr "Standing water"

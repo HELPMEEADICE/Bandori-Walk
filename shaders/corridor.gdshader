@@ -55,6 +55,9 @@ void fragment() {
 		vec3 gradient = sign(det)*(dFdx(h)*r1 + dFdy(h)*r2)/max(abs(det),.000000001);
 		NORMAL=normalize(NORMAL-gradient);
 	}
+	float mask=bw_shadow(wp);
+	base*=mask;
+	fill*=mask;
 	ALBEDO=base*tint;
 	METALLIC=finish.y;
 	ROUGHNESS=mix(grain.y,grain.z,drh.g);

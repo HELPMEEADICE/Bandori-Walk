@@ -200,7 +200,7 @@ func slider(id: String, low: float, high: float, step: float, unit := "", digits
 	row.add_child(value)
 	bar.value_changed.connect(_slide_changed.bind(id, value, unit, digits))
 	register(id, bar)
-	if live or id in ["rain", "rain_speed", "cloud", "wetness", "puddles", "fog_density", "wind_direction", "wind_speed", "sun_azimuth", "sun_elevation"]:
+	if live or id in ["year","month","date_day","rain", "rain_speed", "cloud", "wetness", "puddles", "fog_density", "wind_direction", "wind_speed", "sun_azimuth", "sun_elevation"]:
 		live_values[id] = [bar, value, unit, digits]
 
 
@@ -403,10 +403,10 @@ func format_metric(id: String) -> String:
 		if float(raw) < 0 and (id.ends_with("_ms") or id.ends_with("_mb") or id == "fps"):
 			return tr("MENU_UNKNOWN")
 		match id:
-			"hour":
+			"hour", "sunrise", "sunset":
 				return Ink.time_text(float(raw))
 			"weather":
-				if int(raw) in range(8):
+				if int(raw) in range(13):
 					return tr("WEATHER_" + str(int(raw)))
 			"fov":
 				return String.num(float(raw), 1) + "°"

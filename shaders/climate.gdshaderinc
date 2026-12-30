@@ -63,3 +63,43 @@ vec3 bw_inspect(int mode, vec3 original, vec3 surface_id, vec3 wn, vec2 uv, floa
 	if (mode == 12) return transparent ? vec3(0.04, 0.64, 0.93) : vec3(0.021, 0.029, 0.045);
 	return original;
 }
+global uniform vec4 bw_front;
+global uniform vec4 bw_storm;
+global uniform vec4 bw_moon;
+global uniform vec4 bw_reservoir;
+global uniform vec4 bw_draft;
+global uniform vec4 bw_step_a;
+global uniform vec4 bw_step_b;
+global uniform vec4 bw_flags;
+global uniform vec4 bw_observer;
+
+// Kilometre-scale forms compressed to campus scale. Keep CPU solar transmission
+// and the shadow footprint on the same lattice as the base of the cumulus slab.
+float bw_cell(vec2 p) {
+	vec2 i=mod(p,251.);
+	float v=mod(i.x*47.+i.y*113.+i.x*i.y*3.,251.);
+	return mod(v*v+v*13.,251.)/251.;
+}
+float bw_weather(vec2 p) {
+	vec2 i=floor(p), f=smoothstep(vec2(0.),vec2(1.),fract(p));
+	return mix(mix(bw_cell(i),bw_cell(i+vec2(1.,0.)),f.x),
+		mix(bw_cell(i+vec2(0.,1.)),bw_cell(i+1.),f.x),f.y);
+}
+float bw_bank(vec2 xz) {
+	vec2 p=(xz-bw_front.xy)*.0083+vec2(13.36,41.58);
+	return .69*bw_weather(p)+.31*bw_weather(p*2.63+vec2(bw_wind.z*.009,17.));
+}
+float bw_footprint(vec3 p) {
+	if (bw_sun.y<=.015 || bw_front.w<.01 || bw_effects.z<.025) return 0.;
+	vec2 q=p.xz+bw_sun.xz*(190.-p.y)/max(.085,bw_sun.y);
+	float edge=.89-.72*bw_effects.z;
+	return smoothstep(edge-.11,edge+.115,bw_bank(q))*bw_front.w*smoothstep(.015,.14,bw_sun.y);
+}
+float bw_shadow(vec3 p) {
+	return 1.-.33*bw_footprint(p)*(1.-smoothstep(.69,.98,bw_effects.z));
+}
+float bw_gust(vec3 p) {
+	vec2 w=normalize(bw_wind.xy+vec2(.00001));
+	float travel=dot(p.xz,w)*.49-bw_wind.z*1.83;
+	return .65+.31*sin(travel+.57*sin(.31*p.z))+.18*sin(travel*1.63+p.x*.34)+.19*bw_noise2(p.xz*.58-bw_wind.z*.74);
+}

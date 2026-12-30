@@ -22,7 +22,7 @@ const ALERT := Color("ff9f9f")
 const RULE := Color("809abb38")
 const INVISIBLE := Color(0, 0, 0, 0)
 const SCHOOLS := ["HANASAKIGAWA", "HANEOKA", "TSUKINOMORI"]
-const WEATHER_ICONS := ["lighting", "cloudy", "weather", "drizzle", "rain", "shower", "after", "fog"]
+const WEATHER_ICONS := ["lighting", "cloudy", "weather", "drizzle", "rain", "shower", "after", "fog", "cloudy", "drizzle", "shower", "shower", "fog"]
 const LANGUAGE_NAMES := {"zh_CN": "简体中文", "ja": "日本語", "en": "English", "ko": "한국어"}
 
 var u: float
