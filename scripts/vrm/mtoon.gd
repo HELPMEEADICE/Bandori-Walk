@@ -6,12 +6,19 @@ extends RefCounted
 const Doc = preload("vrm_document.gd")
 
 const SHARED := """
+instance uniform float avatar_coverage = 1.0;
 uniform sampler2D base_map : source_color, hint_default_white, filter_linear_mipmap;
 uniform sampler2D scroll_mask : hint_default_white, filter_linear_mipmap;
 uniform vec4 lit;
 uniform vec4 uv_transform;
 uniform vec3 motion;
 uniform float cutoff;
+// Match Godot's object dither so the base, outline and glTF surfaces
+// all reveal the same background pixels when the camera gets close.
+bool fade_pixel(vec2 pixel) {
+	float noise = fract(dot(pixel,vec2(0.06711056,0.00583715)));
+	return fract(52.9829189*noise) > avatar_coverage;
+}
 vec2 coord(vec2 uv) {
 	vec2 p = uv * uv_transform.xy + uv_transform.zw;
 	float t = TIME * texture(scroll_mask,p).b;
@@ -35,6 +42,7 @@ void vertex() {
 	VERTEX += NORMAL * min(w,0.035) / max(length(MODEL_MATRIX[0].xyz),1.e-5);
 }
 void fragment() {
+	if (fade_pixel(FRAGCOORD.xy)) { discard; }
 	vec4 base = texture(base_map,coord(UV)) * lit;
 	@ALPHA@
 	ALBEDO = ink.rgb * base.rgb * mix_ink;
@@ -61,6 +69,7 @@ varying vec3 bright;
 varying float bias;
 varying vec3 sheen;
 void fragment() {
+	if (fade_pixel(FRAGCOORD.xy)) { discard; }
 	vec2 uv = coord(UV);
 	vec4 base = texture(base_map,uv) * lit;
 	@ALPHA@

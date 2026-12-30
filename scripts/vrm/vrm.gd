@@ -22,6 +22,8 @@ var _face := Face.new()
 var _physics := Springs.new()
 var _node_bones := {}
 var _fade := 1.
+var _dither_surfaces := {}
+var _toon_meshes: Array[MeshInstance3D] = []
 
 func load_vrm(path: String, prepared:Doc=null) -> String:
 	if _pivot != null or not is_inside_tree():
@@ -67,6 +69,19 @@ func load_vrm(path: String, prepared:Doc=null) -> String:
 			var id := Doc.idx(Doc.dict(primitives[surface]).get("material"))
 			if toon.materials.has(id):
 				node.set_surface_override_material(surface,toon.materials[id])
+				if not node in _toon_meshes:
+					_toon_meshes.append(node)
+			elif node.get_active_material(surface) is BaseMaterial3D:
+				# Only the game instance fades. Leave the source material intact
+				# for the wardrobe preview, including glTF alpha cutouts.
+				var mat := node.get_active_material(surface).duplicate() as BaseMaterial3D
+				mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_OBJECT_DITHER
+				mat.distance_fade_min_distance = 0.
+				mat.distance_fade_max_distance = 1.
+				if not _dither_surfaces.has(node):
+					_dither_surfaces[node] = []
+				_dither_surfaces[node].append(mat)
+				node.set_surface_override_material(surface,mat)
 	_face.build(doc,skeleton,bones,mesh_nodes,toon.materials)
 	expressions = _face.expressions
 	_physics.build(doc,skeleton,_node_bones,bones)
@@ -209,11 +224,24 @@ func secondary(dt: float, wind: Vector3, look: Vector3, strength: float) -> void
 func expression(key: String, value: float) -> void:
 	_face.set_expression(key,value)
 
-func set_fade(alpha: float) -> void:
-	var opacity := clampf(alpha,0.,1.)
-	if is_equal_approx(opacity,_fade):
+func set_fade(progress: float, eye := Vector3.ZERO) -> void:
+	# GeometryInstance3D.transparency moves even solid surfaces into the
+	# transparent pass. Screen-door coverage keeps the nearest layer per pixel.
+	var opacity := smoothstep(0.,1.,progress)
+	if opacity == _fade and (opacity == 0. or opacity == 1.):
 		return
 	_fade = opacity
 	for mesh in meshes:
 		mesh.visible = opacity > .001
-		mesh.transparency = 1.-opacity if mesh.visible else 0.
+	if opacity <= .001:
+		return
+	for mesh in _toon_meshes:
+		mesh.set_instance_shader_parameter(&"avatar_coverage",opacity)
+	for mesh: MeshInstance3D in _dither_surfaces:
+		# Godot 4.7 object dither uses length(VIEW_MATRIX * MODEL_MATRIX[3]),
+		# including homogeneous w=1. Align each mesh's smoothstep to the same
+		# camera progress even when the mesh origins differ.
+		var start := 0. if opacity == 1. else sqrt(1.+eye.distance_squared_to(mesh.global_position))-progress
+		for mat: BaseMaterial3D in _dither_surfaces[mesh]:
+			mat.distance_fade_min_distance = start
+			mat.distance_fade_max_distance = start+1.

@@ -49,7 +49,10 @@ func setup(avatar:Node3D,ui_scale:float)->void:
 		m.transform=basis_fix*original.global_transform
 		m.skin=original.skin
 		m.skeleton=m.get_path_to(skeleton)
-		for i in m.mesh.get_surface_count():m.set_surface_override_material(i,original.get_surface_override_material(i))
+		for i in m.mesh.get_surface_count():
+			var material:Material=original.get_surface_override_material(i)
+			if material is ShaderMaterial:
+				m.set_surface_override_material(i,material)
 		meshes.append(m)
 	update_camera()
 

@@ -255,7 +255,11 @@ func camera(dt:float)->void:
 	q.motion=base.origin.lerp(end,t)-origin
 	var orient:=aim if t>=1. else base.basis.orthonormalized().slerp(aim.orthonormalized(),t)
 	cam.global_transform=Transform3D(orient,origin+q.motion*space.cast_motion(q)[0])
-	if model:model.set_fade(smoothstep(.93,1.62,cam.global_position.distance_to(origin))*t)
+	if model:
+		# The look-ahead can shorten the actual camera distance during a sprint.
+		# Reserve fading for close-ups and obstruction, not normal follow motion.
+		var proximity:=clampf(inverse_lerp(.93,1.40,cam.global_position.distance_to(origin)),0.,1.)
+		model.set_fade(proximity*blend,cam.global_position)
 
 func metrics()->Dictionary:
 	if not model:return {}
