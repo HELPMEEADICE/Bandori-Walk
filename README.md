@@ -1,14 +1,22 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.12 测试版的源码快照。桌面端使用官方 Godot 4.7.2 Forward+，移动端使用 Mobile。浏览器使用独立的 WebGPU 引擎模板。
+0.1.12.1 测试版的源码快照。桌面端使用官方 Godot 4.7.2 Forward+，移动端使用 Mobile。浏览器使用独立的 WebGPU 引擎模板。
 
-## 0.1.12 桌面版和浏览器版
+## 0.1.12.1 桌面切屏修复
 
-Windows 和 Linux x86_64 继续使用官方 4.7.2-stable 导出模板。备齐自有资源后，按 [导出预设](export_presets.cfg) 安装 Windows 模板，并将官方 Linux 模板放入 `.work/templates/`。用官方编辑器导入工程，创建 `builds/0112/windows` 和 `builds/0112/linux`，再执行以下命令。压缩脚本需要 Python 3.11 以上、zstandard、字体和动作数据的许可文件，以及 `builds/Godot-LICENSES.txt`。
+在 Windows 和 Linux 漫游时，按住 Alt 可以暂时释放鼠标。切至其他窗口时会立即清除小地图的临时光标状态和未结束的拖动。回到游戏后，漫游和摄影模式恢复转向，地图和暂停菜单仍可使用鼠标。
+
+在有完整资源的开发目录运行 `godot --windowed --resolution 1280x720 -- --qa --suite=focus0121 --check-capture`。该测试会模拟切出后缺失的 Alt 松开事件，并检查角色朝向。追加 `--external-focus` 会启动[临时测试窗口](tools/validation/focus_window.py)，分别检查窗口模式和全屏时的实际失焦及恢复。需要 Python 3 和 Tk，可通过 FOCUS_TEST_PYTHON 指定解释器。请在前台运行测试。
+
+本次仅导出两个桌面版本。
+
+## 桌面版和浏览器版构建
+
+Windows 和 Linux x86_64 继续使用官方 4.7.2-stable 导出模板。备齐自有资源后，按 [导出预设](export_presets.cfg) 安装 Windows 模板，并将官方 Linux 模板放入 `.work/templates/`。用官方编辑器导入工程，创建 `builds/01121/windows` 和 `builds/01121/linux`，再执行以下命令。压缩脚本需要 Python 3.11 以上、zstandard、字体和动作数据的许可文件，以及 `builds/Godot-LICENSES.txt`。
 
 ```sh
-godot --headless --path . --export-release Windows builds/0112/windows/BandoriWalk.exe
-godot --headless --path . --export-release Linux builds/0112/linux/BandoriWalk.x86_64
+godot --headless --path . --export-release Windows builds/01121/windows/BandoriWalk.exe
+godot --headless --path . --export-release Linux builds/01121/linux/BandoriWalk.x86_64
 python tools/build/package.py
 ```
 

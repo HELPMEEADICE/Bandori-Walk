@@ -39,6 +39,12 @@ var dragged:=false
 var contact:=Vector3.ZERO
 var following:=""
 
+func cancel_drag()->void:
+	grip=""
+	following=""
+	dragged=false
+	travel_px=Vector2.ZERO
+
 func handle_drag(event:InputEvent)->bool:
 	if not _all_ready:return false
 	if event.is_action_pressed("interact"):
@@ -476,9 +482,7 @@ var _last_ray:=-1.
 func _physics_process(delta:float) -> void:
 	if not _all_ready:return
 	_ticks+=delta
-	if not player.input_enabled:
-		grip=""
-		following=""
+	if not player.input_enabled:cancel_drag()
 	if grip.is_empty() and not moving.has(following):following=""
 	if not following.is_empty():
 		var point:Vector3=groups[following].parts[0].pose*contact

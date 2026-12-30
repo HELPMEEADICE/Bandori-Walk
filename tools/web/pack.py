@@ -10,7 +10,7 @@ from check import verify
 W = Path('.work/web012')
 D = Path('dist/web')
 P = Path('tools/web')
-V = '0.1.12'
+V = re.search(r'^config/version="([0-9.]+)"',Path('project.godot').read_text('utf8'),re.M)[1]
 M = {'version': V, 'engine':'f14aeaade8be75c72fde6cce49abb9dc51e9ed5f','packages':{}}
 (D/'blocks').mkdir(parents=True, exist_ok=True)
 digest = lambda b: sha256(b).hexdigest()

@@ -42,7 +42,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.12 / ",Engine.get_version_info().string)
+	print("BandoriWalk / ",ProjectSettings.get_setting("application/config/version")," / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -176,7 +176,11 @@ func _input_mode() -> void:
 	get_tree().paused=web_hidden or atlas.opened or mode=="pause" or (mode=="debug" and not settings.debug_simulation)
 	player.input_enabled=play and not photo.enabled
 	photo.controlling=play and photo.enabled
-	if not play:controls.clear()
+	if not play:
+		controls.clear()
+		atlas.cancel_pointer()
+		if is_instance_valid(manager.current) and is_instance_valid(manager.current.motion):
+			manager.current.motion.cancel_drag()
 	if not player.input_enabled:player.pause_input()
 	if OS.has_feature("web"):
 		var web=preload("res://scripts/core/web_asset_manager.gd").host()
@@ -184,7 +188,7 @@ func _input_mode() -> void:
 		if not web.capture:web.release()
 		return
 	if not testing or _args.has("--check-capture"):
-		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if play and not controls.touch else Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if play and not controls.touch and not atlas.cursor_free else Input.MOUSE_MODE_VISIBLE
 
 func _notification(what:int) -> void:
 	if not is_node_ready() or _closing:return
@@ -201,9 +205,12 @@ func _notification(what:int) -> void:
 		else:overlay.toggle_pause()
 	elif what==NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
-	elif not testing and (what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_IN):
-		focusing=what==NOTIFICATION_APPLICATION_FOCUS_IN
-		_input_mode()
+	elif not testing or _args.has("--check-capture"):
+		var app_focus:=what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_APPLICATION_FOCUS_OUT]
+		var window_focus:=what in [NOTIFICATION_WM_WINDOW_FOCUS_IN,NOTIFICATION_WM_WINDOW_FOCUS_OUT] and OS.has_feature("pc")
+		if app_focus or window_focus:
+			focusing=what in [NOTIFICATION_APPLICATION_FOCUS_IN,NOTIFICATION_WM_WINDOW_FOCUS_IN]
+			_input_mode()
 
 func _save_environment()->void:
 	if testing or not is_instance_valid(atmosphere):return
@@ -264,7 +271,7 @@ func prompt(key:String,params:Dictionary={}) -> void:overlay.prompt(key,params)
 func notify_blocked() -> void:overlay.toast("MSG_BLOCKED",{},1.25)
 
 func _input(event:InputEvent) -> void:
-	if not is_node_ready() or _closing:return
+	if not is_node_ready() or _closing or not focusing:return
 	if atlas.pointer(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -512,7 +519,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.12","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":ProjectSettings.get_setting("application/config/version"),"godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,

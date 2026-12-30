@@ -174,12 +174,17 @@ func layout():
 		mask.queue_redraw()
 		shadow.queue_redraw()
 
-func toggle(on:bool):
+func cancel_pointer()->void:
+	# Alt/button releases may be delivered to another window. Never depend
+	# on a visible minimap or a process frame to release this input state.
 	cursor_free=false
-	opened=on
-	search.visible=on
 	contacts.clear()
 	velocity=Vector2.ZERO
+
+func toggle(on:bool):
+	cancel_pointer()
+	opened=on
+	search.visible=on
 	game._input_mode()
 	layout()
 	browse(live)
@@ -271,9 +276,6 @@ func _process(dt):
 		toggle(false)
 	visible=opened or (game.player.input_enabled and game.settings.hud and not game.photo.enabled and not game.controls.editing and not game.controls.panel)
 	if not visible:return
-	if not game.focusing:
-		contacts.clear()
-		cursor_free=false
 	if locale!=game.settings.language:
 		locale=game.settings.language
 		lang=maxi(0,["zh_CN","ja","en","ko"].find(locale))
@@ -329,7 +331,7 @@ func pointer(e)->bool:
 		game._input_mode()
 		return true
 	if game.manager.loading or not db or (not opened and (game.overlay.is_open() or not game.player.input_enabled or game.controls.editing or game.controls.panel)):return false
-	if e is InputEventKey and e.keycode==KEY_ALT and e.pressed and not opened and not game.controls.touch:
+	if e is InputEventKey and e.keycode==KEY_ALT and e.pressed and not e.echo and not opened and not game.controls.touch:
 		cursor_free=true
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 		return true
