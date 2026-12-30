@@ -1,5 +1,6 @@
 extends Node
 const PlatformIO=preload("res://scripts/core/platform_io.gd")
+const PlatformIOWeb=preload("res://scripts/core/web_asset_manager.gd")
 ## Persistent avatar, independent of streamed campus nodes and orbit yaw.
 const VRM=preload("../vrm/vrm.gd")
 const Rig=preload("rig.gd")
@@ -165,6 +166,19 @@ func command(action:String)->void:
 			if picking or importer or picker.visible:return
 			picking=true
 			host._input_mode()
+			if OS.has_feature("web"):
+				var web=PlatformIOWeb.host()
+				web.pick()
+				while int(web.picking)==0:await get_tree().process_frame
+				if int(web.picking)==1:
+					var bytes:=FileAccess.get_file_as_bytes("res://session.vrm")
+					web.releaseVRM()
+					var imported:=import_bytes(bytes)
+					web.drop("motion")
+					if not imported and not last_error.is_empty():
+						host.overlay.toast("AVATAR_FAILED",{"code":last_error},5.)
+				_dismiss()
+				return
 			if not host.testing:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 			picker.title=tr("CMD_VRM_OPEN")
 			picker.popup_centered_ratio(.8)

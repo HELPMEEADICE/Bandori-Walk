@@ -23,6 +23,23 @@ var sources:Node3D
 var _ui:AudioStreamPlayer
 var last_step:=""
 var events:Array=[]
+var fetching:Dictionary={}
+
+func stream_sample(id:String,voice:Node,loop:bool)->void:
+	var key:="field/"+id
+	if not cache.has(key):
+		var ok:bool=await preload("res://scripts/core/web_asset_manager.gd").fetch(get_tree(),key,4)
+		if not ok:
+			fetching[id]=Time.get_ticks_msec()+5000
+			if not loop and is_instance_valid(voice):voice.queue_free()
+			return
+		if not cache.has(key):
+			sample(id,"field",loop)
+			preload("res://scripts/core/web_asset_manager.gd").host().drop(key)
+	fetching.erase(id)
+	if is_instance_valid(voice):
+		voice.stream=cache[key]
+		if not loop:voice.play()
 
 func setup(game):
 	host=game
@@ -181,12 +198,13 @@ func thunder(distance:float)->void:
 	if not is_instance_valid(campus):return
 	var s:=AudioStreamPlayer.new()
 	s.bus="Weather"
-	s.stream=sample("thunder","field")
+	if not OS.has_feature("web"):s.stream=sample("thunder","field")
 	s.pitch_scale=rng.randf_range(.84,1.04)
 	s.volume_linear=clampf(680./distance,.19,.84)
 	sources.add_child(s)
 	s.finished.connect(s.queue_free)
-	s.play()
+	if OS.has_feature("web"):stream_sample("thunder",s,false)
+	else:s.play()
 	count("thunder")
 
 func variant(mat:String)->String:

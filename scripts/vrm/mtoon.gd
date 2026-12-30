@@ -128,7 +128,8 @@ func _shader(cull: String, alpha: String, zwrite: bool, ink: bool) -> Shader:
 		elif alpha == "BLEND":
 			test = "ALPHA = base.a;"
 		var shader := Shader.new()
-		shader.code = code+";\n"+SHARED+(INK if ink else TOON).replace("@ALPHA@",test)
+		var shared:=SHARED.replace("instance uniform float avatar_coverage","uniform float avatar_coverage") if OS.has_feature("web") else SHARED
+		shader.code = code+";\n"+shared+(INK if ink else TOON).replace("@ALPHA@",test)
 		_variants[key] = shader
 	return _variants[key]
 

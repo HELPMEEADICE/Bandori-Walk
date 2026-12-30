@@ -2,6 +2,8 @@ extends Node
 ## Only range-limited decorations without interactive handles live here.
 ## Geometry, physics and picking for doors, lifts, walls and floors always stay resident.
 const PlatformIO=preload("res://scripts/core/platform_io.gd")
+const Web=preload("res://scripts/core/web_asset_manager.gd")
+var web:=OS.has_feature("web")
 var mobile:=RenderingServer.get_current_rendering_method()=="mobile"
 var memory_low:=false
 const Geo=preload("geometry.gd")
@@ -42,7 +44,7 @@ func reserve(point:Vector3)->bool:
 			if p.stage!=3 and p.center.distance_to(point)<=_range(p)+2.:
 				ready=false
 				break
-		if ready or Time.get_ticks_msec()-start>2000:
+		if ready or Time.get_ticks_msec()-start>(30000 if web else 2000):
 			_destination=Vector3.INF
 			_timer=0.
 			return ready
@@ -51,6 +53,7 @@ func reserve(point:Vector3)->bool:
 	return false
 
 func _range(p:Dictionary)->float:
+	if web:return minf(campus._last_distance,17. if Web.host().small else 26.)+p.radius
 	return minf(campus._last_distance,p.limit*_scale)+p.radius+3.
 
 func setup(owner_node:Node3D,list:Array)->void:
@@ -73,6 +76,7 @@ func refresh()->void:
 func prime(at:Vector3)->void:
 	_last=at
 	_plan(at,Vector3.ZERO,Vector3.FORWARD,true)
+	if web:wanted=wanted.filter(func(p):return p.center.distance_to(at)<=p.radius+2.)
 	while not wanted.is_empty() or not pending.is_empty() or not building.is_empty():
 		_run(4700)
 		await get_tree().process_frame
@@ -98,7 +102,7 @@ func _plan(at:Vector3,velocity:Vector3,forward:Vector3,initial:bool)->void:
 	pressure=memory_low or used>(168*1048576 if mobile else SOFT_BYTES) or gpu>(1536. if mobile else 4096.)*1048576. or OS.get_static_memory_usage()>(1024 if mobile else 2048)*1048576
 	var reach:=clampf(velocity.length()*.4,0.,28.)
 	var lead:=velocity.limit_length(72.)*.35
-	var pad:=8. if initial or pressure else 14.
+	var pad:=5. if web else (8. if initial or pressure else 14.)
 	var oldest:Dictionary={}
 	wanted.clear()
 	for p in pages:
@@ -139,8 +143,21 @@ func _failed(p:Dictionary)->void:
 func _run(budget:int)->void:
 	var start:=Time.get_ticks_usec()
 	for path in pending.keys():
+		if web:
+			var token:=str(path).trim_prefix("res://")
+			var state:=int(Web.host().status(token))
+			if pending[path].refs==0 or state<0:
+				Web.host().drop(token)
+				var cancelled:Dictionary=pending[path]
+				pending.erase(path)
+				cancelled.stage=0
+				if state<0:_failed(cancelled)
+				continue
+			if state==0:continue
+			if Time.get_ticks_usec()-start>=budget:break
 		if PlatformIO.threaded() and ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:continue
 		var bank:=ResourceLoader.load_threaded_get(path) if PlatformIO.threaded() else PlatformIO.bank(path)
+		if web:Web.host().drop(str(path).trim_prefix("res://"))
 		var p:Dictionary=pending[path]
 		pending.erase(path)
 		if not bank is Bank:
@@ -155,13 +172,14 @@ func _run(budget:int)->void:
 		active[path]=p
 		building.append(p)
 		used+=int(p.bytes)
-	while pending.size()+building.size()<(1 if memory_low or not PlatformIO.threaded() else (3 if mobile else 5)) and not wanted.is_empty():
+	while pending.size()+building.size()<(3 if web else (1 if memory_low or not PlatformIO.threaded() else (3 if mobile else 5))) and not wanted.is_empty():
 		var p:Dictionary=wanted.pop_front()
 		if p.stage!=0 or pending.has(p.path) or active.has(p.path):continue
 		if PlatformIO.threaded() and ResourceLoader.load_threaded_request(p.path,"",false,ResourceLoader.CACHE_MODE_IGNORE)!=OK:
 			_failed(p)
 			continue
 		p.stage=1
+		if web:Web.host().request(str(p.path).trim_prefix("res://"),p.score)
 		pending[p.path]=p
 	while not building.is_empty() and Time.get_ticks_usec()-start<budget:
 		var p:Dictionary=building.front()
@@ -187,6 +205,7 @@ func _run(budget:int)->void:
 		campus.set_range(pair,int(g[2]))
 		p.instances.append(pair)
 		if p.instances.size()==p.rows.size():
+			if web:Web.host().detail(str(p.path).trim_prefix("res://"))
 			p.root.visible=true
 			p.stage=3
 			p.erase("bank")

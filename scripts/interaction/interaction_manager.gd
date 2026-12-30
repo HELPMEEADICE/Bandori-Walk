@@ -87,6 +87,7 @@ func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,contr
 	process_physics_priority=-27
 	_space=get_world_3d().space
 	groups=campus.data.moving
+	if OS.has_feature("web"):modified=prior.duplicate()
 	for id in groups.keys():
 		var g:Dictionary=groups[id]
 		if campus.school=="haneoka" and g.kind=="curtain" and g.parts.size()==1 and (".Drapery." in g.parts[0].name or ".Drape." in g.parts[0].name or ".Blind" in g.parts[0].name or ".Curtain.Panel" in g.parts[0].name) and absf(g.parts[0].spec.open)>.4:
@@ -202,6 +203,7 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 	if g.kind=="light":
 		for p in g.parts:
 			if p.has("indicator"):_markers.append([g,p.indicator])
+
 func _set_pose(p:Dictionary,t:Transform3D) -> void:
 	if p.has("fabric"):air.dress(p,t)
 	elif not p.handle.is_empty():Geo.instance_pose(p.handle,t)
@@ -360,6 +362,9 @@ func local_action(action:String) -> void:
 	if all_:atmosphere.reset_light_overrides()
 	var keys:Array=modified.keys() if all_ else nearby_keys(player.position,6.)
 	for key in keys:
+		if not groups.has(key):
+			if all_:modified.erase(key)
+			continue
 		var g:Dictionary=groups[key]
 		if action in ["open_nearby","close_nearby"]:
 			if g.kind in DOORS:set_target(key,1. if action=="open_nearby" else 0.)

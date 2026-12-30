@@ -58,3 +58,4 @@ reports/interaction/*.json
 *.dat
 *.vrm
 *.mm
+/dist/web/

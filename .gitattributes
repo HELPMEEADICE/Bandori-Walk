@@ -5,3 +5,5 @@
 *.jpg binary
 *.md text eol=lf
 *.po text eol=lf
+# Unified diffs prefix unchanged context with one space.
+*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab

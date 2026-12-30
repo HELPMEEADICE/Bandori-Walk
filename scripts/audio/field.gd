@@ -73,7 +73,7 @@ func mount():
 			# Exterior and weather buses already apply the wall/window low pass.
 			s.attenuation_filter_db=0.
 			s.attenuation_model=AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
-		s.stream=mix.sample(k,"field",true)
+		if not OS.has_feature("web"):s.stream=mix.sample(k,"field",true)
 		layers[k]=s
 		target[k]=0.
 	for k in mix.campus.data.places:
@@ -291,10 +291,11 @@ func _levels(dt:float):
 			mix.sources.add_child(s)
 			s.bus="Outside"
 			s.name="Rail"
-			s.stream=mix.sample("train","field")
+			if not OS.has_feature("web"):s.stream=mix.sample("train","field")
 			s.finished.connect(s.queue_free)
 			s.volume_linear=.32*out
-			s.play()
+			if OS.has_feature("web"):mix.stream_sample("train",s,false)
+			else:s.play()
 			mix.count("train")
 	var train=mix.sources.get_node_or_null("Rail")
 	if train:train.volume_linear=lerpf(train.volume_linear,.32*out,minf(1.,dt*3.))
@@ -304,11 +305,12 @@ func _levels(dt:float):
 			var bird=mix.spatial("birds","Outside",layers.cicada.position,100.)
 			bird.unit_size=minf(28.,eye.distance_to(tree))
 			bird.attenuation_filter_db=0.
-			bird.stream=mix.sample("birds","field")
+			if not OS.has_feature("web"):bird.stream=mix.sample("birds","field")
 			bird.volume_linear=ambience*.65
 			bird.pitch_scale=mix.rng.randf_range(.89,1.14)
 			bird.finished.connect(bird.queue_free)
-			bird.play()
+			if OS.has_feature("web"):mix.stream_sample("birds",bird,false)
+			else:bird.play()
 			mix.count("birds")
 
 func ambient_pulse()->float:
@@ -332,5 +334,10 @@ func _physics_process(dt:float):
 	fx.wet=lerpf(fx.wet,profile[1] if mix.host.settings.audio_reverb else 0.,w)
 	for filter in mix.filters:filter.cutoff_hz=lerpf(filter.cutoff_hz,cutoff,w)
 	for k in layers:
+		if OS.has_feature("web") and not layers[k].stream:
+			if target[k]>.0005 and Time.get_ticks_msec()>=mix.fetching.get(k,0):
+				mix.fetching[k]=9223372036854775807
+				mix.stream_sample(k,layers[k],true)
+			continue
 		_smooth(layers[k],target[k],w)
 		if mix.host.settings.audio_debug and layers[k] is AudioStreamPlayer3D and not layers[k].playing:layers[k].get_node("Tag").visible=false

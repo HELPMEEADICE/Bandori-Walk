@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><link rel="icon" href="data:,">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10182b"><title>漫步邦多利 · 0.1.12</title>
+<style>
+*{box-sizing:border-box}body,html{margin:0;background:#10182b;color:#f4f7ff;font:15px system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none}
+main{position:absolute;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+canvas{display:block;outline:0;width:100%!important;height:100%!important}
+section{position:absolute;inset:0;display:grid;place-content:center;background:radial-gradient(ellipse at 70% 0,#213957,transparent 70%),#10182b;text-align:center}
+[hidden]{display:none}article{width:min(82vw,400px)}h1{font-size:clamp(30px,8vw,48px);margin:12px 0 26px;font-weight:650;letter-spacing:.09em}
+small{letter-spacing:.28em;color:#67e4cb}p{line-height:1.8;color:#cbd6ed;overflow-wrap:anywhere}progress{accent-color:#67e4cb;width:90%;height:6px}
+button{color:#eef4ff;background:#243754;border:1px solid #7893b94d;border-radius:24px;padding:10px 18px;margin:4px;cursor:pointer}
+#full{position:absolute;right:8px;bottom:4px;padding:4px 8px;opacity:.65}
+</style></head><body><main>
+<canvas id="canvas" tabindex="0" aria-label="校园漫游"></canvas>
+<section id="cover"><article>
+<small>BANDORI WALK　 /　 0.1.12</small><h1>漫步邦多利</h1>
+<progress></progress><p id="msg" role="status">正在检查 WebGPU</p>
+<button id="start" hidden>进入校园</button><button id="retry" hidden>重新载入</button>
+<button id="clear">清理下载缓存</button>
+<p><label><input type="checkbox" id="compact"> 节省内存</label><br><span style="font-size:12px">缩短远景与高清贴图的保留范围</span></p>
+</article></section>
+<button id="full" aria-label="切换全屏">⛶</button></main>
+<script type="module" src="main.js"></script>
+</body></html>

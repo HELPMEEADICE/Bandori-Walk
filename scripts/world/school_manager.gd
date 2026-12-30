@@ -1,5 +1,6 @@
 extends Node
 const PlatformIO=preload("res://scripts/core/platform_io.gd")
+const Web=preload("res://scripts/core/web_asset_manager.gd")
 ## Keep at most one resident campus. Requests collapse to the most recent destination.
 const Campus=preload("res://scripts/world/campus.gd")
 const SCHOOLS:=["HANASAKIGAWA","HANEOKA","TSUKINOMORI"]
@@ -46,6 +47,7 @@ func request(school:String, reload_:bool=false) -> void:
 
 func _decode(school:String, minimal:bool) -> Dictionary:
 	var folder:="res://assets/schools/"+school+"/"
+	if OS.has_feature("web"):return Web.unpack(folder)
 	var buf:=PlatformIO.read_asset(folder+"campus.bw")
 	if buf.is_empty():return {}
 	var raw:=buf.decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE)
@@ -149,6 +151,11 @@ func _run(key:String) -> void:
 	_update(.01)
 	var minimal:=_test_no_render
 	var info:Dictionary
+	if OS.has_feature("web"):
+		if not await Web.fetch(get_tree(),school):
+			Web.host().leave(school)
+			_fail(key)
+			return
 	if PlatformIO.threaded():
 		_worker=Thread.new()
 		if _worker.start(_decode.bind(school,minimal))!=OK:
@@ -171,12 +178,14 @@ func _run(key:String) -> void:
 			return
 	var previous:=current
 	if is_instance_valid(previous):
+		var previous_id:String=previous.school
 		host.before_unload(previous)
 		current=null
 		previous.queue_free()
 		await get_tree().process_frame
 		await get_tree().physics_frame
 		atmosphere.clear_campus()
+		if OS.has_feature("web") and previous_id!=school:Web.host().leave(previous_id)
 		await get_tree().process_frame
 	_update(.08)
 	var campus:=Campus.new()
@@ -196,6 +205,7 @@ func _run(key:String) -> void:
 				if not campus.append_bank(PlatformIO.bank(incoming[received])):
 					failed_before=true
 					break
+				if OS.has_feature("web"):Web.host().drop(str(incoming[received]).trim_prefix("res://"))
 				received+=1
 				_update(.08+.45*received/incoming.size())
 				await get_tree().process_frame
@@ -269,6 +279,9 @@ func _run(key:String) -> void:
 	campus.add_lifts(actor)
 	_update(.87)
 	await host.mount_interactions(campus,flags.get(school,{}))
+	if OS.has_feature("web"):
+		Web.host().drop(school+"/rain")
+		Web.host().drop(school)
 	atmosphere.lamps.connect_devices(campus)
 	_update(.94)
 	if campus.stream:
@@ -284,6 +297,7 @@ func _run(key:String) -> void:
 	if campus.stream:
 		await atmosphere.rain.warm_up()
 		campus.stream.set_process(true)
+	if OS.has_feature("web"):Web.host().detail(school)
 	_update(.99)
 	await get_tree().process_frame
 	campus.load_ms=Time.get_ticks_msec()-start

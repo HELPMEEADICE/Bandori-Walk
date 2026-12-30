@@ -20,6 +20,51 @@ var _queue_total := 0
 var _threaded := true
 var _cache: Dictionary = {}
 var _textures: Dictionary = {}
+var _fine:Dictionary={}
+var _promoted:Dictionary={}
+var _bytes:int=0
+
+func refine()->void:
+	var js=preload("res://scripts/core/web_asset_manager.gd").host()
+	var budget:int=(28 if js.small else 72)*1048576
+	# Once the final room using a texture is gone, revert the existing RID
+	# to the tiny mip source. No second copy of the HD pixels is retained.
+	var cold:=str(js.nextCold())
+	if not cold.is_empty():
+		if _fine.erase(cold):js.drop("hd/"+cold)
+		var path:="res://"+cold
+		if _promoted.has(cold) and _textures.has(path):
+			var thumb:=Image.new()
+			if thumb.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK:
+				thumb.generate_mipmaps()
+				_textures[path].set_image(thumb)
+				_bytes-=int(_promoted[cold])
+				_promoted.erase(cold)
+				return
+	while _fine.size()<2 and _bytes<budget:
+		var key:=str(js.nextTexture())
+		if key.is_empty():break
+		if not _textures.has("res://"+key) or _promoted.has(key):continue
+		_fine[key]=true
+		js.request("hd/"+key,6)
+	for key in _fine.keys():
+		var id:String="hd/"+key
+		var state:=int(js.status(id))
+		if state==0:continue
+		_fine.erase(key)
+		if state>0 and _bytes<budget:
+			var img:=Image.new()
+			var path:String="res://"+key
+			if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path+".hd"))==OK:
+				while maxi(img.get_width(),img.get_height())>(1024 if js.small else 2048):
+					img.shrink_x2()
+				img.generate_mipmaps()
+				if _bytes+img.get_data_size()<=budget:
+					_textures[path].set_image(img)
+					_bytes+=img.get_data_size()
+					_promoted[key]=img.get_data_size()
+		js.drop(id)
+		break
 var _programs: Dictionary = {}
 var _table: ImageTexture
 var _leaves: ImageTexture
@@ -64,6 +109,14 @@ func _failure(message: String) -> void:
 
 func _add_to_queue(path: String) -> void:
 	if path.is_empty() or _queued.has(path) or _pending_textures.has(path):
+		return
+	if OS.has_feature("web"):
+		var img:=Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(path))!=OK:
+			_failure("Web texture "+path)
+			return
+		img.generate_mipmaps()
+		_pending_textures[path]=ImageTexture.create_from_image(img)
 		return
 	if not _threaded:
 		# The dummy backend can release a queued texture RID before its upload on a
@@ -128,6 +181,9 @@ func clear_campus() -> void:
 	recipes = {}
 	colors = {}
 	_textures.clear()
+	_fine.clear()
+	_promoted.clear()
+	_bytes=0
 	_cache.clear()
 	lamp_materials.clear()
 	_table = null

@@ -112,6 +112,14 @@ func note(p)->String:
 	return t("模型位置 · 布局含推定|モデル位置・配置は推定を含む|Model position · layout partly inferred|모델 위치 · 배치 일부 추정")+"  "+", ".join(p.get("refs",[]))
 
 func browse(key:String):
+	if OS.has_feature("web") and not FileAccess.file_exists("res://assets/schools/"+key+"/atlas.bw"):
+		if not await preload("res://scripts/core/web_asset_manager.gd").fetch(get_tree(),key+"/map"):return
+		if not opened:return
+	if OS.has_feature("web"):
+		for old in cache.keys():
+			if old!=key and old!=live:
+				cache.erase(old)
+				preload("res://scripts/core/web_asset_manager.gd").host().drop(old+"/map")
 	if not cache.has(key):cache[key]=Catalog.new(key)
 	db=cache[key]
 	level=actual if key==live else 1

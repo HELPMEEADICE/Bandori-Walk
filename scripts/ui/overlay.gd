@@ -396,6 +396,19 @@ func _create_loading() -> void:
 func _update_load() -> void:
 	_load.progress = _progress
 	_load_label.text = "%d%%" % roundi(_progress * 100.0)
+	if OS.has_feature("web"):
+		# Keep the skyline retained. Rebuilding hundreds of vector paths per
+		# frame exhausts D3D12 allocations on integrated WebGPU adapters.
+		var line:=_load.get_node_or_null("Progress") as ColorRect
+		if line==null:
+			line=ColorRect.new()
+			line.name="Progress"
+			line.color=Ink.accent(_load_school)
+			_load.add_child(line)
+		var unit:=minf(ui_size.y/760.,ui_size.x/1260.)
+		line.position=Vector2(ui_size.x*.5-242.*unit,ui_size.y*.891)
+		line.size=Vector2(484.*unit*_progress,3.*unit)
+		return
 	_load.queue_redraw()
 
 

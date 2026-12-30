@@ -57,7 +57,11 @@ func load_vrm(path: String, prepared:Doc=null) -> String:
 			node.extra_cull_margin = .45
 	if meshes.is_empty():
 		return "GEOMETRY"
-	if not _calibrate():
+	var cpu_meshes:={}
+	if OS.has_feature("web"):
+		for i in mesh_nodes:
+			cpu_meshes[mesh_nodes[i]]=doc.state.get_meshes()[nodes[i].get_mesh()].mesh
+	if not _calibrate(cpu_meshes):
 		return "HUMANOID"
 	var toon := Toon.new()
 	toon.build(doc)
@@ -132,7 +136,7 @@ func _rest_space(mesh: MeshInstance3D) -> Transform3D:
 				return space * skeleton.get_bone_global_rest(id) * skin.get_bind_pose(i)
 	return space
 
-func _calibrate() -> bool:
+func _calibrate(cpu_meshes:Dictionary) -> bool:
 	var rel := global_transform.affine_inverse() * skeleton.global_transform
 	var hip := rel * skeleton.get_bone_global_rest(bones.hips).origin
 	var head := rel * skeleton.get_bone_global_rest(bones.head).origin
@@ -175,10 +179,10 @@ func _calibrate() -> bool:
 	height = top-bottom
 	if not is_finite(height) or height < .40 or height > 3.80:
 		return false
-	_measure_clothing()
+	_measure_clothing(cpu_meshes)
 	return true
 
-func _measure_clothing() -> void:
+func _measure_clothing(cpu_meshes:Dictionary) -> void:
 	# Sample the hip band and the middle of the sleeve once in the bind pose.
 	# A bare arm and a puffy sleeve need different room to swing past the hips.
 	var rel := global_transform.affine_inverse() * skeleton.global_transform
@@ -199,7 +203,8 @@ func _measure_clothing() -> void:
 		for surface in mesh.mesh.get_surface_count():
 			if budget <= 0:
 				break
-			var verts: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			# Reuse the import buffers on WebGPU to avoid synchronous GPU readback.
+			var verts: PackedVector3Array = cpu_meshes[mesh].get_surface_arrays(surface)[Mesh.ARRAY_VERTEX] if cpu_meshes.has(mesh) else mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
 			var stride := maxi(1,ceili(verts.size()/float(mini(16000,budget))))
 			for i in range(0,verts.size(),stride):
 				budget -= 1
@@ -237,7 +242,13 @@ func set_fade(progress: float, eye := Vector3.ZERO) -> void:
 	if opacity <= .001:
 		return
 	for mesh in _toon_meshes:
-		mesh.set_instance_shader_parameter(&"avatar_coverage",opacity)
+		if OS.has_feature("web"):
+			for i in mesh.mesh.get_surface_count():
+				var material:=mesh.get_active_material(i) as ShaderMaterial
+				while material:
+					material.set_shader_parameter(&"avatar_coverage",opacity)
+					material=material.next_pass as ShaderMaterial
+		else:mesh.set_instance_shader_parameter(&"avatar_coverage",opacity)
 	for mesh: MeshInstance3D in _dither_surfaces:
 		# Godot 4.7 object dither uses length(VIEW_MATRIX * MODEL_MATRIX[3]),
 		# including homogeneous w=1. Align each mesh's smoothstep to the same

@@ -1,6 +1,20 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.11.5 测试版的源码快照。项目使用 Godot 4.7.2 实现三座校园的第一人称与第三人称漫游。桌面采用 Forward+，移动端采用 Mobile。
+0.1.12 测试版的源码快照。桌面端使用官方 Godot 4.7.2 Forward+，移动端使用 Mobile。浏览器使用独立的 WebGPU 引擎模板。
+
+## 0.1.12 桌面版和浏览器版
+
+Windows 和 Linux x86_64 继续使用官方 4.7.2-stable 导出模板。备齐自有资源后，按 [导出预设](export_presets.cfg) 安装 Windows 模板，并将官方 Linux 模板放入 `.work/templates/`。用官方编辑器导入工程，创建 `builds/0112/windows` 和 `builds/0112/linux`，再执行以下命令。压缩脚本需要 Python 3.11 以上、zstandard、字体和动作数据的许可文件，以及 `builds/Godot-LICENSES.txt`。
+
+```sh
+godot --headless --path . --export-release Windows builds/0112/windows/BandoriWalk.exe
+godot --headless --path . --export-release Linux builds/0112/linux/BandoriWalk.x86_64
+python tools/build/package.py
+```
+
+[浏览器构建脚本](tools/web/build.ps1) 使用 [Hogdot 的 4.7.2 分支](https://github.com/hogdanish/hogdot/commit/f14aeaade8be75c72fde6cce49abb9dc51e9ed5f)、[本地补丁](tools/web/hogdot.patch)和 Emscripten 6.0.8。准备完整游戏资源后，PowerShell 运行 `./tools/web/build.ps1 -Godot <官方编辑器路径>`，用 `python tools/web/check.py` 校验站点，再运行 `python tools/web/serve.py`。浏览器需要 WebGPU 和安全上下文。对外部署须使用 HTTPS，并保留整个 dist/web 目录的相对路径。
+
+[分区工具](tools/web/pages.gd) 生成校园、建筑、楼层和房间目录所需的数据。[游戏端](scripts/world/web_stream.gd) 按位置和视向调度近景、碰撞和局部交互。[浏览器端](tools/web/manager.js) 按哈希缓存分块，分区离开后回收无用资源。启动页可勾选「节省内存」，也可用 `?memory=low`。基础承托面和部分门窗仍按校保留。室内性能、长时间内存占用和移动真机体验仍需验证。
 
 ## 阅读源码
 

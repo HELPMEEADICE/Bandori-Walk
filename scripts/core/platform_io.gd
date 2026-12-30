@@ -4,7 +4,9 @@ const PREFERENCES:="user://preferences.cfg"
 const MEMORY_VRM:="user://session.vrm"
 
 static func threaded()->bool:
-	return not OS.has_feature("web") or OS.has_feature("threads")
+	# Web downloads are asynchronous. ResourceLoader must only see fully
+	# mounted MEMFS files, even when the engine has a pthread worker pool.
+	return not OS.has_feature("web")
 
 static func readers()->int:
 	if not threaded():return 1

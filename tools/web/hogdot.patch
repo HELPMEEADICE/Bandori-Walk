@@ -1,0 +1,107 @@
+diff --git a/drivers/webgpu/rendering_device_driver_webgpu.cpp b/drivers/webgpu/rendering_device_driver_webgpu.cpp
+index cc31b51e..13eabfab 100644
+--- a/drivers/webgpu/rendering_device_driver_webgpu.cpp
++++ b/drivers/webgpu/rendering_device_driver_webgpu.cpp
+@@ -52,6 +52,7 @@
+ #include "platform/web/godot_js.h"
+ 
+ #include <emscripten/emscripten.h>
++#include <malloc.h>
+ #include <webgpu/webgpu.h>
+ 
+ #include <cstdio>
+@@ -2493,6 +2494,8 @@ void RenderingDeviceDriverWebGPU::buffer_free(BufferID p_buffer) {
+ 	}
+ 
+ 	if (buf->handle) {
++		// RD has retired this buffer. Free its backing store before JS collects wrappers.
++		wgpuBufferDestroy(buf->handle);
+ 		wgpuBufferRelease(buf->handle);
+ 		_tracked_memory_used -= MIN(_tracked_memory_used, buf->size);
+ 	}
+@@ -3474,6 +3477,7 @@ void RenderingDeviceDriverWebGPU::texture_free(TextureID p_texture) {
+ 		wgpuTextureViewRelease(tex->sampled_depth_view);
+ 	}
+ 	if (tex->handle && !tex->is_from_swap_chain) {
++		wgpuTextureDestroy(tex->handle);
+ 		wgpuTextureRelease(tex->handle);
+ 		_tracked_memory_used -= MIN(_tracked_memory_used, texture_get_allocation_size(p_texture));
+ 	}
+@@ -11302,6 +11306,12 @@ void RenderingDeviceDriverWebGPU::begin_segment(uint32_t p_frame_index, uint32_t
+ 		double elapsed = (now - perf.last_log_time) / 1000.0;
+ 		uint32_t fps = (uint32_t)(perf.frames_since_log / elapsed);
+ 		uint32_t f = perf.frames_since_log > 0 ? perf.frames_since_log : 1;
++		// Report live allocations separately from the grow-only WASM address space.
++		const struct mallinfo heap = mallinfo();
++		EM_ASM({
++			const host = globalThis['bw'];
++			if (host && host['memorySample']) host['memorySample'](Number($0) >>> 0, Number($1) >>> 0, Number($2), Number($3), Number($4));
++		}, heap.uordblks, heap.fordblks, _tracked_memory_used, perf.draw_calls / f, perf.ring_overflows);
+ 		EM_ASM({ console.log('[PERF] fps=' + $0 +
+ 						 ' draws/f=' + $1 +
+ 						 ' SetBG/f=' + $2 +
+diff --git a/drivers/webgpu/rendering_device_driver_webgpu.h b/drivers/webgpu/rendering_device_driver_webgpu.h
+index 2931d74f..b986f0d1 100644
+--- a/drivers/webgpu/rendering_device_driver_webgpu.h
++++ b/drivers/webgpu/rendering_device_driver_webgpu.h
+@@ -151,7 +151,7 @@ class RenderingDeviceDriverWebGPU : public RenderingDeviceDriver {
+ 	// --- Push Constant Emulation ---
+ 	// Ring buffer for push constant data. Each slot is 256-byte aligned.
+ 	WGPUBuffer push_constant_ring_buffer = nullptr;
+-	static constexpr uint32_t PUSH_CONSTANT_RING_SIZE = 512 * 1024; // 512KB = 2048 draw calls at 256B/slot
++	static constexpr uint32_t PUSH_CONSTANT_RING_SIZE = 1024 * 1024; // 4096 slots before a mid-pass flush
+ 	static constexpr uint32_t PUSH_CONSTANT_SLOT_ALIGNMENT = 256;
+ 	// Binding slot used for the PC ring buffer inside group 3.
+ 	// Must match the binding used in spirv_preprocess::convert_push_constants_to_uniforms().
+diff --git a/platform/web/detect.py b/platform/web/detect.py
+index 04f633bb..83eda367 100644
+--- a/platform/web/detect.py
++++ b/platform/web/detect.py
+@@ -343,7 +343,7 @@ def configure(env: "SConsEnvironment"):
+     # Allow increasing memory buffer size during runtime. This is efficient
+     # when using WebAssembly (in comparison to asm.js) and works well for
+     # us since we don't know requirements at compile-time.
+-    env.Append(LINKFLAGS=["-sALLOW_MEMORY_GROWTH=1"])
++    env.Append(LINKFLAGS=["-sALLOW_MEMORY_GROWTH=1", "-sMEMORY_GROWTH_LINEAR_STEP=33554432"])
+ 
+     # Ensure malloc returns NULL on failure instead of aborting. Emscripten
+     # sets this automatically when ALLOW_MEMORY_GROWTH=1, but being explicit
+diff --git a/platform/web/js/engine/engine.js b/platform/web/js/engine/engine.js
+index 220e191c..a3ac7e55 100644
+--- a/platform/web/js/engine/engine.js
++++ b/platform/web/js/engine/engine.js
+@@ -43,7 +43,7 @@ const Engine = (function () {
+ 	Engine.load = function (basePath, size) {
+ 		if (loadPromise == null) {
+ 			loadPath = basePath;
+-			loadPromise = preloader.loadPromise(`${loadPath}.wasm`, size, true);
++			loadPromise = globalThis['bwWasm'] ? globalThis['bwWasm']() : preloader.loadPromise(`${loadPath}.wasm`, size, true);
+ 			requestAnimationFrame(preloader.animateProgress);
+ 		}
+ 		return loadPromise;
+@@ -92,11 +92,12 @@ const Engine = (function () {
+ 					// Make sure to test that when refactoring.
+ 					return new Promise(function (resolve, reject) {
+ 						promise.then(function (response) {
+-							const cloned = new Response(response.clone().body, { 'headers': [['content-type', 'application/wasm']] });
++							const cloned = new Response(response.body, { 'headers': [['content-type', 'application/wasm']] });
+ 							Godot(me.config.getModuleConfig(loadPath, cloned)).then(function (module) {
+ 								const paths = me.config.persistentPaths;
+ 								module['initFS'](paths).then(function (err) {
+ 									me.rtenv = module;
++                                    if (globalThis['bwMounted']) globalThis['bwMounted'](module);
+ 									if (me.config.unloadAfterInit) {
+ 										Engine.unload();
+ 									}
+diff --git a/platform/web/js/libs/library_godot_os.js b/platform/web/js/libs/library_godot_os.js
+index 01d5d9b8..64b067fe 100644
+--- a/platform/web/js/libs/library_godot_os.js
++++ b/platform/web/js/libs/library_godot_os.js
+@@ -113,6 +113,7 @@ const GodotFS = {
+ 	$GodotFS__deps: ['$FS', '$IDBFS', '$GodotRuntime'],
+ 	$GodotFS__postset: [
+ 		'Module["initFS"] = GodotFS.init;',
++        'Module["bwUnlink"] = function(p) { FS.unlink(p); };',
+ 		'Module["copyToFS"] = GodotFS.copy_to_fs;',
+ 	].join(''),
+ 	$GodotFS: {

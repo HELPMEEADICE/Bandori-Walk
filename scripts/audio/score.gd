@@ -13,6 +13,7 @@ var rng:=RandomNumberGenerator.new()
 
 func setup(cfg:Dictionary):
 	settings=cfg
+	if OS.has_feature("web"):return
 	rng.randomize()
 	tracks=JSON.parse_string(FileAccess.get_file_as_string(DIR+"tracks.json"))
 	for t in tracks:
@@ -25,6 +26,7 @@ func setup(cfg:Dictionary):
 	change("audio_mode")
 
 func change(key:String):
+	if OS.has_feature("web"):return
 	mode=settings.audio_mode
 	if mode==4:
 		_switch(-1)

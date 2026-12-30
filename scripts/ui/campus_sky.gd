@@ -15,10 +15,11 @@ func _init(id: String, ui_scale := 1.0) -> void:
 	kind = id
 	factor = ui_scale
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_process(kind == "load")
+	set_process(kind == "load" and not OS.has_feature("web"))
 
 
 func _process(delta: float) -> void:
+	if OS.has_feature("web"):return
 	pulse = fmod(pulse + delta, 25.0)
 	queue_redraw()
 
@@ -81,6 +82,18 @@ func _load_scene(w: float, h: float) -> void:
 	var u := minf(h / 760.0, w / 1260.0)
 	var horizon := h * 0.80
 	_gradient(Rect2(0, 0, w, horizon), Color("0b1328"), Color("26365b").lerp(accent, 0.24))
+	if OS.has_feature("web"):
+		draw_rect(Rect2(0,horizon,w,h-horizon),Ink.INK)
+		draw_set_transform(Vector2(w*.5,horizon),0.,Vector2.ONE*u)
+		var floors:=5 if school=="HANEOKA" else (3 if school=="TSUKINOMORI" else 4)
+		draw_rect(Rect2(-252,-28*floors,504,28*floors),Ink.INK)
+		for floor_id in floors:
+			for col in 18:
+				var lit:=rng.randf()<.2
+				draw_rect(Rect2(-244+col*27,-24-28*floor_id,20,16),accent.lerp(Ink.GOLD,.5) if lit else Color("293e61"))
+		draw_rect(Rect2(-42,-28*floors-14,84,28*floors+14),Ink.GLASS)
+		draw_rect(Rect2(-17,-39,34,39),Ink.INK)
+		return
 	_gradient(Rect2(0, h * 0.48, w, h * 0.32), Color(1, 0.65, 0.58, 0), Color(accent.lerp(Ink.GOLD, 0.42), 0.7))
 	draw_rect(Rect2(0, horizon - 1, w, h - horizon + 1), Ink.INK)
 	for i in 120:

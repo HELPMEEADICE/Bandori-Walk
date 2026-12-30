@@ -128,6 +128,16 @@ func _at_gate(index:int,cycle:int) -> void:
 		_first_campus=weakref(campus)
 		if graphics:_first_mesh=weakref(campus.categories[0][0][0].mesh if campus.categories[0][0][0] is MeshInstance3D else campus.categories[0][0][0].multimesh.mesh)
 	if cycle==0 or (cycle==1 and index!=0):await _shot(campus.school+"_gate")
+	if graphics and cycle==1 and index==1 and "--check-atlas" in args:
+		_key(KEY_M)
+		await get_tree().process_frame
+		_assert(host.atlas.opened,"open campus map")
+		var room=host.atlas.db.places["C2-A"]
+		host.atlas.choose(room)
+		_assert(host.atlas.db.route(actor.position,room).size()>1,"gate to astronomy club")
+		await _shot("astronomy")
+		_key(KEY_ESCAPE)
+		_assert(not host.atlas.opened and actor.input_enabled,"return from campus map")
 	var info:Dictionary=host.overview()
 	var snapshot:={"cycle":cycle,"id":campus.school,"ms":campus.load_ms,"transition_ms":elapsed,"objects":campus.object_count,"groups":campus.motion.groups.size(),"bookmarks":host.travel.places.size(),"feet":str(actor.position),"direction":str(-actor.camera.global_basis.z),"time":host.settings.hour,"weather":host.settings.weather,"nodes":get_tree().get_node_count(),"input_actions":InputMap.action_get_events("interact").size(),"resources":info.resources,"ram_godot_mib":info.get("ram_mb"),"vram_mib":info.get("vram_mb"),"orphans":_orphans()}
 	if graphics:

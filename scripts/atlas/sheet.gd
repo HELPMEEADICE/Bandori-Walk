@@ -17,6 +17,10 @@ var ground:Color
 var palette:Array
 var font:Font
 var geometry:=Node2D.new()
+var paper_frames:=0
+var paper_view:SubViewport
+var paper_mesh:Node2D
+var live_mesh:Node2D
 var cached:=[]
 var region:=Rect2()
 
@@ -24,7 +28,23 @@ func _ready():
 	geometry.show_behind_parent=true
 	add_child(geometry)
 	geometry.draw.connect(draw_map)
+	if OS.has_feature("web"):
+		live_mesh=geometry
+		paper_view=SubViewport.new()
+		paper_view.disable_3d=true
+		paper_view.transparent_bg=true
+		paper_view.size=Vector2i(640,640)
+		paper_view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		add_child(paper_view)
+		paper_mesh=Node2D.new()
+		paper_view.add_child(paper_mesh)
+		paper_mesh.draw.connect(draw_map)
 
+
+func _process(_delta:float):
+	if paper_frames>0:
+		paper_frames-=1
+		paper_view.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 func screen(v:Vector2)->Vector2:return a.pivot+(v-a.center).rotated(a.angle)*a.zoom
 func world(v:Vector2)->Vector2:return a.center+((v-a.pivot)/a.zoom).rotated(-a.angle)
@@ -84,11 +104,24 @@ func _draw():
 	var detail:=9 if a.zoom>8*unit else (6 if a.zoom>5*unit else 4)
 	if a.layers==1:detail=4
 	var stamp:=[a.db.school,a.level,detail,dark,a.selected.get("id",""),roundi(log(a.zoom)*5),a.opened]
-	geometry.transform=Transform2D(a.angle,Vector2.ONE*a.zoom,0.,a.pivot-a.center.rotated(a.angle)*a.zoom)
+	var pose:=Transform2D(a.angle,Vector2.ONE*a.zoom,0.,a.pivot-a.center.rotated(a.angle)*a.zoom)
+	if paper_view:
+		live_mesh.visible=a.opened
+		geometry=live_mesh if a.opened else paper_mesh
+	if geometry!=paper_mesh:geometry.transform=pose
 	if cached!=stamp or not region.encloses(view):
 		cached=stamp
 		region=view.grow(maxf(8.,radius*.15))
+		if geometry==paper_mesh:
+			var scale_map:=Vector2(paper_view.size)/region.size
+			paper_mesh.transform=Transform2D(0.,scale_map,0.,-region.position*scale_map)
+			paper_frames=3
 		geometry.queue_redraw()
+	if geometry==paper_mesh:
+		# Pan/rotate the retained base map. The player and route remain live.
+		draw_set_transform_matrix(pose)
+		draw_texture_rect(paper_view.get_texture(),region,false)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
 	if a.db.school==a.live:
 		var segment:=PackedVector2Array()
 		for v in a.route:
@@ -289,6 +322,7 @@ func sidebar():
 
 func draw_map():
 	if cached.is_empty():return
+	if geometry==paper_mesh:paper_frames=3
 	geometry.draw_rect(region,ground if a.opened else Color(ground,.94))
 	var sets:Array=a.db.query(region,a.level,cached[2])
 	for i in sets.size():

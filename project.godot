@@ -17,7 +17,7 @@ config/name_localized={
 "ko": "뱅드림 산책",
 "zh_CN": "漫步邦多利"
 }
-config/version="0.1.11.5"
+config/version="0.1.12"
 run/main_scene="res://scenes/main/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BandoriWalk"
@@ -34,14 +34,11 @@ window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-
 window/dpi/allow_hidpi.mobile=true
 window/handheld/orientation.mobile=6
 
 [input_devices]
 
-pointing/emulate_touch_from_mouse=false
-pointing/emulate_mouse_from_touch=true
 sensors/enable_gyroscope.mobile=true
 
 [layer_names]
@@ -64,12 +61,7 @@ common/max_physics_steps_per_frame=10
 
 [rendering]
 
-renderer/rendering_method.mobile="mobile"
-rendering_device/driver.android="vulkan"
-rendering_device/driver.ios="metal"
 textures/vram_compression/import_etc2_astc=true
-lights_and_shadows/directional_shadow/size.mobile=2048
-
 reflections/reflection_atlas/reflection_size=128
 reflections/reflection_atlas/reflection_count=2
 textures/default_filters/anisotropic_filtering_level=3

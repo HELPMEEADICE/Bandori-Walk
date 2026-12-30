@@ -74,7 +74,7 @@ func bind_materials(atmosphere: Node) -> bool:
 		atmosphere.library.leaf_table(data.materials,data.leaves)
 		proxy_material=StandardMaterial3D.new()
 		proxy_material.cull_mode=BaseMaterial3D.CULL_DISABLED
-		stream=preload("res://scripts/world/detail_stream.gd").new()
+		stream=preload("res://scripts/world/web_stream.gd").new() if OS.has_feature("web") else preload("res://scripts/world/detail_stream.gd").new()
 		add_child(stream)
 		stream.setup(self,data.pages)
 	for recipe in data.materials:
@@ -209,6 +209,11 @@ func apply_distance(distance: float, density: float, use_occlusion: bool, detail
 func set_range(pair:Array,c:int)->void:
 	var node:GeometryInstance3D=pair[0]
 	var limit:float=pair[1]
+	if OS.has_feature("web") and node.get_parent()==self:
+		# Most repeated translucent surfaces are windows in other wings.
+		# A small facade margin covers the room behind each mullion.
+		if c==3:limit=38. if limit==0. else minf(limit,38.)
+		elif c==0:limit=44. if limit==0. else minf(limit,44.)
 	var cutoff:float=_last_distance if limit<=0 else minf(limit,_last_distance)
 	if pair[2]>0:cutoff=minf(cutoff,pair[2]*clampf(.5+.5*_last_lod,.55,2.5))
 	node.visibility_range_end=cutoff
@@ -270,6 +275,7 @@ func finish_collision() -> void:
 	var space:=get_world_3d().space
 	for body in static_bodies.values():
 		PhysicsServer3D.body_set_space(body,space)
+	if OS.has_feature("web"):return
 	# Static opaque faces preserve the original window and door openings.
 	if data.has("wall_vertices"):
 		_occluder_verts=data.wall_vertices
@@ -351,7 +357,8 @@ func location(p:Vector3) -> Array:
 
 func collision_info(hit:Dictionary) -> Array:
 	if not hit.has("rid") or not shapes_per_body.has(hit.rid):return []
-	return data.static[shapes_per_body[hit.rid][hit.shape]]
+	var row=shapes_per_body[hit.rid][hit.shape]
+	return row if row is Array else data.static[row]
 
 func _exit_tree() -> void:
 	for rid in static_bodies.values():

@@ -29,6 +29,9 @@ func changed(key:String) -> bool:
 
 func apply() -> void:
 	if not _measured:return
+	if OS.has_feature("web"):
+		settings.occlusion=false
+		settings.msaa=0
 	if not mobile and changed("fullscreen"):
 		window.mode=Window.MODE_FULLSCREEN if settings.fullscreen else Window.MODE_WINDOWED
 		_applied.erase("resolution")

@@ -28,6 +28,7 @@ var travel:=Travel.new()
 var settings:Dictionary
 var testing:=false
 var focusing:=true
+var web_hidden:=false
 var rebinding:=""
 var inspector:Node3D
 var _frame_ms:=16.667
@@ -41,12 +42,16 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.11.5 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.12 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
 	settings=preferences.values
 	controls.configure(self)
+	if OS.has_feature("web"):
+		settings.merge({"grade":false,"glow":false,"dynamic_scale":false,"render_scale":1.0,"fxaa":true,"deband":false,"occlusion":false},true)
+		var compact:bool=preload("res://scripts/core/web_asset_manager.gd").host().small
+		settings.merge({"shadow_quality":0 if compact else 1,"shadow_distance":16. if compact else 24.,"shadow_softness":0.,"lod_bias":.65 if compact else .85},true)
 	atmosphere.lamps._storage=preferences.lighting
 	atmosphere.lamps.flicker=preferences.flicker
 	if testing or "--resolution" in OS.get_cmdline_args():
@@ -168,11 +173,16 @@ func return_gate() -> void:
 func _input_mode() -> void:
 	var mode:=overlay.mode
 	var play:=not atlas.opened and mode.is_empty() and not manager.loading and player.active and focusing and not avatar.picking
-	get_tree().paused=atlas.opened or mode=="pause" or (mode=="debug" and not settings.debug_simulation)
+	get_tree().paused=web_hidden or atlas.opened or mode=="pause" or (mode=="debug" and not settings.debug_simulation)
 	player.input_enabled=play and not photo.enabled
 	photo.controlling=play and photo.enabled
 	if not play:controls.clear()
 	if not player.input_enabled:player.pause_input()
+	if OS.has_feature("web"):
+		var web=preload("res://scripts/core/web_asset_manager.gd").host()
+		web.capture=play and not controls.touch
+		if not web.capture:web.release()
+		return
 	if not testing or _args.has("--check-capture"):
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if play and not controls.touch else Input.MOUSE_MODE_VISIBLE
 
@@ -213,6 +223,22 @@ func _exit_tree() -> void:
 	if not _closing:_save_environment()
 
 func _process(delta:float) -> void:
+	if OS.has_feature("web"):
+		var web=preload("res://scripts/core/web_asset_manager.gd").host()
+		if bool(web.hidden)!=web_hidden:
+			web_hidden=bool(web.hidden)
+			focusing=not web_hidden
+			_input_mode()
+		if not manager.loading and manager.current:
+			atmosphere.library.refine()
+			if web.destination!="":
+				var destination:=str(web.destination)
+				web.destination=""
+				_web_visit(destination,web)
+			if Engine.get_process_frames()%15==0:
+				web.sample(Engine.get_frames_per_second(),player.position.x,player.position.y,player.position.z,Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),OS.get_static_memory_usage(),controls.fingers.size(),atmosphere.library._bytes)
+				if avatar.model:
+					web.animation(avatar.blend,avatar.mm.frame,avatar.rig.leg,avatar.model.bones.size(),avatar.model._fade,avatar.distance)
 	preferences.tick(delta)
 	if not manager.loading and not photo.busy and not get_tree().paused:display.adapt(delta)
 	var t:=Time.get_ticks_usec()
@@ -225,6 +251,14 @@ func _process(delta:float) -> void:
 				intervals[cursor]=ms
 				cursor=(cursor+1)%240
 	_last_usec=t
+
+# Browser deep links are restricted to the same authored places as the travel menu.
+func _web_visit(id:String,web)->void:
+	if web.travelling or not player.active:return
+	web.travelling=true
+	await travel.command("teleport",id)
+	web.travelling=false
+	web.completed=id
 
 func prompt(key:String,params:Dictionary={}) -> void:overlay.prompt(key,params)
 func notify_blocked() -> void:overlay.toast("MSG_BLOCKED",{},1.25)
@@ -240,6 +274,7 @@ func _input(event:InputEvent) -> void:
 		return
 	if manager.current and not manager.loading and player.input_enabled and manager.current.motion.handle_drag(event):return
 	if event is InputEventMouseMotion:
+		if OS.has_feature("web") and not preload("res://scripts/core/web_asset_manager.gd").host().locked():return
 		if photo.controlling:photo.look(event.screen_relative)
 		elif player.input_enabled:player.look(event.screen_relative)
 		return
@@ -477,7 +512,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.11.5","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.12","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
