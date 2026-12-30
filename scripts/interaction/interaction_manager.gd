@@ -62,17 +62,20 @@ func handle_drag(event:InputEvent)->bool:
 		travel_px+=event.screen_relative
 		if dragged or travel_px.length()>=4.:
 			dragged=true
-			var g:Dictionary=groups[grip]
-			var q:=clampf(start_fraction+(travel_px.x-travel_px.y)/300.,0.,1.)
-			if not moving.has(grip):set_target(grip,q)
-			else:
-				g.start=g.value
-				g.target=q
-				g.duration=.11
-				g.elapsed=0.
-				modified[grip]=q
+			slide(grip,clampf(start_fraction+(travel_px.x-travel_px.y)/300.,0.,1.))
 		return true
 	return false
+
+func slide(id:String,q:float)->void:
+	if not moving.has(id):
+		set_target(id,q)
+		return
+	var g:Dictionary=groups[id]
+	g.start=g.value
+	g.target=q
+	g.duration=.11
+	g.elapsed=0.
+	modified[id]=q
 
 func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,controller:Node,prior:Dictionary) -> void:
 	campus=parent_campus
@@ -199,7 +202,6 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 	if g.kind=="light":
 		for p in g.parts:
 			if p.has("indicator"):_markers.append([g,p.indicator])
-
 func _set_pose(p:Dictionary,t:Transform3D) -> void:
 	if p.has("fabric"):air.dress(p,t)
 	elif not p.handle.is_empty():Geo.instance_pose(p.handle,t)
@@ -414,7 +416,22 @@ func cast(eye:Vector3,dir:Vector3) -> Dictionary:
 
 func use() -> bool:
 	var aim:Transform3D=_aim if _use_requested else player.camera.global_transform
-	var hit:=cast(aim.origin,-aim.basis.z)
+	return activate(cast(aim.origin,-aim.basis.z))
+
+func pick(point:Vector2)->Dictionary:
+	if not _all_ready:return {}
+	var cam:Camera3D=player.camera
+	var direct:=cast(cam.project_ray_origin(point),cam.project_ray_normal(point))
+	if not direct.is_empty():return direct
+	# Only expand small controls, never doors or seats.
+	for scale in [8.,16.]:
+		for d in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:
+			var p:Vector2=point+d*scale
+			var hit:=cast(cam.project_ray_origin(p),cam.project_ray_normal(p))
+			if hit.has("collider") or groups.get(hit.get("id",""),{}).get("kind","")=="light":return hit
+	return {}
+
+func activate(hit:Dictionary)->bool:
 	if hit.has("sit"):
 		if campus.seats.begin(hit.sit):return true
 		host.notify_blocked()

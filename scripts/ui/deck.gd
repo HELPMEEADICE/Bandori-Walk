@@ -48,6 +48,7 @@ func present(shell: Variant) -> void:
 		add_child(shade)
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var width := skin.px((657 if str(read("language")) == "en" else 586) if debug else (419 if page == "home" else 482))
+	if touch_ui():width = mini(width, int(screen.x)-margin*2)
 	var max_height := 810 if debug else int({"home": 677, "language": 424, "school": 425, "about": 556}.get(page, 720))
 	var h := minf(screen.y - margin * 2, skin.px(max_height))
 	_main = skin.panel(skin.box(Color(Ink.INK, 0.925 if debug else 0.956), 19, 0, 0, Color("adc8ee3b"), true))
@@ -56,6 +57,8 @@ func present(shell: Variant) -> void:
 	add_child(_main)
 	_main.size = Vector2(width, h)
 	_main.position = Vector2(float(margin) if debug else maxf(margin, screen.x * 0.0625), roundf((screen.y - h) / 2.0))
+	if touch_ui():
+		_main.position.x = (screen.x - width) * .5
 	var layout := skin.vbox(0)
 	_main.add_child(layout)
 	if debug:
@@ -98,8 +101,10 @@ func _make_debug(layout: VBoxContainer) -> void:
 	rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nav_scroll.add_child(rail)
 	var compact := _main.size.y / skin.u < 550.0
+	var portrait:bool = touch_ui() and ui.ui_size.y > ui.ui_size.x
 	var overhead := 130.0 if compact else 180.0
 	var tab_height := clampf(floorf((_main.size.y / skin.u - overhead) / TABS.size()), 21.0, 39.0)
+	if touch_ui():tab_height = 44.
 	for id in TABS:
 		var active: bool = id == page
 		var tab := skin.button(tr("DEBUG_" + str(id).to_upper()), ui.show_debug.bind(id), "selected" if active else "tab", tab_height, 13 if compact else 14, str(id))
@@ -113,7 +118,8 @@ func _make_debug(layout: VBoxContainer) -> void:
 	shortcut.add_child(skin.pill(_binding_label("debug", "Del"), Color(Ink.SOFT, 0.12), Ink.SOFT))
 	shortcut.add_child(skin.label(tr("MENU_CLOSE"), 12.5, Ink.SOFT))
 	nav.add_child(shortcut)
-	shortcut.visible = not compact
+	shortcut.visible = not compact and not touch_ui()
+	nav_pad.visible = not portrait
 	columns.add_child(skin.rule(true))
 	var pad := skin.margins(19, 14, 10, 14)
 	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -121,7 +127,14 @@ func _make_debug(layout: VBoxContainer) -> void:
 	var content := skin.vbox(11)
 	pad.add_child(content)
 	var caption := skin.hbox()
-	caption.add_child(skin.label(tr("DEBUG_" + page.to_upper()), 21, Ink.TEXT, true))
+	if portrait:
+		var menu := OptionButton.new()
+		menu.custom_minimum_size.y = skin.px(46)
+		for id in TABS:menu.add_item(tr("DEBUG_" + str(id).to_upper()))
+		menu.select(TABS.find(page))
+		menu.item_selected.connect(func(i):ui.show_debug(TABS[i]))
+		caption.add_child(menu)
+	else:caption.add_child(skin.label(tr("DEBUG_" + page.to_upper()), 21, Ink.TEXT, true))
 	caption.add_child(skin.spacer())
 	caption.add_child(skin.label("%02d / %02d" % [TABS.find(page) + 1, TABS.size()], 12.0, Ink.MUTED, true))
 	caption.add_child(skin.spacer(false, 2, 0))
@@ -223,6 +236,8 @@ func _pause_buttons() -> void:
 		["about", "about", ui.show_pause.bind("about"), "menu", "@right"],
 		["quit", "quit", _confirm_quit, "menu", ""],
 	]
+	if touch_ui():
+		body.add_child(skin.button(tr("TOUCH_TITLE"),ui.host.controls.open_panel,"menu",48,15.5,"controls"))
 	for spec in specs:
 		if spec[0] == "gate" and not enabled("gate"):
 			continue

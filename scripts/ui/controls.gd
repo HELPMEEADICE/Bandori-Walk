@@ -57,9 +57,12 @@ func register(id: String, node: Control) -> void:
 		groups[id] = group
 
 
+func touch_ui()->bool:
+	return "controls" in ui.host and ui.host.controls.touch
+
 func _row(height := 32.0, gap := 8.0) -> HBoxContainer:
 	var row := skin.hbox(gap)
-	row.custom_minimum_size.y = skin.px(height)
+	row.custom_minimum_size.y = skin.px(maxf(46.,height) if touch_ui() else height)
 	group.add_child(row)
 	return row
 
@@ -173,7 +176,7 @@ func slider(id: String, low: float, high: float, step: float, unit := "", digits
 	bar.step = step
 	bar.set_value_no_signal(actual)
 	bar.scrollable = false
-	bar.custom_minimum_size = Vector2(skin.px(126), skin.px(24))
+	bar.custom_minimum_size = Vector2(skin.px(126), skin.px(43 if touch_ui() else 24))
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	bar.accessibility_name = name_text

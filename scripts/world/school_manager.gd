@@ -1,4 +1,5 @@
 extends Node
+const PlatformIO=preload("res://scripts/core/platform_io.gd")
 ## Keep at most one resident campus. Requests collapse to the most recent destination.
 const Campus=preload("res://scripts/world/campus.gd")
 const SCHOOLS:=["HANASAKIGAWA","HANEOKA","TSUKINOMORI"]
@@ -45,7 +46,7 @@ func request(school:String, reload_:bool=false) -> void:
 
 func _decode(school:String, minimal:bool) -> Dictionary:
 	var folder:="res://assets/schools/"+school+"/"
-	var buf:=FileAccess.get_file_as_bytes(folder+"campus.bw")
+	var buf:=PlatformIO.read_asset(folder+"campus.bw")
 	if buf.is_empty():return {}
 	var raw:=buf.decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE)
 	if raw.is_empty():return {}
@@ -53,16 +54,16 @@ func _decode(school:String, minimal:bool) -> Dictionary:
 	if not data is Dictionary or data.get("schema")!=3 or data.get("school")!=school:return {}
 	var roof:=PackedByteArray()
 	if minimal and FileAccess.file_exists(folder+"stream.bw"):
-		var info=JSON.parse_string(FileAccess.get_file_as_bytes(folder+"stream.bw").decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8())
+		var info=JSON.parse_string(PlatformIO.read_asset(folder+"stream.bw").decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8())
 		if info is Dictionary and info.get("source")==FileAccess.get_sha256(folder+"campus.bw"):
 			data.banks=info.banks
 			for page in info.pages:data.banks.append(page.path)
 	if not minimal:
-		roof=FileAccess.get_file_as_bytes(folder+"rain.bw")
+		roof=PlatformIO.read_asset(folder+"rain.bw")
 		if roof.size()!=int(data.roof.bytes):return {}
 		var cache:=folder+"stream.bw"
 		if FileAccess.file_exists(cache) and not "--legacy-banks" in OS.get_cmdline_user_args():
-			var packed:=FileAccess.get_file_as_bytes(cache).decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE)
+			var packed:=PlatformIO.read_asset(cache).decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE)
 			var atlas=JSON.parse_string(packed.get_string_from_utf8())
 			if atlas is Dictionary and atlas.get("source")==FileAccess.get_sha256(folder+"campus.bw"):
 				data.draws=atlas.draws
@@ -73,7 +74,7 @@ func _decode(school:String, minimal:bool) -> Dictionary:
 			else:push_warning("Stale stream manifest for "+school)
 		var path:=folder+"visibility.bw"
 		if FileAccess.file_exists(path):
-			var walls:=FileAccess.get_file_as_bytes(path)
+			var walls:=PlatformIO.read_asset(path)
 			if not walls.is_empty() and walls.size()%36==0:
 				data.wall_vertices=walls.to_vector3_array()
 				data.wall_indices=PackedInt32Array(range(data.wall_vertices.size()))
@@ -147,15 +148,20 @@ func _run(key:String) -> void:
 	var failed_before:bool=false
 	_update(.01)
 	var minimal:=_test_no_render
-	_worker=Thread.new()
-	if _worker.start(_decode.bind(school,minimal))!=OK:
+	var info:Dictionary
+	if PlatformIO.threaded():
+		_worker=Thread.new()
+		if _worker.start(_decode.bind(school,minimal))!=OK:
+			_worker=null
+			_fail(key)
+			return
+		await get_tree().process_frame
+		while _worker.is_alive():await get_tree().process_frame
+		info=_worker.wait_to_finish()
 		_worker=null
-		_fail(key)
-		return
-	await get_tree().process_frame
-	while _worker.is_alive():await get_tree().process_frame
-	var info:Dictionary=_worker.wait_to_finish()
-	_worker=null
+	else:
+		info=_decode(school,minimal)
+		await get_tree().process_frame
 	if info.is_empty():
 		_fail(key)
 		return
@@ -186,7 +192,15 @@ func _run(key:String) -> void:
 		var next:=0
 		var received:=0
 		while received<incoming.size():
-			while next<incoming.size() and _requests.size()<4:
+			if not PlatformIO.threaded():
+				if not campus.append_bank(PlatformIO.bank(incoming[received])):
+					failed_before=true
+					break
+				received+=1
+				_update(.08+.45*received/incoming.size())
+				await get_tree().process_frame
+				continue
+			while next<incoming.size() and _requests.size()<PlatformIO.readers():
 				var incoming_path:String=incoming[next]
 				# Keep the shared script identity. Only the bank and its subresources
 				# are uncached; deep-ignore can race the same external GDScript.
@@ -283,7 +297,7 @@ func _run(key:String) -> void:
 	_continue_load()
 
 func _retry_bank(campus:Node3D,path:String,reason:String) -> bool:
-	var res:=ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
+	var res:=PlatformIO.bank(path)
 	var ok:bool=res!=null and campus.append_bank(res)
 	var event:={"path":path,"reason":reason,"recovered":ok}
 	retry_events.append(event)

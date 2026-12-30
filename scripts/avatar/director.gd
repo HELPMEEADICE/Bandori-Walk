@@ -1,4 +1,5 @@
 extends Node
+const PlatformIO=preload("res://scripts/core/platform_io.gd")
 ## Persistent avatar, independent of streamed campus nodes and orbit yaw.
 const VRM=preload("../vrm/vrm.gd")
 const Rig=preload("rig.gd")
@@ -38,7 +39,7 @@ func setup(game:Node)->void:
 	picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
 	# Keep Windows shell extensions out of the rendering process. A native
 	# file dialog can change the CRT locale while shaders compile on workers.
-	picker.use_native_dialog=OS.get_name()!="Windows"
+	picker.use_native_dialog=PlatformIO.native_picker()
 	if not picker.use_native_dialog:
 		var folder:=String(cfg.avatar_path).get_base_dir()
 		if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
@@ -60,6 +61,7 @@ func setup(game:Node)->void:
 		if not load_avatar(cfg.avatar_path):cfg.third_person=false
 	else:cfg.third_person=false
 
+var picking:=false
 var importer:Thread
 var generation:=0
 
@@ -70,7 +72,7 @@ func _fits(height:float,radius:float)->bool:
 	return body.clear_at(body.seating.start if body.seating else body.global_position,height,radius)
 
 func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
-	if path.get_extension().to_lower()!="vrm" or not path.is_absolute_path() or path.begins_with("res://"):return false
+	if not PlatformIO.vrm_source(path):return false
 	var next:=VRM.new()
 	next.visible=false
 	body.add_child(next)
@@ -93,7 +95,7 @@ func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 	face=cfg.vrm_face
 	model.visible=true
 	visible_path=path
-	cfg.avatar_path=path
+	cfg.avatar_path="" if path==PlatformIO.MEMORY_VRM else path
 	fit=Vector2(h,r)
 	body.apply_settings()
 	rig=Rig.new()
@@ -120,17 +122,27 @@ func remove()->void:
 	host.preferences.mark()
 
 func _dismiss()->void:
+	picking=false
 	host._input_mode()
 	host.overlay.refresh()
 
+func import_bytes(data:PackedByteArray)->bool:
+	if importer or host.manager.loading:return false
+	var doc:=VRM.Doc.new()
+	last_error=doc.prepare_bytes(data)
+	if not last_error.is_empty():return false
+	if not load_avatar(PlatformIO.MEMORY_VRM,doc):return false
+	host.set_value("third_person",true)
+	return true
+
 func _choose(path:String)->void:
-	if importer or host.manager.loading or path.get_extension().to_lower()!="vrm" or not path.is_absolute_path() or path.begins_with("res://"):
+	if importer or host.manager.loading or not PlatformIO.vrm_source(path):
 		_dismiss()
 		return
 	var doc:=VRM.Doc.new()
 	var ticket:=generation
 	importer=Thread.new()
-	if importer.start(doc.prepare.bind(path))==OK:
+	if PlatformIO.threaded() and importer.start(doc.prepare.bind(path))==OK:
 		while importer.is_alive():await get_tree().process_frame
 		var result:String=importer.wait_to_finish()
 		importer=null
@@ -150,9 +162,9 @@ func _exit_tree()->void:
 func command(action:String)->void:
 	match action:
 		"vrm_open":
-			if importer or picker.visible:return
-			body.pause_input()
-			body.input_enabled=false
+			if picking or importer or picker.visible:return
+			picking=true
+			host._input_mode()
 			if not host.testing:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 			picker.title=tr("CMD_VRM_OPEN")
 			picker.popup_centered_ratio(.8)
@@ -178,6 +190,8 @@ func reset()->void:
 func eye()->Vector3:
 	if body.seating:return body.view.current.origin
 	return body.global_position+Vector3.UP*minf(body.volume.height-.09,cfg.eye_height)
+
+var spring_time:=0.
 
 func tick(dt:float,delta:Vector3,move:Vector3,fast:bool,duck:float,grounded:bool)->float:
 	if not model:return 0.
@@ -220,7 +234,10 @@ func tick(dt:float,delta:Vector3,move:Vector3,fast:bool,duck:float,grounded:bool
 	model.expression(face,cfg.vrm_smile)
 	# Keep locomotion and audio contacts running even when the first-person body is hidden.
 	if blend>0. or cfg.third_person or host.overlay.page=="avatar":
-		model.secondary(dt,Vector3(wind.x,0.,wind.y)-velocity,look,cfg.vrm_spring)
+		spring_time+=dt
+		if spring_time>=host.controls.spring_interval:
+			model.secondary(minf(.05,spring_time),Vector3(wind.x,0.,wind.y)-velocity,look,cfg.vrm_spring)
+			spring_time=0.
 	elif not _asleep:
 		model.secondary(dt,Vector3.ZERO,look,0.)
 	_asleep=blend<=0. and not cfg.third_person and host.overlay.page!="avatar"

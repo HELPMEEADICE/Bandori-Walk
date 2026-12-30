@@ -2119,3 +2119,60 @@ msgstr "Sill moisture"
 
 msgid "CMD_SUMMER_WINDOW"
 msgstr "Summer rear seat · clear, window and drape closed"
+
+msgid "TOUCH_TITLE"
+msgstr "Touch & performance"
+
+msgid "TOUCH_EDIT"
+msgstr "Move buttons · tap sliders to finish"
+
+msgid "TOUCH_RESET"
+msgstr "Reset button positions"
+
+msgid "TOUCH_SAVE"
+msgstr "Battery saver"
+
+msgid "TOUCH_BALANCED"
+msgstr "Balanced"
+
+msgid "TOUCH_HIGH"
+msgstr "High"
+
+msgid "TOUCH_ULTRA"
+msgstr "Ultra"
+
+msgid "SET_STICK_FLOAT"
+msgstr "Floating stick"
+
+msgid "SET_TOUCH_LEFT"
+msgstr "Left-handed"
+
+msgid "SET_TOUCH_GYRO"
+msgstr "Gyro assist"
+
+msgid "SET_STICK_DEAD"
+msgstr "Dead zone"
+
+msgid "SET_STICK_RADIUS"
+msgstr "Stick radius"
+
+msgid "SET_STICK_GAIN"
+msgstr "Stick sensitivity"
+
+msgid "SET_STICK_CURVE"
+msgstr "Response curve"
+
+msgid "SET_TOUCH_X"
+msgstr "Horizontal sensitivity"
+
+msgid "SET_TOUCH_Y"
+msgstr "Vertical sensitivity"
+
+msgid "SET_TOUCH_SIZE"
+msgstr "Button size"
+
+msgid "SET_TOUCH_ALPHA"
+msgstr "Opacity"
+
+msgid "SET_MOBILE_PROFILE"
+msgstr "Mobile quality"

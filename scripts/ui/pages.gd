@@ -76,7 +76,7 @@ func _school_page() -> void:
 		var id: String = Ink.SCHOOLS[i]
 		var current := id == str(read("school", "")).to_upper()
 		var color := Ink.accent(id)
-		var b := skin.button(tr("SCHOOL_" + id), execute.bind("school", id), "selected" if current else "normal", 52, 15, "school", "Ctrl + %d" % (i + 1))
+		var b := skin.button(tr("SCHOOL_" + id), execute.bind("school", id), "selected" if current else "normal", 52, 15, "school", "" if touch_ui() else "Ctrl + %d" % (i + 1))
 		var emblem = b.get_child(0).get_child(0).get_child(0)
 		emblem.tint = color
 		group.add_child(b)
@@ -330,6 +330,7 @@ func _weather_page() -> void:
 
 
 func _lighting_page() -> void:
+	var mobile:=RenderingServer.get_current_rendering_method()=="mobile"
 	if not ui.host.atmosphere.lamps.school.is_empty():
 		var panel:=preload("res://scripts/ui/electric_panel.gd").new()
 		body.add_child(panel)
@@ -346,7 +347,7 @@ func _lighting_page() -> void:
 	slider("indirect", 0, 4, 0.01)
 	toggle("ibl")
 	slider("ibl_weight", 0, 1, .01, "%")
-	toggle("sdfgi")
+	if not mobile:toggle("sdfgi")
 	slider("bounce", 0, 2, .01, "×")
 	fold("lights")
 	indexed("indoor_lights", "LIGHT_MODE_", 3)
@@ -362,11 +363,11 @@ func _lighting_page() -> void:
 	slider("shadow_bias", 0.001, 0.5, 0.001, "", 3)
 	slider("shadow_softness", 0, 2, .01, "°")
 	toggle("contact")
-	slider("ao_strength", 0, 3, .01)
+	if not mobile:slider("ao_strength", 0, 3, .01)
 	fold("effects")
-	toggle("volume")
+	if not mobile:toggle("volume")
 	slider("air_density", 0, 2, .01, "×")
-	for key in ["reflection_probe", "ssao", "ssil", "ssr", "fog", "glow"]:
+	for key in (["fog","glow"] if mobile else ["reflection_probe", "ssao", "ssil", "ssr", "fog", "glow"]):
 		toggle(key)
 	indexed("tonemap", "TONEMAP_", 6)
 	action("reset_lighting", "RESET_LIGHTING", "reset")
@@ -508,8 +509,9 @@ func _view_controls() -> void:
 
 
 func _render_page() -> void:
+	var mobile:=RenderingServer.get_current_rendering_method()=="mobile"
 	fold("display")
-	if read("resolution") != null:
+	if not mobile and read("resolution") != null:
 		var resolutions := [Vector2i(1280,720), Vector2i(1366,768), Vector2i(1600,900), Vector2i(1920,1080), Vector2i(2560,1440), Vector2i(2560,1080), Vector2i(3440,1440), Vector2i(3840,2160)]
 		var current: Vector2i = read("resolution")
 		if current not in resolutions:
@@ -518,9 +520,9 @@ func _render_page() -> void:
 		for r in resolutions:
 			labels.append("%d × %d" % [r.x, r.y])
 		choices("resolution", labels, resolutions)
-	toggle("fullscreen")
+	if not mobile:toggle("fullscreen")
 	toggle("vsync")
-	var limits := [0, 30, 60, 75, 90, 120, 144, 165, 180, 240, 360, 480, 540]
+	var limits := [0, 30, 45, 60, 75, 90, 120, 144, 165, 180, 240, 360, 480, 540]
 	if int(read("fps_limit", 0)) not in limits:
 		limits.append(int(read("fps_limit")))
 	var fps_names := []
@@ -528,7 +530,9 @@ func _render_page() -> void:
 		fps_names.append(tr("FPS_NONE") if f == 0 else tr("FPS_FORMAT").format({"value": f}))
 	choices("fps_limit", fps_names, limits)
 	fold("quality")
-	indexed("quality", "QUALITY_", 6)
+	if mobile:
+		choices("mobile_profile",[tr("TOUCH_SAVE"),tr("TOUCH_BALANCED"),tr("TOUCH_HIGH"),tr("TOUCH_ULTRA"),tr("QUALITY_5")])
+	else:indexed("quality", "QUALITY_", 6)
 	slider("render_scale", 0.5, 2, 0.01, "%")
 	toggle("dynamic_scale")
 	slider("target_fps", 30, 144, 1, "fps", 0)
@@ -536,10 +540,10 @@ func _render_page() -> void:
 	indexed("shadow_quality", "QUALITY_", 4)
 	fold("edges")
 	choices("msaa", [tr("MENU_OFF"), "2×", "4×", "8×"])
-	toggle("taa")
+	if not mobile:toggle("taa")
 	toggle("fxaa")
 	toggle("fsr")
-	toggle("fsr2")
+	if not mobile:toggle("fsr2")
 	toggle("deband")
 	fold("details")
 	indexed("texture_filter", "FILTER_", 3)
@@ -557,15 +561,17 @@ func _render_page() -> void:
 	slider("refraction", 0, 1, .01, "%")
 	slider("reflections", 0, 1, .01, "%")
 	fold("cinema")
-	toggle("auto_exposure")
-	slider("meter_speed", .2, 6, .1)
+	if not mobile:
+		toggle("auto_exposure")
+		slider("meter_speed", .2, 6, .1)
 	toggle("grade")
 	slider("glow_gain", 0, .5, .005, "", 3)
-	slider("sharpen", 0, 1, .01, "%")
-	slider("vignette", 0, 1, .01, "%")
-	slider("flare", 0, 1, .01, "%")
-	toggle("motion_blur")
-	slider("shutter", 0, 1, .01, "%")
+	if not mobile:
+		slider("sharpen", 0, 1, .01, "%")
+		slider("vignette", 0, 1, .01, "%")
+		slider("flare", 0, 1, .01, "%")
+		toggle("motion_blur")
+		slider("shutter", 0, 1, .01, "%")
 	fold("interface")
 	var factors := [0.7, 0.85, 1.0, 1.1, 1.25, 1.4, 1.6]
 	var user_scale := float(read("ui_scale", 1.0))
@@ -625,6 +631,7 @@ func _inspector_page() -> void:
 
 func _photo_page() -> void:
 	fold("camera")
+	if touch_ui():action("screenshot")
 	toggle("free_camera")
 	slider("fly_speed", 0.5, 45, 0.5, "m/s", 1)
 	toggle("grid")
@@ -645,7 +652,7 @@ func _photo_page() -> void:
 	toggle("freeze_time")
 	toggle("freeze_weather")
 	fold("capture")
-	action("screenshot", "", "photo", "selected")
+	if not touch_ui():action("screenshot", "", "photo", "selected")
 	action("screenshot_hires", "", "focus")
 	_bookmarks()
 

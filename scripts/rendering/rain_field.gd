@@ -1,6 +1,7 @@
 extends Node3D
 ## Camera-following GPU streaks and transient impact sprays. Positions, wind and roof
 ## tests run in the vertex shader. No emitter per roof and no rain logic on room IDs.
+var density:=1.
 var _streaks: MultiMeshInstance3D
 var _impacts: MultiMeshInstance3D
 var edges:Dictionary={}
@@ -117,8 +118,8 @@ func tick(camera: Vector3, amount: float, quality: int, diagnostic: int) -> void
 	_impacts.visible=show_rain and quality>0
 	if not show_rain:return
 	global_position=camera
-	_streaks.multimesh.visible_instance_count=[15600,27500,38000,51000][clampi(quality,0,3)]
-	_impacts.multimesh.visible_instance_count=2600 if quality>1 else 1300
+	_streaks.multimesh.visible_instance_count=int(density*[15600,27500,38000,51000][clampi(quality,0,3)])
+	_impacts.multimesh.visible_instance_count=int(density*(2600 if quality>1 else 1300))
 
 func add_edge(p:Vector3,kind:float):
 	var cell:=Vector2i(floori(p.x/8.),floori(p.z/8.))

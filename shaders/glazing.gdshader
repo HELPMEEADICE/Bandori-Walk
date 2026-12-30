@@ -32,6 +32,7 @@ void vertex() {
 	local_ray=transpose(mat3(MODEL_MATRIX))*(CAMERA_POSITION_WORLD-wp);
 }
 
+#if CURRENT_RENDERER != RENDERER_MOBILE
 uniform sampler2D scene_color : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D opaque_depth : hint_depth_texture, filter_nearest, repeat_disable;
 
@@ -44,6 +45,7 @@ vec2 refracted_uv(vec2 uv, vec2 offset, float panel_depth) {
 	float z=textureLod(opaque_depth,result,0.).x;
 	return z>panel_depth+.000003 ? uv : result;
 }
+#endif
 // Independent bead cells with a growth phase, release and decaying trail.
 // Two scales merge by adding their height gradients where the beads touch.
 vec3 bead(vec2 grid, float t, float rain, float slide) {
@@ -155,6 +157,12 @@ void fragment() {
 		spec=mix(spec,.51,.54*live);
 		// Shift through a 6 mm parallel slab using Snell's law. Keep the direct
 		// blend dominant so other transparent surfaces remain visible.
+#if CURRENT_RENDERER == RENDERER_MOBILE
+		// Preserve transmission without resolving tile color or depth.
+		float haze = max(frost, etched ? 1. : smoothstep(.19,.56,rough));
+		alpha += (1.-alpha)*haze*.17*bw_finish.z;
+		fill += vec3(.10,.13,.16)*haze*sky*bw_finish.z;
+#else
 		if(bw_quality.y>1.5 && bw_finish.z>.001 && length(VERTEX)<11. && !smoked) {
 			vec3 n=dot(NORMAL,VIEW)<0. ? -NORMAL : NORMAL;
 			vec3 path=refract(-VIEW,n,1./1.51);
@@ -181,6 +189,7 @@ void fragment() {
 			fill=mix(fill,scene,share);
 			alpha+=k;
 		}
+#endif
 	}
 	if(!thin && bw_quality.y>.5 && bw_effects.x>.01 && bw_storm.z>.002 && length(VERTEX)<14. && (facade>.02 || framed>.02)) {
 		vec3 out_n=length(outside_normal)>.7?outside_normal:wn;
@@ -199,11 +208,16 @@ void fragment() {
 			vec3 slope=mat3(VIEW_MATRIX)*(tangent*drop.x+vec3(0.,drop.y,0.));
 			NORMAL=normalize(NORMAL+slope*.58);
 			float edge=clamp(drop.z,0.,1.);
+#if CURRENT_RENDERER == RENDERER_MOBILE
+			alpha=mix(alpha,.52,edge*bw_finish.z);
+			spec+=edge*.16;
+#else
 			vec2 uv_drop=refracted_uv(SCREEN_UV,slope.xy*.009/max(.8,length(VERTEX)*.56),FRAGCOORD.z);
 			vec3 refracted=textureLod(scene_color,uv_drop,0.).rgb;
 			alpha=mix(alpha,.85,edge*bw_finish.z);
 			body*=1.-.88*edge*bw_finish.z;
 			fill=mix(fill,refracted,edge*bw_finish.z);
+#endif
 			fill+=vec3(.36,.43,.51)*max(.0,slope.y)*(.27+.73*sky)*edge*bw_finish.w;
 			rough=mix(rough,.052,edge);
 		}

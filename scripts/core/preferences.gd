@@ -1,6 +1,7 @@
 extends RefCounted
+const PlatformIO=preload("res://scripts/core/platform_io.gd")
 ## Persistence excludes player position, door states and transient diagnostic overlays.
-const FILE:="user://preferences.cfg"
+const FILE:=PlatformIO.PREFERENCES
 const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa","fxaa","render_scale","fsr","fsr2","dynamic_scale","deband","anisotropy","shadow_quality","lod_bias","occlusion","view_distance","vegetation"]
 const TRANSIENT:=["mm_debug","player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
 const CONTROLS:={"forward":KEY_W,"backward":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_C,"interact":KEY_E,"flashlight":KEY_F,"pause":KEY_ESCAPE,"debug":KEY_DELETE,"fullscreen":KEY_F11,"screenshot":KEY_F12,"perspective":KEY_V,"shoulder":KEY_Q}
@@ -36,6 +37,8 @@ const MOTION:={
 	"stairs":[.85,.76,.65,0.]
 }
 const RANGES:={
+	"mobile_profile":[0,4],"stick_radius":[85.,175.],"stick_dead":[0.,.4],"stick_gain":[.6,2.],"stick_curve":[.55,2.],
+	"touch_x":[.2,3.],"touch_y":[.2,3.],"touch_size":[.78,1.22],"touch_alpha":[.25,1.],
 	"orbit_distance":[.75,6.],"orbit_spring":[7.,42.],"orbit_shoulder":[0.,.85],
 	"mm_pose":[.1,4.],"mm_path":[.1,4.],"mm_feet":[.1,4.],"mm_inertia":[.09,.65],
 	"mm_stride":[0.,1.4],"mm_ik":[0.,1.],"vrm_spring":[0.,2.],"vrm_smile":[0.,1.],
@@ -75,6 +78,8 @@ func setup(environment:Dictionary,testing:bool,storage_path:String=FILE) -> void
 	nodisk=testing
 	var lang:=OS.get_locale_language()
 	defaults={
+		"mobile_profile":1,"stick_float":true,"stick_radius":125.,"stick_dead":.105,"stick_gain":1.,"stick_curve":1.18,
+		"touch_x":1.,"touch_y":.86,"touch_gyro":false,"touch_left":false,"touch_size":1.,"touch_alpha":.78,"touch_layout":{},
 		"avatar_path":"","vrm_face":"happy","third_person":false,"left_shoulder":false,"orbit_distance":2.68,"orbit_spring":19.,"orbit_shoulder":.36,
 		"mm_strafe":false,"mm_debug":false,"mm_pose":1.,"mm_path":1.,"mm_feet":1.,"mm_inertia":.27,
 		"mm_stride":1.,"mm_ik":1.,"vrm_spring":1.,"vrm_smile":0.,
@@ -189,8 +194,7 @@ func flush() -> void:
 	file.set_value("lighting","campuses",lighting)
 	file.set_value("lighting","flicker",flicker)
 	for school in bookmarks:file.set_value("locations",school,bookmarks[school])
-	var err:=file.save(storage+".tmp")
-	if err==OK:err=DirAccess.rename_absolute(ProjectSettings.globalize_path(storage+".tmp"),ProjectSettings.globalize_path(storage))
+	var err:=PlatformIO.commit(file,storage)
 	if err!=OK:push_warning("Failed to persist preferences: "+str(err))
 	dirty=false
 
@@ -206,6 +210,16 @@ func apply_keys() -> void:
 		var e:=InputEventKey.new()
 		e.physical_keycode=bindings[id]
 		InputMap.action_add_event(id,e)
+		var buttons:={"jump":JOY_BUTTON_A,"crouch":JOY_BUTTON_B,"interact":JOY_BUTTON_X,"flashlight":JOY_BUTTON_Y,"pause":JOY_BUTTON_START,"sprint":JOY_BUTTON_LEFT_SHOULDER,"perspective":JOY_BUTTON_RIGHT_SHOULDER,"debug":JOY_BUTTON_BACK}
+		if buttons.has(id):
+			var pad:=InputEventJoypadButton.new()
+			pad.button_index=buttons[id]
+			InputMap.action_add_event(id,pad)
+		if id in ["left","right","forward","backward"]:
+			var stick:=InputEventJoypadMotion.new()
+			stick.axis=JOY_AXIS_LEFT_X if id in ["left","right"] else JOY_AXIS_LEFT_Y
+			stick.axis_value=-1. if id in ["left","forward"] else 1.
+			InputMap.action_add_event(id,stick)
 
 func reset_keys() -> void:
 	bindings=CONTROLS.duplicate()

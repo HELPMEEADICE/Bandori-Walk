@@ -46,6 +46,8 @@ var _stand_height:=1.65
 var _radius:=.28
 var _safe_candidates:Array[Vector3]=[]
 
+var controls:Node
+
 func setup(config:Dictionary) -> void:
 	settings=config
 	name="Walker"
@@ -326,21 +328,23 @@ func _physics_process(delta:float) -> void:
 		jump_now=_pending_jump
 		_pending_jump=false
 	elif receiving:
-		var keys:=Input.get_vector("left","right","forward","backward")
+		var keys:Vector2=controls.axis() if controls else Input.get_vector("left","right","forward","backward")
 		var raw:=Vector3(keys.x,0.,keys.y)
 		if settings.sprint_toggle:
 			if Input.is_action_just_pressed("sprint"):_running=not _running
 			fast=_running
 		else:fast=Input.is_action_pressed("sprint")
+		if controls:fast=fast or controls.running()
 		if mode==WALK:
 			move=basis*raw
-			jump_now=Input.is_action_just_pressed("jump")
+			jump_now=Input.is_action_just_pressed("jump") or (controls!=null and controls.consume_jump())
 			if settings.crouch_toggle:
 				if Input.is_action_just_pressed("crouch"):_ducking=not _ducking
 				crouch=_ducking
 			else:crouch=Input.is_action_pressed("crouch")
+			if controls:crouch=crouch or controls.held("crouch")
 		else:
-			move=(camera.global_basis*raw+Vector3.UP*Input.get_axis("crouch","jump")).limit_length()
+			move=(camera.global_basis*raw+Vector3.UP*(controls.vertical() if controls else Input.get_axis("crouch","jump"))).limit_length()
 	if seating:
 		seating.tick(delta,jump_now or move.length_squared()>.24)
 		return

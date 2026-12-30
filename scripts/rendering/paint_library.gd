@@ -87,7 +87,7 @@ func queue_campus(which: String) -> void:
 	if not _queue_name.is_empty():
 		_drain_queue(true, false)
 	_queue_name = which
-	_threaded=RenderingServer.get_rendering_device()!=null
+	_threaded=RenderingServer.get_rendering_device()!=null and preload("res://scripts/core/platform_io.gd").threaded()
 	_staged = _read(which)
 	for recipe in _staged.get("materials", {}).values():
 		for key in ["texture", "normal", "grain_map"]:

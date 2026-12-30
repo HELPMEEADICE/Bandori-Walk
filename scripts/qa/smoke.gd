@@ -136,7 +136,9 @@ func _at_gate(index:int,cycle:int) -> void:
 			snapshot.texture_mib=rd.get_memory_usage(RenderingDevice.MEMORY_TEXTURES)/1048576.
 			snapshot.buffer_mib=rd.get_memory_usage(RenderingDevice.MEMORY_BUFFERS)/1048576.
 			snapshot.total_mib=rd.get_memory_usage(RenderingDevice.MEMORY_TOTAL)/1048576.
-	_assert(snapshot.input_actions==1,"one interaction binding")
+	var inputs:=InputMap.action_get_events("interact")
+	_assert(inputs.filter(func(e):return e is InputEventKey and e.physical_keycode==host.preferences.bindings.interact).size()==1,"one keyboard interaction binding")
+	_assert(inputs.filter(func(e):return e is InputEventJoypadButton and e.button_index==JOY_BUTTON_X).size()==1 and inputs.size()==2,"one pad binding and no duplicates")
 	records.append(snapshot)
 	print("SMOKE_GATE ",JSON.stringify(snapshot))
 
@@ -223,7 +225,7 @@ func _failed(id:String) -> void:
 
 func _save() -> void:
 	var out:=FileAccess.open(root_path+"smoke.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"version":"0.1.10","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
+	out.store_string(JSON.stringify({"version":"0.1.11","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
 	out.close()
 
 func _finish() -> void:

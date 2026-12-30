@@ -203,6 +203,8 @@ func _find(measured:PackedFloat32Array,locked:Array)->int:
 	cost=costs[0]
 	return candidates[0]
 
+var query_interval:=.133
+
 func tick(dt:float,vel:Vector3,wish:Vector3,turn:float,leg:float,pose:PackedFloat32Array,locked:Array)->bool:
 	elapsed+=dt
 	selected_time+=dt
@@ -223,7 +225,7 @@ func tick(dt:float,vel:Vector3,wish:Vector3,turn:float,leg:float,pose:PackedFloa
 		frame+=steps
 	var changed:=false
 	var end:=frame>=0 and rows[frame*ROW+158]<2.
-	if frame<0 or end or elapsed>=(.083 if absf(turn)>.55 else .133):
+	if frame<0 or end or elapsed>=(.083 if absf(turn)>.55 else query_interval):
 		elapsed=0.
 		var next:=_find(pose,locked)
 		if next!=frame:

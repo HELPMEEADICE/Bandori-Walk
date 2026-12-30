@@ -2119,3 +2119,60 @@ msgstr "窓台の濡れ"
 
 msgid "CMD_SUMMER_WINDOW"
 msgstr "夏の後列・晴天、窓とカーテンを閉じる"
+
+msgid "TOUCH_TITLE"
+msgstr "タッチと性能"
+
+msgid "TOUCH_EDIT"
+msgstr "ボタンを移動・スライダーアイコンで完了"
+
+msgid "TOUCH_RESET"
+msgstr "配置をリセット"
+
+msgid "TOUCH_SAVE"
+msgstr "省電力"
+
+msgid "TOUCH_BALANCED"
+msgstr "標準"
+
+msgid "TOUCH_HIGH"
+msgstr "高画質"
+
+msgid "TOUCH_ULTRA"
+msgstr "最高画質"
+
+msgid "SET_STICK_FLOAT"
+msgstr "フローティングスティック"
+
+msgid "SET_TOUCH_LEFT"
+msgstr "左利きモード"
+
+msgid "SET_TOUCH_GYRO"
+msgstr "ジャイロ補助"
+
+msgid "SET_STICK_DEAD"
+msgstr "デッドゾーン"
+
+msgid "SET_STICK_RADIUS"
+msgstr "スティック半径"
+
+msgid "SET_STICK_GAIN"
+msgstr "スティック感度"
+
+msgid "SET_STICK_CURVE"
+msgstr "応答曲線"
+
+msgid "SET_TOUCH_X"
+msgstr "水平感度"
+
+msgid "SET_TOUCH_Y"
+msgstr "垂直感度"
+
+msgid "SET_TOUCH_SIZE"
+msgstr "ボタンサイズ"
+
+msgid "SET_TOUCH_ALPHA"
+msgstr "不透明度"
+
+msgid "SET_MOBILE_PROFILE"
+msgstr "モバイル画質"

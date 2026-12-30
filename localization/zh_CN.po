@@ -2119,3 +2119,60 @@ msgstr "窗台湿度"
 
 msgid "CMD_SUMMER_WINDOW"
 msgstr "夏日后排 · 晴天，关窗合帘"
+
+msgid "TOUCH_TITLE"
+msgstr "触控与性能"
+
+msgid "TOUCH_EDIT"
+msgstr "拖动按钮布局 · 点右侧滑杆图标完成"
+
+msgid "TOUCH_RESET"
+msgstr "重置按钮布局"
+
+msgid "TOUCH_SAVE"
+msgstr "省电"
+
+msgid "TOUCH_BALANCED"
+msgstr "均衡"
+
+msgid "TOUCH_HIGH"
+msgstr "高画质"
+
+msgid "TOUCH_ULTRA"
+msgstr "极致"
+
+msgid "SET_STICK_FLOAT"
+msgstr "浮动摇杆"
+
+msgid "SET_TOUCH_LEFT"
+msgstr "左手模式"
+
+msgid "SET_TOUCH_GYRO"
+msgstr "陀螺仪辅助"
+
+msgid "SET_STICK_DEAD"
+msgstr "摇杆死区"
+
+msgid "SET_STICK_RADIUS"
+msgstr "摇杆半径"
+
+msgid "SET_STICK_GAIN"
+msgstr "摇杆灵敏度"
+
+msgid "SET_STICK_CURVE"
+msgstr "响应曲线"
+
+msgid "SET_TOUCH_X"
+msgstr "水平灵敏度"
+
+msgid "SET_TOUCH_Y"
+msgstr "垂直灵敏度"
+
+msgid "SET_TOUCH_SIZE"
+msgstr "按钮大小"
+
+msgid "SET_TOUCH_ALPHA"
+msgstr "控件不透明度"
+
+msgid "SET_MOBILE_PROFILE"
+msgstr "移动画质"

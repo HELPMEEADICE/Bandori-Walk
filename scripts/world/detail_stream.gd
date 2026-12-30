@@ -1,6 +1,9 @@
 extends Node
 ## Only range-limited decorations without interactive handles live here.
 ## Geometry, physics and picking for doors, lifts, walls and floors always stay resident.
+const PlatformIO=preload("res://scripts/core/platform_io.gd")
+var mobile:=RenderingServer.get_current_rendering_method()=="mobile"
+var memory_low:=false
 const Geo=preload("geometry.gd")
 const Bank=preload("mesh_bank.gd")
 const BUDGET_US:=1350
@@ -87,12 +90,12 @@ func _process(dt:float)->void:
 		_timer=.085
 		_elapsed=0.
 		_plan(at,velocity,-cam.global_basis.z,false)
-	_run(BUDGET_US)
+	_run((680 if memory_low else 980) if mobile else BUDGET_US)
 
 func _plan(at:Vector3,velocity:Vector3,forward:Vector3,initial:bool)->void:
 	var t:=Time.get_ticks_msec()
 	var gpu:=Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
-	pressure=used>SOFT_BYTES or gpu>4096.*1048576. or OS.get_static_memory_usage()>2048*1048576
+	pressure=memory_low or used>(168*1048576 if mobile else SOFT_BYTES) or gpu>(1536. if mobile else 4096.)*1048576. or OS.get_static_memory_usage()>(1024 if mobile else 2048)*1048576
 	var reach:=clampf(velocity.length()*.4,0.,28.)
 	var lead:=velocity.limit_length(72.)*.35
 	var pad:=8. if initial or pressure else 14.
@@ -136,8 +139,8 @@ func _failed(p:Dictionary)->void:
 func _run(budget:int)->void:
 	var start:=Time.get_ticks_usec()
 	for path in pending.keys():
-		if ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:continue
-		var bank:=ResourceLoader.load_threaded_get(path)
+		if PlatformIO.threaded() and ResourceLoader.load_threaded_get_status(path)==ResourceLoader.THREAD_LOAD_IN_PROGRESS:continue
+		var bank:=ResourceLoader.load_threaded_get(path) if PlatformIO.threaded() else PlatformIO.bank(path)
 		var p:Dictionary=pending[path]
 		pending.erase(path)
 		if not bank is Bank:
@@ -152,10 +155,10 @@ func _run(budget:int)->void:
 		active[path]=p
 		building.append(p)
 		used+=int(p.bytes)
-	while pending.size()+building.size()<5 and not wanted.is_empty():
+	while pending.size()+building.size()<(1 if memory_low or not PlatformIO.threaded() else (3 if mobile else 5)) and not wanted.is_empty():
 		var p:Dictionary=wanted.pop_front()
 		if p.stage!=0 or pending.has(p.path) or active.has(p.path):continue
-		if ResourceLoader.load_threaded_request(p.path,"",false,ResourceLoader.CACHE_MODE_IGNORE)!=OK:
+		if PlatformIO.threaded() and ResourceLoader.load_threaded_request(p.path,"",false,ResourceLoader.CACHE_MODE_IGNORE)!=OK:
 			_failed(p)
 			continue
 		p.stage=1
@@ -192,7 +195,8 @@ func _run(budget:int)->void:
 
 func _exit_tree()->void:
 	_ticket+=1
-	for path in pending:ResourceLoader.load_threaded_get(path)
+	if PlatformIO.threaded():
+		for path in pending:ResourceLoader.load_threaded_get(path)
 	pending.clear()
 	active.clear()
 	building.clear()

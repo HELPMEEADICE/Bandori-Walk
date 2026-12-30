@@ -1,10 +1,20 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.10 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
+0.1.11 测试版的源码快照。项目使用 Godot 4.7.2 实现三座校园的第一人称与第三人称漫游。桌面采用 Forward+，移动端采用 Mobile。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.11 移动端与触屏
+
+左下摇杆控制方向与速度，推到外圈奔跑，点双箭头锁定。右侧滑动转向，第三人称双指缩放。轻点可达物体进行交互，长按窗扇或帘面后拖动调节开度。学士帽打开三校传送，滑杆图标打开触控与性能设置，可调整布局、左右手模式、灵敏度和画质。
+
+[输入管理器](scripts/mobile/input_manager.gd)跟踪独立触点，配合[摇杆与按钮](scripts/mobile/pad.gd)、[四语设置面板](scripts/mobile/options.gd)和[平台接口](scripts/core/platform_io.gd)工作。Android 配置 Vulkan，iOS 与 iPadOS 配置 Metal。Mobile 使用近似玻璃透射、天空与地面反射，暂时停用会引起纹理泄漏的局部反射探针。
+
+准备好自有资源后，运行 `godot --rendering-method mobile --resolution 1280x720 -- --simulate-touch` 可用鼠标模拟单指。运行[移动图形测试](tools/validation/mobile011.gd)前创建 `reports/mobile011` 目录，并按脚本准备本地 VRM 测试文件。另有[触摸与后台恢复测试](tools/validation/contact011.gd)、[配置读写测试](tools/validation/storage011.gd)和[反射探针对照](tools/validation/probe011.gd)。
+
+Windows Vulkan 上的 Mobile 路线通过 41 项检查，另有 8 项输入检查及 345 项桌面回归检查。Android、iOS 和 iPadOS 真机操作、性能与功耗仍待验证。未生成移动安装包或 Web 构建。
 
 ## 0.1.10 校园照明
 

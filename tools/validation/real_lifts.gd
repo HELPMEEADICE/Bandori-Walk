@@ -179,14 +179,22 @@ func point(id: String, actuate: bool = true) -> bool:
 		return false
 	if not actuate:
 		return true
-	var input := InputEventAction.new()
-	input.action = &"interact"
-	input.pressed = true
-	get_viewport().push_input(input,true)
-	var release := InputEventAction.new()
-	release.action = &"interact"
-	release.pressed = false
-	get_viewport().push_input(release,true)
+	if "--touch" in args:
+		for down in [true,false]:
+			var finger:=InputEventScreenTouch.new()
+			finger.index=7
+			finger.position=eye.unproject_position(body.global_position)
+			finger.pressed=down
+			get_viewport().push_input(finger,true)
+	else:
+		var input := InputEventAction.new()
+		input.action = &"interact"
+		input.pressed = true
+		get_viewport().push_input(input,true)
+		var release := InputEventAction.new()
+		release.action = &"interact"
+		release.pressed = false
+		get_viewport().push_input(release,true)
 	evidence.input_events += 1
 	# A capture resumes at frame_post_draw, after the current physics step. The
 	# physics_frame signal precedes the next step. Wait for a completed step.
@@ -251,7 +259,7 @@ func photo(label: String, with_prompt: bool = false) -> void:
 		await RenderingServer.frame_post_draw
 	var frame := get_viewport().get_texture().get_image()
 	host.overlay.visible = old_visible
-	var path := PHOTO + label + ".png"
+	var path := ("res://reports/mobile011/" if "--touch" in args else PHOTO) + label + ".png"
 	if check(frame != null and frame.save_png(path) == OK,"save " + path):
 		evidence.photos.append({"path":path,"tick":_frames,"feet":passenger.position,
 			"eye":eye.global_transform,"lift":manager.debug_info(passenger.position),
@@ -566,7 +574,7 @@ func finish() -> void:
 	var path := "motion_full" if replay else "motion_visual"
 	var report := {"engine":Engine.get_version_info().string,"physics":ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"render":_engine,"full_suite":replay,"frames":_frames,"evidence":evidence,"failures":failures}
-	var file := FileAccess.open(OUT + path + ".json",FileAccess.WRITE)
+	var file := FileAccess.open(("res://reports/mobile011/" if "--touch" in args else OUT) + path + ".json",FileAccess.WRITE)
 	if file == null:
 		printerr("REAL_LIFT_FAIL Could not write report")
 		get_tree().quit(2)

@@ -272,7 +272,13 @@ func prepare(path: String) -> String:
 		return "FORMAT"
 	var data := f.get_buffer(n)
 	f.close()
-	if data.size() != n or data.decode_u32(0) != 0x46546c67 or data.decode_u32(4) != 2 or data.decode_u32(8) != n:
+	if data.size()!=n:return "FORMAT"
+	return prepare_bytes(data)
+
+func prepare_bytes(data:PackedByteArray)->String:
+	var n:=data.size()
+	if n>MAX_BYTES:return "LIMIT"
+	if n<32 or data.decode_u32(0) != 0x46546c67 or data.decode_u32(4) != 2 or data.decode_u32(8) != n:
 		return "FORMAT"
 	var length := data.decode_u32(12)
 	var start := length + 28

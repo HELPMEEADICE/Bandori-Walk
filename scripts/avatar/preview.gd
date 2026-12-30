@@ -69,9 +69,23 @@ func update_camera()->void:
 	camera.keep_aspect=Camera3D.KEEP_HEIGHT
 	camera.position=Vector3(0.,subject.height*lerpf(.5,.87,clampf((zoom-1.)*.58,0.,1.)),4.)
 
+var contacts:Dictionary={}
 func _gui_input(event:InputEvent)->void:
 	if not is_instance_valid(subject):return
-	if event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
+	if event is InputEventScreenTouch:
+		if event.pressed and not event.canceled:contacts[event.index]=event.position
+		else:contacts.erase(event.index)
+	elif event is InputEventScreenDrag and contacts.has(event.index):
+		var old:Vector2=contacts[event.index]
+		if contacts.size()==1:angle+=(event.position.x-old.x)*TAU/maxf(1.,size.x)
+		elif contacts.size()==2:
+			for id in contacts:
+				if id!=event.index:
+					var other:Vector2=contacts[id]
+					zoom=clampf(zoom*event.position.distance_to(other)/maxf(1.,old.distance_to(other)),.8,3.5)
+		contacts[event.index]=event.position
+	elif event is InputEventMouse and event.device==InputEvent.DEVICE_ID_EMULATION:return
+	elif event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT:
 		angle+=event.relative.x*.016
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		zoom=clampf(zoom*(1.15 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1./1.15),.8,3.5)

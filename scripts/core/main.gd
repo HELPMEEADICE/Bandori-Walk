@@ -14,6 +14,7 @@ const SETTINGS_TIME:=["year","month","date_day","moon_offset","moon_energy","cit
 const SETTINGS_WEATHER:=["auto_weather","weather_period","evaporation","air_temp","gusts","lightning","bolt_rate","cloud_speed","cloud_shadow","weather","rain","rain_speed","wind_direction","wind_speed","cloud","fog_density","wetness","puddles","rain_glass","transition","freeze_weather"]
 const SETTINGS_LIGHT:=["ibl","ibl_weight","sdfgi","bounce","shadow_softness","contact","ao_strength","volume","air_density","sun_enabled","sun_color","sun_energy","ambient_color","ambient_energy","exposure","temperature","indoor_lights","street_lights","windows_glow","shadows","shadow_distance","shadow_bias","indirect","reflection_probe","ssao","ssil","ssr","fog","glow","tonemap","sky_brightness"]
 var audio_mix=preload("res://scripts/audio/mixer.gd").new()
+var controls:=preload("res://scripts/mobile/input_manager.gd").new()
 var preferences:=Preferences.new()
 var player:=Walker.new()
 var avatar:=preload("res://scripts/avatar/director.gd").new()
@@ -39,11 +40,12 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.10 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.11 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
 	settings=preferences.values
+	controls.configure(self)
 	atmosphere.lamps._storage=preferences.lighting
 	atmosphere.lamps.flicker=preferences.flicker
 	if testing or "--resolution" in OS.get_cmdline_args():
@@ -54,6 +56,7 @@ func _ready() -> void:
 		if _args.has("--suite=electric010") or _args.has("--suite=film019") or _args.has("--suite=sweep019") or _args.has("--suite=bench019"):settings.audio_mode=4
 		settings.language="zh_CN"
 	add_child(player)
+	player.controls=controls
 	player.setup(settings)
 	display.setup(get_window(),settings,player.camera)
 	add_child(photo)
@@ -61,6 +64,8 @@ func _ready() -> void:
 	overlay.name="Interface"
 	add_child(overlay)
 	overlay.setup(self)
+	add_child(controls)
+	controls.mount()
 	travel.setup(self)
 	atmosphere.name="Atmosphere"
 	atmosphere.process_mode=Node.PROCESS_MODE_PAUSABLE
@@ -78,6 +83,7 @@ func _ready() -> void:
 	manager.finished.connect(_arrived)
 	manager.failed.connect(_load_failed)
 	get_tree().auto_accept_quit=false
+	get_tree().quit_on_go_back=false
 	if testing:
 		_run_tests.call_deferred()
 	manager.request(Schools.SCHOOLS[0])
@@ -158,17 +164,28 @@ func return_gate() -> void:
 
 func _input_mode() -> void:
 	var mode:=overlay.mode
-	var play:=mode.is_empty() and not manager.loading and player.active and (testing or focusing)
+	var play:=mode.is_empty() and not manager.loading and player.active and focusing and not avatar.picking
 	get_tree().paused=mode=="pause" or (mode=="debug" and not settings.debug_simulation)
 	player.input_enabled=play and not photo.enabled
 	photo.controlling=play and photo.enabled
+	if not play:controls.clear()
 	if not player.input_enabled:player.pause_input()
 	if not testing or _args.has("--check-capture"):
-		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if play else Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if play and not controls.touch else Input.MOUSE_MODE_VISIBLE
 
 func _notification(what:int) -> void:
 	if not is_node_ready() or _closing:return
-	if what==NOTIFICATION_WM_CLOSE_REQUEST:
+	if what==NOTIFICATION_OS_MEMORY_WARNING:
+		controls.pressure()
+	elif what in [NOTIFICATION_APPLICATION_PAUSED,NOTIFICATION_APPLICATION_RESUMED]:
+		focusing=what==NOTIFICATION_APPLICATION_RESUMED
+		controls.clear()
+		_input_mode()
+		if not focusing:_save_environment()
+	elif what==NOTIFICATION_WM_GO_BACK_REQUEST:
+		if controls.panel:controls.close_panel()
+		else:overlay.toggle_pause()
+	elif what==NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
 	elif not testing and (what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_FOCUS_IN):
 		focusing=what==NOTIFICATION_APPLICATION_FOCUS_IN
@@ -193,7 +210,7 @@ func _exit_tree() -> void:
 
 func _process(delta:float) -> void:
 	preferences.tick(delta)
-	if not manager.loading and not photo.busy:display.adapt(delta)
+	if not manager.loading and not photo.busy and not get_tree().paused:display.adapt(delta)
 	var t:=Time.get_ticks_usec()
 	if _last_usec>0:
 		var ms:=(t-_last_usec)*.001
@@ -210,6 +227,9 @@ func notify_blocked() -> void:overlay.toast("MSG_BLOCKED",{},1.25)
 
 func _input(event:InputEvent) -> void:
 	if not is_node_ready() or _closing:return
+	if controls.route(event):
+		get_viewport().set_input_as_handled()
+		return
 	if manager.current and not manager.loading and player.input_enabled and manager.current.motion.handle_drag(event):return
 	if event is InputEventMouseMotion:
 		if photo.controlling:photo.look(event.screen_relative)
@@ -292,6 +312,10 @@ func set_value(key:String,value:Variant) -> void:
 		return
 	var clean=preferences.validated(key,value)
 	if clean==null:return
+	if key=="mobile_profile":
+		controls.profile(clean)
+		overlay.refresh()
+		return
 	if key=="third_person" and clean and not avatar.model:
 		avatar.command("vrm_open")
 		return
@@ -312,6 +336,7 @@ func set_value(key:String,value:Variant) -> void:
 		settings.msaa=0
 		settings.render_scale=minf(settings.render_scale,1.)
 	if (key in ["fsr","taa","fxaa","msaa"] and clean) or (key=="render_scale" and clean>1.):settings.fsr2=false
+	if controls.mobile and (key in Preferences.PRESETS or key in ["quality","fps_limit","target_fps"]):settings.mobile_profile=4
 	if key=="quality":preferences.set_quality(clean)
 	elif Preferences.PRESETS.has(key):settings.quality=5
 	if key in Preferences.DISPLAY_KEYS or key=="quality":
@@ -368,6 +393,8 @@ func _reset(group:String) -> void:
 			set_value("free_camera",false)
 			set_value("player_mode",0)
 			for key in preferences.defaults:settings[key]=preferences.defaults[key]
+			if controls.mobile:controls.profile(1)
+			controls.resize()
 			audio_mix.score.change("audio_mode")
 			player.apply_settings()
 			display.apply()
@@ -442,7 +469,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.10","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.11","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,

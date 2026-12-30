@@ -237,8 +237,13 @@ func _redraw() -> void:
 	_retire_canvas()
 	var next_language := _locale()
 	ui_size = get_viewport().get_visible_rect().size
+	var safe := Rect2(Vector2.ZERO,ui_size)
+	if host and "controls" in host and host.controls.touch and is_open():
+		safe = host.controls.safe_rect()
+		ui_size = safe.size
 	var base := clampf(minf(ui_size.x / 1280.0, ui_size.y / 740.0), 0.7, 2.5)
 	var limit := minf(ui_size.x / 630.0, ui_size.y / 458.0)
+	if host and "controls" in host and host.controls.touch:base = minf(limit,ui_size.y / 535.)
 	var ui_scale := clampf(base * float(get_setting("ui_scale", 1.0)), 0.65, maxf(0.65, limit))
 	if not skin or language != next_language or not is_equal_approx(skin.u, ui_scale):
 		language = next_language
@@ -250,7 +255,8 @@ func _redraw() -> void:
 	_canvas.theme = skin.theme
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_canvas)
-	_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_canvas.position = safe.position
+	_canvas.size = safe.size
 	_create_hud()
 	if mode == "loading":
 		_create_loading()
@@ -322,7 +328,7 @@ func _update_hud() -> void:
 		_hint_mount.anchor_top = ratio
 		_hint_mount.anchor_bottom = ratio
 		var bindings: Dictionary = get_setting("bindings", {})
-		_key.text = str(bindings.get("interact", "E"))
+		_key.text = "◎" if host and "controls" in host and host.controls.touch else str(bindings.get("interact", "E"))
 		_action.text = tr(_prompt_key).format(_prompt_args)
 
 

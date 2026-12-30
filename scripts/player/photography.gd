@@ -119,9 +119,9 @@ func _process(delta:float) -> void:
 	if not enabled or busy:return
 	_sync_lens(delta)
 	if not controlling or get_tree().paused:return
-	var keys:=Input.get_vector("left","right","forward","backward")
-	var offset:Vector3=eye.global_basis*Vector3(keys.x,0.,keys.y)+Vector3.UP*Input.get_axis("crouch","jump")
-	eye.position+=offset.limit_length()*float(host.settings.fly_speed)*(2.6 if Input.is_action_pressed("sprint") else 1.)*minf(delta,.06)
+	var keys:Vector2=host.controls.axis()
+	var offset:Vector3=eye.global_basis*Vector3(keys.x,0.,keys.y)+Vector3.UP*host.controls.vertical()
+	eye.position+=offset.limit_length()*float(host.settings.fly_speed)*(2.6 if host.controls.running() or Input.is_action_pressed("sprint") else 1.)*minf(delta,.06)
 	eye.position=eye.position.clamp(Vector3(-500,-10,-520),Vector3(500,300,520))
 
 func _high_resolution(win:Window,cam:Camera3D) -> Image:
@@ -176,11 +176,13 @@ func take(large:bool,output:String="") -> void:
 	else:
 		var was_visible:bool=host.overlay.visible
 		host.overlay.visible=false
+		host.controls.hide()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		if not host.manager.loading and win.get_camera_3d()==cam:
 			img=win.get_texture().get_image()
 		host.overlay.visible=was_visible
+		host.controls.show()
 	if output.is_empty():
 		var now:=Time.get_datetime_string_from_system().replace(":","-")
 		output="user://screenshots/%s_%s_%03d.png" % [host.travel.school,now,Time.get_ticks_msec()%1000]

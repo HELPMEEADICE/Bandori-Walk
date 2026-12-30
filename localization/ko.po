@@ -2119,3 +2119,60 @@ msgstr "창틀 습기"
 
 msgid "CMD_SUMMER_WINDOW"
 msgstr "여름 뒷자리 · 맑음, 창문과 커튼 닫기"
+
+msgid "TOUCH_TITLE"
+msgstr "터치 및 성능"
+
+msgid "TOUCH_EDIT"
+msgstr "버튼 이동 · 슬라이더 아이콘으로 완료"
+
+msgid "TOUCH_RESET"
+msgstr "버튼 위치 초기화"
+
+msgid "TOUCH_SAVE"
+msgstr "절전"
+
+msgid "TOUCH_BALANCED"
+msgstr "균형"
+
+msgid "TOUCH_HIGH"
+msgstr "고화질"
+
+msgid "TOUCH_ULTRA"
+msgstr "최고 화질"
+
+msgid "SET_STICK_FLOAT"
+msgstr "플로팅 스틱"
+
+msgid "SET_TOUCH_LEFT"
+msgstr "왼손 모드"
+
+msgid "SET_TOUCH_GYRO"
+msgstr "자이로 보조"
+
+msgid "SET_STICK_DEAD"
+msgstr "데드 존"
+
+msgid "SET_STICK_RADIUS"
+msgstr "스틱 반경"
+
+msgid "SET_STICK_GAIN"
+msgstr "스틱 감도"
+
+msgid "SET_STICK_CURVE"
+msgstr "반응 곡선"
+
+msgid "SET_TOUCH_X"
+msgstr "수평 감도"
+
+msgid "SET_TOUCH_Y"
+msgstr "수직 감도"
+
+msgid "SET_TOUCH_SIZE"
+msgstr "버튼 크기"
+
+msgid "SET_TOUCH_ALPHA"
+msgstr "불투명도"
+
+msgid "SET_MOBILE_PROFILE"
+msgstr "모바일 화질"

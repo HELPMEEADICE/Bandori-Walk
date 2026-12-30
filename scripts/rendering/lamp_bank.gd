@@ -24,6 +24,7 @@ var _dirty := true
 var _street := true
 var _day := 1.
 var _global_mode := 0
+var mobile_limit:=100
 var _quality := 2
 
 func _cell(pos: Vector3) -> Vector2i:
@@ -208,7 +209,9 @@ func _textures()->void:
 	var path:="res://assets/schools/"+school+"/grid010.bw"
 	if not FileAccess.file_exists(path):return
 	var buf:=FileAccess.get_file_as_bytes(path).decompress_dynamic(16000000,FileAccess.COMPRESSION_DEFLATE)
-	grid=ImageTexture.create_from_image(Image.create_from_data(384,11520,false,Image.FORMAT_RGB8,buf))
+	# Fold four consecutive 384-wide rows per scanline on Mobile. Same bytes, no copy.
+	var compact:=RenderingServer.get_current_rendering_method()=="mobile"
+	grid=ImageTexture.create_from_image(Image.create_from_data(1536 if compact else 384,2880 if compact else 11520,false,Image.FORMAT_RGB8,buf))
 	pixels=Image.create(2048,1,false,Image.FORMAT_R8)
 	pixels.fill(Color.BLACK)
 	power=ImageTexture.create_from_image(pixels)
@@ -473,7 +476,7 @@ func tick(camera: Vector3, delta: float, day: float, cloud: float, indoor_mode: 
 	var spill_count:=_spill(camera)
 	var a_count:=0
 	var p_count:=0
-	var limit:int=LEVELS[_quality]-spill_count
+	var limit:int=mini(mobile_limit,LEVELS[_quality])-spill_count
 	for i in mini(candidates.size(),limit):
 		var row:Array=candidates[i]
 		if candidates.size()>limit:

@@ -65,6 +65,7 @@ var _neutral
 var _host
 var _active := false
 var _config := {}
+var _forward := RenderingServer.get_current_rendering_method()=="forward_plus"
 var _renderer := false
 var _sky_surface: ShaderMaterial
 var _mode := 0
@@ -147,7 +148,7 @@ func setup(host) -> void:
 	environment.glow_hdr_scale=.44
 	environment.glow_bloom=.012
 	world.environment=environment
-	if _renderer:
+	if _renderer and _forward:
 		_neutral=Neutral.new()
 		var compositor:=Compositor.new()
 		_incident=Incident.new(_neutral)
@@ -360,7 +361,9 @@ func _tick(delta: float, force: bool) -> void:
 		_probe_state(pos)
 
 func _probe_state(pos: Vector3) -> void:
-	if _config.reflection_probe and _renderer and not school.is_empty():
+	# Godot 4.7.2 Mobile leaks seven texture RIDs after a local probe is used.
+	# Retain sky and the cached floor reflection on this backend.
+	if _config.reflection_probe and _renderer and _forward and not school.is_empty():
 		if not _probe:
 			_probe=ReflectionProbe.new()
 			_probe.name="LocalReflection"
@@ -431,7 +434,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	# Physical disc is rendered by the sky. Keep PCSS bounded on the large exterior meshes.
 	sun.light_angular_distance=float(_config.shadow_softness)*lerpf(1.,1.62,climate_ratio) if tier>0 else 0.
 	sun.light_volumetric_fog_energy=1.34*(1.-.69*_cover)
-	var gi:=_renderer and bool(_config.sdfgi) and _mode==0
+	var gi:=_renderer and _forward and bool(_config.sdfgi) and _mode==0
 	var ibl:=bool(_config.ibl)
 	environment.ambient_light_source=Environment.AMBIENT_SOURCE_SKY if ibl else Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_sky_contribution=float(_config.ibl_weight) if ibl else 0.
@@ -468,7 +471,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	environment.fog_sky_affect=.08
 	environment.fog_sun_scatter=.05
 	environment.fog_aerial_perspective=(.085 if _profile==2 else .19)+.12*humidity
-	if _renderer:
+	if _renderer and _forward:
 		var vol:=environment.fog_enabled and bool(_config.volume)
 		environment.volumetric_fog_enabled=vol
 		if vol:
@@ -485,7 +488,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 		environment.sdfgi_enabled=gi
 		environment.sdfgi_energy=.61*_config.bounce*_config.indirect
 	var post:=bool(_config.postprocess) and _mode==0
-	if _renderer:
+	if _renderer and _forward:
 		environment.ssao_enabled=bool(_config.ssao) and post
 		environment.ssao_intensity=_config.ao_strength
 		environment.ssil_intensity=(.41 if gi else .63)*_config.bounce*_config.indirect
@@ -498,6 +501,10 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	var multiplier:=float(profile.get("exposure",1.))*float(_config.exposure)*lerpf(1.32,1.,day)
 	if _host!=null and _host.get("photo")!=null:multiplier*=_host.photo.ev_gain()
 	var mapper:=int(_config.tonemap)
+	var mobile_grade:=mapper==5 and not _forward and post
+	if mobile_grade:
+		mapper=Environment.TONE_MAPPER_ACES
+		multiplier*=lerpf(.97,.72,day)
 	var neutral:=mapper==5 and _neutral!=null and post
 	if _neutral:
 		_incident.enabled=post
@@ -509,6 +516,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	environment.tonemap_mode=(clampi(mapper,0,4) if post and mapper!=5 else Environment.TONE_MAPPER_LINEAR) as Environment.ToneMapper
 	# With a white point of one, Reinhard would algebraically reduce to Linear.
 	environment.tonemap_white=3.2 if mapper==Environment.TONE_MAPPER_REINHARDT and post else 1.
+	if mobile_grade:environment.tonemap_white=4.
 	environment.tonemap_exposure=1. if neutral or _mode!=0 else multiplier
 	_sky_surface.set_shader_parameter("sun_tint",Vector3(solar.r,solar.g,solar.b))
 	_sky_surface.set_shader_parameter("moon_gain",_config.moon_energy)
