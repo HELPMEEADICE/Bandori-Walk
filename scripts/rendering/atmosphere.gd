@@ -34,7 +34,7 @@ const GLOBALS := {
 	"bw_storm":Vector4.ZERO,
 	"bw_moon":Vector4.ZERO,
 	"bw_reservoir":Vector4.ZERO,
-	"bw_draft":Vector4.ZERO,
+	"bw_draft":Vector4.ZERO, "bw_sill":Vector4.ZERO, "bw_spill":Vector4.ZERO, "bw_curtain":Vector4.ZERO,
 	"bw_step_a":Vector4.ZERO,
 	"bw_step_b":Vector4.ZERO,
 	"bw_flags":Vector4.ZERO,
@@ -192,6 +192,9 @@ func clear_campus() -> void:
 	school=""
 	weather.thunder_queue.clear()
 	_opening=Vector4.ZERO
+	_global("bw_sill",Vector4.ZERO)
+	_global("bw_spill",Vector4.ZERO)
+	_global("bw_curtain",Vector4.ZERO)
 	_global("bw_step_a",Vector4.ZERO)
 	_global("bw_step_b",Vector4.ZERO)
 	_global("bw_roof",Vector4.ZERO)
@@ -333,6 +336,11 @@ func _tick(delta: float, force: bool) -> void:
 		var draft:Vector4=field.draft
 		_opening=_opening.lerp(draft,1.-exp(-delta*5.))
 		_global("bw_draft",_opening)
+		if _host.manager.current and not _host.manager.loading:
+			var air=_host.manager.current.motion.air
+			_global("bw_sill",Vector4(air.sill.x,air.sill.y,air.sill.z,air.wet))
+			_global("bw_spill",Vector4(air.floor_spot.x,air.floor_spot.y,air.floor_spot.z,air.wet))
+			_global("bw_curtain",Vector4(air.point.x,air.point.y,air.point.z,1.-air.light))
 	rain.tick(pos,amount,tier,_mode)
 	rain.runoff(pos,weather.runoff,tier,_mode)
 	lamps.tick(pos,delta,day,cloud,int(_config.indoor_lights),bool(_config.street_lights),q,force)

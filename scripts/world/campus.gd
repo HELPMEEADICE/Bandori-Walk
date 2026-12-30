@@ -62,6 +62,14 @@ func configure(which: String, source: Dictionary, roof: PackedByteArray) -> void
 		roof_map={"texture":ImageTexture.create_from_image(map),"rect":data.roof.rect}
 
 func bind_materials(atmosphere: Node) -> bool:
+	# Keep promoted detail meshes alive independently of page evictions.
+	var pages:Dictionary={}
+	for pair in data.get("pinned",[]):
+		if not pages.has(pair[0]):pages[pair[0]]=load(pair[0])
+		var g:Array=pair[1][1]
+		bank_meshes.append(pages[pair[0]].meshes[int(g[0])])
+		g[0]=bank_meshes.size()-1
+		data.draws.append(pair[1])
 	if data.has("pages"):
 		atmosphere.library.leaf_table(data.materials,data.leaves)
 		proxy_material=StandardMaterial3D.new()
@@ -134,6 +142,7 @@ func make_draw(i:int,g:Array,mesh:ArrayMesh,parent:Node)->Array:
 		var mm := MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		mm.mesh=mesh
+		mm.use_custom_data=members.any(func(r):return "Drape" in r[0] or "Curtain" in r[0] or "Blind" in r[0])
 		mm.instance_count=members.size()
 		var inst:=MultiMeshInstance3D.new()
 		inst.multimesh=mm

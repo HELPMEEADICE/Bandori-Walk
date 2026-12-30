@@ -2101,3 +2101,21 @@ msgstr "障害の記録はありません"
 
 msgid "CMD_SEAT_WINDOW"
 msgstr "M2-360 の窓側最後列へ"
+
+msgid "GROUP_WINDOWS"
+msgstr "窓とカーテン"
+
+msgid "STAT_APERTURES"
+msgstr "接続済み / 登録部品"
+
+msgid "STAT_AIRFLOW"
+msgstr "風速と風向"
+
+msgid "STAT_TRANSMISSION"
+msgstr "付近の布の透過率"
+
+msgid "STAT_WET_SILL"
+msgstr "窓台の濡れ"
+
+msgid "CMD_SUMMER_WINDOW"
+msgstr "夏の後列・晴天、窓とカーテンを閉じる"

@@ -2101,3 +2101,21 @@ msgstr "没有记录到受阻座位"
 
 msgid "CMD_SEAT_WINDOW"
 msgstr "前往 M2-360 靠窗后排"
+
+msgid "GROUP_WINDOWS"
+msgstr "窗户与窗帘"
+
+msgid "STAT_APERTURES"
+msgstr "已绑定 / 登记部件"
+
+msgid "STAT_AIRFLOW"
+msgstr "局部风速与方向"
+
+msgid "STAT_TRANSMISSION"
+msgstr "附近帘面透光率"
+
+msgid "STAT_WET_SILL"
+msgstr "窗台湿度"
+
+msgid "CMD_SUMMER_WINDOW"
+msgstr "夏日后排 · 晴天，关窗合帘"

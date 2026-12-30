@@ -2101,3 +2101,21 @@ msgstr "No blocked seats recorded"
 
 msgid "CMD_SEAT_WINDOW"
 msgstr "Go to the rear window seat · M2-360"
+
+msgid "GROUP_WINDOWS"
+msgstr "Windows and drapes"
+
+msgid "STAT_APERTURES"
+msgstr "Bound / listed parts"
+
+msgid "STAT_AIRFLOW"
+msgstr "Local wind and heading"
+
+msgid "STAT_TRANSMISSION"
+msgstr "Nearby cloth transmission"
+
+msgid "STAT_WET_SILL"
+msgstr "Sill moisture"
+
+msgid "CMD_SUMMER_WINDOW"
+msgstr "Summer rear seat · clear, window and drape closed"

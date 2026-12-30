@@ -235,12 +235,15 @@ func device(key:String,g:Dictionary,end:bool):
 				fade.tween_callback(old.queue_free)
 		mechanisms.erase(key)
 	if end:
-		if g.kind in ["door","gate","cubicle"] and (g.value<.01 or g.blocked):shot("lock",pos,-4.)
+		if g.kind in ["door","gate","cubicle","window"] and (g.value<.01 or g.blocked):shot("lock",pos,-4.)
 		return
 	var id="slide"
 	match g.kind:
 		"light":id="switch"
-		"window":id="window_open" if g.target>g.value else "window_close"
+		"window":
+			id="window_open" if g.target>g.value else "window_close"
+			if g.value<.01:shot("handle",pos,-9.)
+			if part.spec.mode=="slide":shot("slide",pos,-12.)
 		"gate","curtain":id=g.kind
 		"door","cubicle":
 			id=surface.doors.get(key,"wood_door")

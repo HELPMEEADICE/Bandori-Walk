@@ -39,7 +39,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.8 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.9 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -49,6 +49,7 @@ func _ready() -> void:
 		settings.fullscreen=false
 	if testing:
 		settings.vsync=false
+		if _args.has("--suite=film019") or _args.has("--suite=sweep019") or _args.has("--suite=bench019"):settings.audio_mode=4
 		settings.language="zh_CN"
 	add_child(player)
 	player.setup(settings)
@@ -206,6 +207,7 @@ func notify_blocked() -> void:overlay.toast("MSG_BLOCKED",{},1.25)
 
 func _input(event:InputEvent) -> void:
 	if not is_node_ready() or _closing:return
+	if manager.current and not manager.loading and player.input_enabled and manager.current.motion.handle_drag(event):return
 	if event is InputEventMouseMotion:
 		if photo.controlling:photo.look(event.screen_relative)
 		elif player.input_enabled:player.look(event.screen_relative)
@@ -386,6 +388,21 @@ func _reset(group:String) -> void:
 
 func perform(command:String,arg:Variant=null) -> void:
 	match command:
+		"summer_window":
+			if manager.current and not manager.loading and manager.current.school=="hanasakigawa":
+				var motion:Node=manager.current.motion
+				await manager.current.seats.command("seat_window")
+				if not is_instance_valid(motion):return
+				manager.current.seats.window_visit=true
+				set_value("season",1)
+				set_value("hour",14.)
+				set_value("weather",0)
+				set_value("wind_speed",4.)
+				set_value("wind_direction",-90.)
+				for id in motion.nearby_keys(Vector3(-15.,5.2,-18.63),4.55):
+					var g:Dictionary=motion.groups[id]
+					if g.kind=="window" and absf(g.center.y-5.2)<1.5 and g.value>.001:motion.set_target(id,0.)
+				motion.set_target("curtain/M2-360.Drape~003",0.)
 		"seat_draw","seat_pose","seat_visit","seat_window":
 			if manager.current and not manager.loading:manager.current.seats.command(command)
 		"vrm_open","vrm_remove":avatar.command(command)
@@ -422,7 +439,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.8","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.9","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
@@ -447,6 +464,7 @@ func overview() -> Dictionary:
 	info.load_ms=campus.load_ms
 	var hit:Dictionary=campus.motion.cast(camera.global_position,-camera.global_basis.z)
 	campus.seats.inspect(info,hit)
+	campus.motion.air.inspect(info,hit)
 	if not hit.is_empty():
 		info.target=hit.id
 		info.object_id=hit.id

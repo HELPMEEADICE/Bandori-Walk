@@ -13,6 +13,8 @@ var seat:Dictionary={}
 var start:=Vector3.ZERO
 var via:=Vector3.ZERO
 var stand:=Vector3.ZERO
+var window_visit:=false
+var window_slide:=Vector3.ZERO
 var floor_point:=Vector3.ZERO
 var facing:=0.
 var elapsed:=0.
@@ -114,7 +116,7 @@ func _approach(s:Dictionary,a:Vector3,b:Vector3,r:float)->bool:
 
 func _shift(s:Dictionary,x:float)->void:
 	if s.has("panel") or not s.has("draw") or not is_instance_valid(s.draw[0]):return
-	var offset:Vector3=-s.f*x
+	var offset:Vector3=-s.f*x+window_slide*scoot_phase
 	Geo.instance_pose(s.draw,s.draw[2].translated(offset))
 	for a in colliders.get(s.source,[]):
 		PhysicsServer3D.body_set_shape_transform(a[0],a[1],a[2].translated(offset))
@@ -244,6 +246,15 @@ func begin(s:Dictionary)->bool:
 			panel=null
 			return false
 	seat=s
+	window_slide=Vector3.ZERO
+	if window_visit and s.source=="Year2.M2-360.Chair~004" and s.has("draw"):
+		# Move only the loose chair. Sample the aisle and knee clearance before sliding.
+		for j in range(1,13):
+			var lateral_step:=Vector3.BACK*j*.05
+			var center:Vector3=floor_point-s.f*minf(.156,pull*.42)+lateral_step
+			if not _free(center,.208,1.29,s.source) or not _free(center+s.f*.19,.12,.55,s.source):break
+			window_slide=lateral_step
+	window_visit=false
 	desk_y=-1.
 	scoot_phase=0.
 	desk_blend=0.
@@ -281,6 +292,7 @@ func cancel()->void:
 		panel.close()
 		panel=null
 	if is_instance_valid(campus) and campus.is_inside_tree():
+		window_slide=Vector3.ZERO
 		_shift(seat,0.)
 		if campus.stream:campus.stream.seat_lock=Vector3.INF
 	if is_instance_valid(actor) and actor.seating==self:actor.seating=null
@@ -315,15 +327,15 @@ func tick(dt:float,wake:bool)->void:
 			actor.position=via.lerp(stand,u)
 			actor.rotation.y=lerp_angle(yaw,facing,minf(1.,dt*10.))
 			actor.view_pitch.rotation.x=lerpf(actor.view_pitch.rotation.x,-.08,minf(1.,dt*7.))
-			if t>=1.:_enter("SittingDown",1.06+scoot.length()+maxf(0.,pull-.35))
+			if t>=1.:_enter("SittingDown",1.06+scoot.length()+window_slide.length()*1.35+maxf(0.,pull-.35))
 		"SittingDown","StandingUp":
 			var phase:=t if state=="SittingDown" else 1.-t
 			amount=smoothstep(.07,.76,phase)
 			lean=sin(PI*smoothstep(0.,.78,phase))*.49
 			slide=lerpf(pull,minf(.156,pull*.42),smoothstep(.76,1.,phase))
-			_shift(seat,slide)
 			scoot_phase=smoothstep(.68,1.,phase)
-			var shift:=scoot*(1.-scoot_phase)
+			_shift(seat,slide)
+			var shift:=scoot*(1.-scoot_phase)+window_slide*scoot_phase
 			actor.position=stand.lerp(floor_point-f*slide+shift,smoothstep(.16,.74,phase) if lateral else amount)
 			if t>=1.:
 				if was=="SittingDown":_enter("Seated",1.)
@@ -333,7 +345,7 @@ func tick(dt:float,wake:bool)->void:
 		"Seated":
 			if (wake or exit_requested) and elapsed>.12:
 				exit_requested=false
-				if _free(start,actor.volume.radius-.003,actor.volume.height-.05,seat.source):_enter("StandingUp",1.02+scoot.length()+maxf(0.,pull-.35))
+				if _free(start,actor.volume.radius-.003,actor.volume.height-.05,seat.source):_enter("StandingUp",1.02+scoot.length()+window_slide.length()*1.35+maxf(0.,pull-.35))
 				else:campus.motion.host.notify_blocked()
 		"Recovering":
 			var split:=returning/duration
@@ -413,6 +425,7 @@ func inspect(info:Dictionary,target:Dictionary)->void:
 
 func command(id:String)->void:
 	if id=="seat_window" and campus.school=="hanasakigawa":
+		window_visit=false
 		var host:Node=campus.motion.host
 		var p:=Vector3(-12.09701,3.608,-19.56029)
 		var delta:Vector3=by_source["Year2.M2-360.Chair~004"][0].p-p-UP*actor.settings.eye_height

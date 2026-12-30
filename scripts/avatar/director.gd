@@ -63,6 +63,12 @@ func setup(game:Node)->void:
 var importer:Thread
 var generation:=0
 
+func _fits(height:float,radius:float)->bool:
+	if body.seating and not body.seating.window_slide.is_zero_approx():
+		# The mobile chair returns to its rest position before the actor exits.
+		return body.seating._free(body.seating.start,radius-.002,height-.05,body.seating.seat.source)
+	return body.clear_at(body.seating.start if body.seating else body.global_position,height,radius)
+
 func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 	if path.get_extension().to_lower()!="vrm" or not path.is_absolute_path() or path.begins_with("res://"):return false
 	var next:=VRM.new()
@@ -76,7 +82,7 @@ func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 			mm=null
 	var h:=clampf(next.height,1.2,2.2)
 	var r:=clampf(next.height*.163,.19,.39)
-	if last_error=="" and body.active and not body.clear_at(body.seating.start if body.seating else body.global_position,h,r):last_error="SPACE"
+	if last_error=="" and body.active and not _fits(h,r):last_error="SPACE"
 	if last_error!="":
 		next.free()
 		host.overlay.toast("AVATAR_FAILED",{"code":last_error},5.)
@@ -99,7 +105,7 @@ func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 
 func remove()->void:
 	generation+=1
-	if body.active and not body.clear_at(body.seating.start if body.seating else body.global_position,cfg.body_height,cfg.body_radius):
+	if body.active and not _fits(cfg.body_height,cfg.body_radius):
 		host.overlay.toast("MSG_UNSAFE")
 		return
 	if model:model.free()
@@ -202,6 +208,9 @@ func tick(dt:float,delta:Vector3,move:Vector3,fast:bool,duck:float,grounded:bool
 		mm.yaw_step=0.
 	rig.apply(body,mm,dt,changed,delta,turn,duck,grounded)
 	var wind:Vector2=host.atmosphere.weather.wind
+	if host.manager.current and not host.manager.loading and host.audio_mix.field.interior:
+		var breeze:Vector3=host.manager.current.motion.air.flow
+		wind=Vector2(breeze.x,breeze.z)
 	var look:Vector3=inv*(-body.camera.global_basis.z)
 	if rig.reach_time>=0.:look=inv*(rig.reach_goal-rig.point("head")).normalized()
 	elif look.z>-.18:look=Vector3.FORWARD

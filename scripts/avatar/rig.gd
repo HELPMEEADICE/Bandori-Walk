@@ -348,6 +348,11 @@ func apply(actor:CharacterBody3D,mm,dt:float,changed:bool,delta:Vector3,turn:flo
 		var amount:=smoothstep(0.,.23,reach_time)*(1.-smoothstep(.32,.64,reach_time))
 		var side:=1. if reach_side==3 else -1.
 		_rotate("chest",Quaternion(UP,side*.24*amount))
+		if actor.seating:
+			var toward:Vector3=reach_goal-point("chest")
+			toward.y=0.
+			var tilt:=UP.cross(toward.normalized())
+			if tilt.length_squared()>.9:_rotate("spine",Quaternion(tilt,.32*amount))
 		var shoulder:=point(CHAINS[reach_side][0])
 		var goal:=reach_goal+(shoulder-reach_goal).normalized()*.069*leg
 		_ik(reach_side,goal,model.global_basis*Vector3(side*.56,-1.,.28),amount)
@@ -543,6 +548,7 @@ func _sit(system:Node)->void:
 			foot=foot.lerp(seat_center,w)
 			foot.y+=.03*maxf(0.,sin(system.scoot_phase*TAU)*sign_)
 		foot+=f*((leg-1.)*.32+sign_*.019)*w
+		foot+=system.window_slide*system.scoot_phase
 		ground[j]=foot.y
 		foot+=UP*sole[j]
 		system.foot_targets[j]=foot

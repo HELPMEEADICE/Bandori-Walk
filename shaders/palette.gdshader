@@ -15,6 +15,14 @@ varying flat vec3 surface_id;
 #include "res://shaders/breeze.gdshaderinc"
 #include "res://shaders/finish.gdshaderinc"
 void vertex() {
+	if(flex.z<-.5 && VERTEX.z<-.026 && VERTEX.y>.04 && VERTEX.y<.065) {
+		vec2 pin=vec2(weave.x,.053);
+		float c=cos(weave.y), s=sin(weave.y);
+		mat2 turn=mat2(vec2(c,s),vec2(-s,c));
+		VERTEX.xy=pin+turn*(VERTEX.xy-pin);
+		NORMAL.xy=turn*NORMAL.xy;
+	}
+	if(flex.z>2.5) VERTEX=pleat(VERTEX,flex.w>.5?INSTANCE_CUSTOM:weave);
 	micro_local=bw_metres(VERTEX,MODEL_MATRIX);
 	micro_axis=NORMAL;
 	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -42,6 +50,15 @@ void fragment() {
 	float mask=bw_shadow(wp);
 	base*=mask;
 	fill*=mask;
+	if(bw_spill.w>.001 && wn.y>.7) {
+		vec3 dv=(wp-bw_spill.xyz)*vec3(1.,9.,1.);
+		vec3 ds=(wp-bw_sill.xyz)*vec3(1.,5.,1.);
+		float patch=min(length(dv),length(ds)*1.7)+.05*sin(wp.x*33.)*sin(wp.z*22.);
+		float film=bw_spill.w*(1.-smoothstep(.09,.16+.44*bw_spill.w,patch));
+		base*=1.-film*.29;
+		rough=mix(rough,.115,film);
+	}
+	fill*=1.-.37*bw_curtain.w*(1.-smoothstep(.4,3.8,distance(wp,bw_curtain.xyz)));
 	ALBEDO=base;
 	ROUGHNESS=rough;
 	METALLIC=baked_finish.y;

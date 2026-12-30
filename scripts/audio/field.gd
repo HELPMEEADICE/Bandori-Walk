@@ -62,7 +62,7 @@ func mount():
 		if k in ["vent","room"]:bus="Ambience"
 		if k in ["rain","wind","drip","runoff"]:bus="Weather"
 		var s
-		if k in ["wind","rain","traffic","room"]:
+		if k=="room":
 			s=AudioStreamPlayer.new()
 			mix.sources.add_child(s)
 			s.bus=bus
@@ -195,7 +195,8 @@ func probe():
 			if g.kind!="window" or g.value<.01 or absf(g.center.y-eye.y)>2.:continue
 			var wall=mix.cast(eye,g.center.move_toward(eye,.35),1|16)
 			if not wall.is_empty() and wall.position.distance_to(g.center)>.7:continue
-			var airflow:float=g.value*(1.-smoothstep(1.8,10.,eye.distance_to(g.center)))
+			var facing:float=absf(g.normal.dot((eye-g.center).normalized()))
+			var airflow:float=minf(1.,g.area*g.value)*(.68+.32*facing)*(1.-smoothstep(1.8,10.,eye.distance_to(g.center)))
 			if airflow>opening:
 				opening=airflow
 				draft=Vector4(g.center.x,g.center.y,g.center.z,g.value)
@@ -220,6 +221,12 @@ func probe():
 			tree=t
 	for k in ["leaves","night","cicada"]:
 		layers[k].position=tree
+	var port:=Vector3(draft.x,draft.y,draft.z)
+	if interior and opening>.01:
+		for k in ["leaves","night","cicada"]:layers[k].position=port
+	for k in ["wind","rain","traffic"]:
+		layers[k].position=port if interior and opening>.01 else eye+Vector3.UP*.5
+		layers[k].unit_size=maxf(.5,eye.distance_to(layers[k].position))
 	var near_lamp=INF
 	for band in range(floori((eye.y+.35)/6.),floori((eye.y+6.)/6.)+1):
 		for lamp in _vents.get(band,[]):
@@ -235,6 +242,9 @@ func probe():
 	ambience=(.29+.67*opening if interior else 1.)*(.72 if shield and opening<.05 else 1.)
 	if riding:ambience=.055
 	cutoff=lerpf(1180.,16800.,opening) if interior else 19200.
+	if interior:
+		softness+=(1.-c.motion.air.light)*.21
+		cutoff*=.64+.36*c.motion.air.light
 	if riding:cutoff=550.
 	if zone=="eaves":cutoff=12800.
 
@@ -291,7 +301,7 @@ func _levels(dt:float):
 	if birds_in<=0.:
 		birds_in=mix.rng.randf_range(11.,26.)+hot*19.
 		if day>.3 and rain<.23 and hot<.8:
-			var bird=mix.spatial("birds","Outside",tree,100.)
+			var bird=mix.spatial("birds","Outside",layers.cicada.position,100.)
 			bird.unit_size=minf(28.,eye.distance_to(tree))
 			bird.attenuation_filter_db=0.
 			bird.stream=mix.sample("birds","field")

@@ -31,6 +31,48 @@ var _active_marks:Dictionary={}
 var blocked_count:=0
 var last_blocked:=""
 var max_parts:=0
+var air:=preload("res://scripts/interaction/ventilation.gd").new()
+var grip:=""
+var travel_px:=Vector2.ZERO
+var start_fraction:=0.
+var dragged:=false
+var contact:=Vector3.ZERO
+var following:=""
+
+func handle_drag(event:InputEvent)->bool:
+	if not _all_ready:return false
+	if event.is_action_pressed("interact"):
+		var eye:Transform3D=player.camera.global_transform
+		var h:=cast(eye.origin,-eye.basis.z)
+		if not groups.has(h.get("id","")) or groups[h.id].kind not in ["window","curtain"]:return false
+		grip=h.id
+		following=grip
+		dragged=false
+		travel_px=Vector2.ZERO
+		start_fraction=groups[grip].value
+		contact=groups[grip].parts[0].pose.affine_inverse()*h.hit
+		if player.avatar and player.avatar.rig:player.avatar.rig.reach(h.hit)
+		return true
+	if grip.is_empty():return false
+	if event.is_action_released("interact"):
+		if not dragged:toggle(grip)
+		grip=""
+		return true
+	if event is InputEventMouseMotion:
+		travel_px+=event.screen_relative
+		if dragged or travel_px.length()>=4.:
+			dragged=true
+			var g:Dictionary=groups[grip]
+			var q:=clampf(start_fraction+(travel_px.x-travel_px.y)/300.,0.,1.)
+			if not moving.has(grip):set_target(grip,q)
+			else:
+				g.start=g.value
+				g.target=q
+				g.duration=.11
+				g.elapsed=0.
+				modified[grip]=q
+		return true
+	return false
 
 func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,controller:Node,prior:Dictionary) -> void:
 	campus=parent_campus
@@ -42,6 +84,16 @@ func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,contr
 	process_physics_priority=-27
 	_space=get_world_3d().space
 	groups=campus.data.moving
+	for id in groups.keys():
+		var g:Dictionary=groups[id]
+		if campus.school=="haneoka" and g.kind=="curtain" and g.parts.size()==1 and (".Drape." in g.parts[0].name or ".Blind" in g.parts[0].name or ".Curtain.Panel" in g.parts[0].name) and absf(g.parts[0].spec.open)>.4:
+			g.initial=1.
+		if g.kind!="window" or g.parts.size()<2:continue
+		for p in g.parts.slice(1):
+			var leaf:String=id+"/"+p.name
+			groups[leaf]=g.duplicate()
+			groups[leaf].parts=[p]
+		g.parts=[g.parts[0]]
 	_on=_indicator_material(Color("50f0c4"))
 	_off=_indicator_material(Color("fa9772"))
 	var start:=Time.get_ticks_usec()
@@ -50,6 +102,7 @@ func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,contr
 		if Time.get_ticks_usec()-start>18000:
 			await get_tree().process_frame
 			start=Time.get_ticks_usec()
+	air.setup(self)
 	_all_ready=true
 
 func _indicator_material(color:Color) -> StandardMaterial3D:
@@ -85,6 +138,11 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 		p.axis=Geo.v(p.spec.get("axis",[0.,1.,0.])) if p.spec.mode!="fold" else Vector3.UP
 		p.handle=campus.handles.get(p.name,[])
 		p.followers=[]
+		if g.kind=="curtain":air.prepare(p,campus.school,g.parts.size()==1)
+		p.window=g.kind=="window"
+		if p.window and campus.school=="hanasakigawa" and not p.handle.is_empty() and p.handle[1]<0 and not p.boxes.is_empty() and p.boxes[0][1][2]>.07:
+			# Lever pivot on the original 88-vertex sash, in local metres.
+			p.latch=signf(p.boxes[0][0][3])*(p.boxes[0][1][0]*.5-.0425)
 		for child in p.get("children",[]):
 			var follow:Array=campus.handles.get(child[0],[])
 			if not follow.is_empty():p.followers.append([follow,Geo.xf(child[1])])
@@ -125,8 +183,14 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 			if p.has("indicator"):_markers.append([g,p.indicator])
 
 func _set_pose(p:Dictionary,t:Transform3D) -> void:
-	if not p.handle.is_empty():Geo.instance_pose(p.handle,t)
+	if p.has("fabric"):air.dress(p,t)
+	elif not p.handle.is_empty():Geo.instance_pose(p.handle,t)
 	for f in p.followers:Geo.instance_pose(f[0],t*f[1])
+	if p.has("latch"):
+		var dist:float=(p.origin.affine_inverse()*t.origin).x
+		var angle:=smoothstep(0.,.055,absf(dist-p.spec.closed))*1.12*signf(p.latch)
+		p.handle[0].set_instance_shader_parameter("weave",Vector4(p.latch,angle,0.,0.))
+		p.handle[0].set_instance_shader_parameter("flex",Vector4(0.,0.,-1.,0.))
 	p.pose=t
 	if not p.body.is_valid():return
 	var frame:=t.orthonormalized()
@@ -143,9 +207,24 @@ func _set_pose(p:Dictionary,t:Transform3D) -> void:
 func _blocked(p:Dictionary,m:Transform3D) -> bool:
 	if not player.active or player.mode==2:return false
 	for local in p.local:
-		if local[2]=="pick":continue
+		if local[2]=="pick" and not p.window:continue
 		var t:Transform3D=m*local[0]
 		var dim:Vector3=local[1]*t.basis.get_scale().abs()
+		if p.window:
+			var query:=PhysicsShapeQueryParameters3D.new()
+			query.shape=campus.shape((dim-Vector3(.035,.04,.015)).max(Vector3.ONE*.012))
+			query.transform=t.orthonormalized()
+			query.exclude=[p.body]
+			query.collision_mask=1|16|64|4
+			for hit in get_world_3d().direct_space_state.intersect_shape(query,12):
+				if bodies.has(hit.rid):
+					var other:Dictionary=groups[bodies[hit.rid]]
+					if other.kind=="window" and p.spec.mode=="slide":
+						if absf((other.center-t.origin).dot(p.origin.basis.z))>.032:continue
+					if other.kind in ["door","window","cabinet","drawer"]:return true
+				else:
+					var surface:Array=campus.collision_info(hit)
+					if surface.size()>2 and surface[2] in ["furniture","chair","seat","desk","table","cabinet"]:return true
 		if Kinematics.touches(t.orthonormalized(),dim,player.position,player.volume.height,player.volume.radius):
 			return true
 	return false
@@ -350,6 +429,19 @@ var _last_ray:=-1.
 func _physics_process(delta:float) -> void:
 	if not _all_ready:return
 	_ticks+=delta
+	if not player.input_enabled:
+		grip=""
+		following=""
+	if grip.is_empty() and not moving.has(following):following=""
+	if not following.is_empty():
+		var point:Vector3=groups[following].parts[0].pose*contact
+		if point.distance_to(player.position+Vector3.UP*1.3)>2.4:
+			grip=""
+			following=""
+		elif player.avatar and player.avatar.rig:
+			player.avatar.rig.reach_goal=point
+			player.avatar.rig.reach_time=minf(.28,player.avatar.rig.reach_time)
+	air.tick(delta)
 	if not moving.is_empty() or not _active_marks.is_empty():_tick_motion(delta)
 	if _ticks-_prev_tick>=.25:
 		_prev_tick=_ticks

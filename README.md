@@ -1,10 +1,18 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.8 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
+0.1.9 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.9 窗户与窗帘
+
+瞄准窗扇或窗帘轻按 E 开关。按住 E 向右或向上拖动增加开度，反向拖动减小，松手后保留当前开度。花咲川的「Del → 交互 → 窗户与窗帘 → 夏日后排」会设置夏季晴天、关闭教室附近的窗扇并合上后排窗帘。坐下时会检查椅子向窗边移动的空间。
+
+[交互控制器](scripts/interaction/interaction_manager.gd)管理分扇操作和碰撞检查。[通风脚本](scripts/interaction/ventilation.gd)估算主要开口的气流、透光和局部飘雨，并联动环境声、帘面及角色物理。准备好三校源工程及本地校园数据后，先运行 [Blender 后台扫描](tools/windows019/scan.py)，再运行 [增量清单生成器](tools/windows019/catalog.py)，生成各校的 windows019.bw。
+
+[行程测试](tools/validation/sweep019.gd)在本地覆盖 3,429 个控制组、2,963 个窗扇和 728 个帘体部件。合并玻璃、部分帘型、手指接触以及逐窗可达性仍待复核。另有[后排录制](tools/validation/film019.gd)、[角色触达测试](tools/validation/reach019.gd)和[帧耗采样](tools/validation/bench019.gd)脚本。
 
 ## 0.1.8 座椅交互
 

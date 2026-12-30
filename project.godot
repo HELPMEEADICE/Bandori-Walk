@@ -17,7 +17,7 @@ config/name_localized={
 "ko": "뱅드림 산책",
 "zh_CN": "漫步邦多利"
 }
-config/version="0.1.8"
+config/version="0.1.9"
 run/main_scene="res://scenes/main/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BandoriWalk"

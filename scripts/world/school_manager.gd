@@ -87,7 +87,38 @@ func _decode(school:String, minimal:bool) -> Dictionary:
 			for page in data.pages:
 				page.path=info.paths.get(page.path,page.path)
 		else:push_warning("Skipped stale depth patch "+school)
+	var path:=folder+"windows019.bw"
+	if FileAccess.file_exists(path):
+		var extra=JSON.parse_string(FileAccess.get_file_as_string(path))
+		if extra.source==FileAccess.get_sha256(folder+"campus.bw"):
+			var pins:Dictionary={}
+			for key in extra.moving:
+				var device:Dictionary=extra.moving[key]
+				var slot:=int(device.slot)
+				if not pins.has(slot):pins[slot]=[]
+				pins[slot].append(device)
+			data.moving.merge(extra.moving)
+			if not minimal and not pins.is_empty():
+				if data.has("pages"):
+					for row in data.draws:_tag_window(row,pins)
+					data.pinned=[]
+					for page in data.pages:
+						for row in page.rows.duplicate():
+							if _tag_window(row,pins):
+								data.pinned.append([page.path,row])
+								page.rows.erase(row)
+					data.pages=data.pages.filter(func(page):return not page.rows.is_empty())
+				else:
+					for slot in pins:_tag_window([slot,data.draws[slot]],pins)
+		else:push_warning("Stale aperture bindings "+school)
 	return {"source":data,"roof":roof}
+
+func _tag_window(row:Array,pins:Dictionary)->bool:
+	var slot:=int(row[0])
+	if not pins.has(slot):return false
+	for device in pins[slot]:
+		row[1][4][int(device.member)][0]=device.group
+	return true
 
 func _update(value:float) -> void:
 	if value-_last_value>.004 or value==1.:

@@ -2101,3 +2101,21 @@ msgstr "막힌 좌석 기록 없음"
 
 msgid "CMD_SEAT_WINDOW"
 msgstr "M2-360 창가 맨 뒷자리로 이동"
+
+msgid "GROUP_WINDOWS"
+msgstr "창문과 커튼"
+
+msgid "STAT_APERTURES"
+msgstr "연결 / 등록 부품"
+
+msgid "STAT_AIRFLOW"
+msgstr "풍속 및 방향"
+
+msgid "STAT_TRANSMISSION"
+msgstr "주변 커튼 투과율"
+
+msgid "STAT_WET_SILL"
+msgstr "창틀 습기"
+
+msgid "CMD_SUMMER_WINDOW"
+msgstr "여름 뒷자리 · 맑음, 창문과 커튼 닫기"
