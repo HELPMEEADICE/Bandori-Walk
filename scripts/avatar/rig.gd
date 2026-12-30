@@ -12,6 +12,9 @@ var bind:Array[Quaternion]=[]
 var rest:Dictionary
 var skeleton_to_model:Transform3D
 var reference:=Quaternion.IDENTITY
+var sole_up:=Vector3.UP
+var sole_forward:=Vector3.FORWARD
+var sole_right:=Vector3.RIGHT
 var clock:=0.
 var leg:=1.
 var mix:=0.
@@ -58,6 +61,11 @@ func setup(avatar:Node3D,names:Array,settings:Dictionary)->void:
 	bones=model.bones.duplicate()
 	skeleton_to_model=model.global_transform.affine_inverse()*sk.global_transform
 	reference=skeleton_to_model.basis.get_rotation_quaternion()
+	# IK and bone poses below are in Skeleton3D space. An exported armature
+	# can have its own up axis, independent of the VRM facing correction.
+	sole_up=reference.inverse()*UP
+	sole_forward=reference.inverse()*Vector3.FORWARD
+	sole_right=reference.inverse()*Vector3.RIGHT
 	for key in bones:rest[key]=skeleton_to_model*sk.get_bone_global_rest(bones[key])
 	for key in names:
 		var id:int=bones.get(key,-1)
@@ -109,6 +117,58 @@ func reset()->void:
 	speed=0.
 	bend=0.
 	sk.reset_bone_poses()
+	_relax_fingers()
+
+func _relax_fingers()->void:
+	# The locomotion clips stop at the wrist. Curl extended fingers toward
+	# the palm, using each finger's rest frame instead of a fixed local axis.
+	for side in ["left","right"]:
+		var hand:Vector3=rest[side+"Hand"].origin
+		var thumb:String=side+"ThumbMetacarpal"
+		var tip:String=side+"ThumbDistal"
+		var index:String=side+"IndexProximal"
+		if rest.has(thumb) and rest.has(tip) and rest.has(index):
+			var base:Vector3=rest[thumb].origin
+			var fold:=_arc(rest[tip].origin-base,rest[index].origin-base)
+			var id:int=bones[thumb]
+			var frame:Quaternion=rest[thumb].basis.get_rotation_quaternion()
+			var local:=frame.inverse()*Quaternion.IDENTITY.slerp(fold,.38)*frame
+			sk.set_bone_pose_rotation(id,(sk.get_bone_pose_rotation(id)*local).normalized())
+		var fingers:=["Index","Middle","Ring","Little"]
+		for i in fingers.size():
+			var prefix:String=side+fingers[i]
+			var a:=prefix+"Proximal"
+			var b:=prefix+"Intermediate"
+			var c:=prefix+"Distal"
+			if not (rest.has(a) and rest.has(b) and rest.has(c)):continue
+			var direction:Vector3=rest[b].origin-rest[a].origin
+			if direction.is_zero_approx() or direction.angle_to(rest[a].origin-hand)>.48:continue
+			var axis:=direction.cross(Vector3.DOWN).normalized()
+			if axis.is_zero_approx():continue
+			var curl:=.16+.055*i
+			for key in [a,b,c]:
+				var id:int=bones[key]
+				var local:Vector3=rest[key].basis.inverse()*axis
+				var q:=sk.get_bone_rest(id).basis.get_rotation_quaternion()
+				var angle:=curl*(1.45 if key==b else (.7 if key==c else 1.))
+				sk.set_bone_pose_rotation(id,(q*Quaternion(local.normalized(),angle)).normalized())
+
+func _clear_sleeves()->void:
+	if model.arm_clearance<=0.:return
+	var hips:=point("hips")
+	for c in [2,3]:
+		var chain:Array=CHAINS[c]
+		var shoulder:=point(chain[0])
+		var cuff:=point(chain[1]).lerp(point(chain[2]),.78)
+		var side:=model.global_basis.x*(-1. if c==2 else 1.)
+		var gap:float=model.arm_clearance-(cuff-hips).dot(side)
+		if gap<=0.:continue
+		# Relax the correction as the arm swings clear of the torso.
+		var depth:=absf((cuff-hips).dot(model.global_basis.z))
+		var weight:=1.-smoothstep(model.height*.065,model.height*.155,depth)
+		var arm:=cuff-shoulder
+		var q:=_arc(arm,arm+side*minf(gap,model.height*.065))
+		_rotate(chain[0],Quaternion.IDENTITY.slerp(q,weight))
 
 func measure(dt:float)->void:
 	var inv:=model.global_basis.inverse()
@@ -225,7 +285,10 @@ func _idle(i:int)->Quaternion:
 	var side:=-1. if i<9 else 1.
 	var breath:=sin(clock*1.68)
 	if i in [6,7,8,10,11,12]:
-		var angle:=1.36 if i in [6,10] else 1.43
+		# Make room at the elbow first so loose cuffs can hang vertically.
+		var wide:=smoothstep(.12,.16,model.arm_clearance/model.height)
+		var angle:=lerpf(1.36,1.10,wide) if i in [6,10] else lerpf(1.43,1.56,wide)
+		if i in [8,12]:angle=lerpf(1.62,1.76,wide)
 		var elbow:=.22 if i in [7,8,11,12] else -.045
 		return Quaternion(Vector3.RIGHT,elbow)*Quaternion(Vector3.BACK,-side*(angle+.022*breath))
 	if i<=4:
@@ -277,6 +340,7 @@ func apply(actor:CharacterBody3D,mm,dt:float,changed:bool,delta:Vector3,turn:flo
 			if i in [13,17]:dest=Quaternion(Vector3.RIGHT,air*(.74 if i==13 else .26))*dest
 			elif i in [14,18]:dest=Quaternion(Vector3.RIGHT,-air*(.52 if i==14 else .91))*dest
 		_put(ids[i],reference.inverse()*dest*reference*bind[i])
+	_clear_sleeves()
 	_ground(actor,mm,dt,grounded,duck)
 	if reach_time>=0.:
 		reach_time+=dt
@@ -415,8 +479,8 @@ func _ground(actor:CharacterBody3D,mm,dt:float,grounded:bool,duck:float)->void:
 			var foot_id:int=bones[chain[2]]
 			var neutral:Quaternion=sk.get_bone_global_rest(foot_id).basis.get_rotation_quaternion()
 			var q:=sk.get_bone_global_pose(foot_id).basis.get_rotation_quaternion()
-			var local_normal:Vector3=sk.global_basis.inverse()*normals[s]
-			var flat:=_arc(UP,local_normal)*neutral
+			var local_normal:Vector3=(sk.global_basis.inverse()*normals[s]).normalized()
+			var flat:=_arc(sole_up,local_normal)*neutral
 			var final:=q.slerp(flat,weights[s]*float(cfg.mm_ik))
 			var parent:=sk.get_bone_parent(foot_id)
 			var base:=sk.get_bone_global_pose(parent).basis.get_rotation_quaternion()
@@ -428,13 +492,13 @@ func _ground(actor:CharacterBody3D,mm,dt:float,grounded:bool,duck:float)->void:
 			var solved:=point(chain[2])
 			var surface:=_terrain(actor,solved)
 			if not surface.is_empty():
-				var tangent:Vector3=sk.global_basis.inverse()*surface.normal
+				var tangent:Vector3=(sk.global_basis.inverse()*surface.normal).normalized()
 				var orient:Quaternion=base*local*neutral.inverse()
-				var n:Vector3=orient*UP
-				var toe:Vector3=orient*Vector3.FORWARD
+				var n:Vector3=orient*sole_up
+				var toe:Vector3=orient*sole_forward
 				var heel:Vector3=-toe
 				var span:=maxf(0.,maxf(-toe.dot(tangent)*forefoot[s],-heel.dot(tangent)*forefoot[s]*.39))
-				span+=absf((orient*Vector3.RIGHT).dot(tangent))*forefoot[s]*.25
+				span+=absf((orient*sole_right).dot(tangent))*forefoot[s]*.25
 				var clearance:=maxf(0.,(solved.y-surface.position.y)*surface.normal.y-sole[s])
 				# Begin levelling earlier on a ramp. A descending swing can
 				# consume several centimetres of clearance in a single tick.

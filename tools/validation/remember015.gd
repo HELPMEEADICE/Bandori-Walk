@@ -7,6 +7,23 @@ func expect(ok:bool,label:String)->void:
 	tests[label]=ok
 	check(ok,label)
 
+func check_idle_pose()->void:
+	# The spawn surface is flat. Compare each planted foot with its own
+	# rest pose in avatar space, including any armature root rotation.
+	for i in 30:await get_tree().physics_frame
+	var rig=av.rig
+	var sk:Skeleton3D=av.model.skeleton
+	var frame:Basis=av.model.global_basis.inverse()*sk.global_basis
+	for side in ["left","right"]:
+		var id:int=av.model.bones[side+"Foot"]
+		var rest:Basis=frame*sk.get_bone_global_rest(id).basis
+		var pose:Basis=frame*sk.get_bone_global_pose(id).basis
+		var normal:Vector3=pose*rest.inverse()*Vector3.UP
+		expect(normal.normalized().dot(Vector3.UP)>.99,side+"_sole_level")
+		var wrist:Vector3=rig.point(side+"Hand")-rig.point("hips")
+		var outward:float=wrist.dot(av.model.global_basis.x)*(-1. if side=="left" else 1.)
+		expect(outward>=av.model.arm_clearance*.9,side+"_wrist_clear")
+
 func saved_values()->Dictionary:
 	var prefs=host.Preferences.new()
 	prefs.setup({},true,TEST_SAVE)
@@ -50,6 +67,7 @@ func start(game:Node)->void:
 	while av.importer:await get_tree().process_frame
 	expect(av.model!=null and av.visible_path==selected and host.settings.third_person,"file_signal")
 	if av.model!=null:
+		await check_idle_pose()
 		host.set_value("mm_pose",1.43)
 		host.set_value("left_shoulder",true)
 		var restored:=saved_values()

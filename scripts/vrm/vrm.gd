@@ -9,6 +9,7 @@ const Springs = preload("vrm_springs.gd")
 var skeleton: Skeleton3D
 var bones: Dictionary = {}
 var height := 1.65
+var arm_clearance := 0.
 var version := ""
 var title := ""
 var author := ""
@@ -102,6 +103,20 @@ func _map(doc: Doc) -> bool:
 			return false
 	return true
 
+func _rest_space(mesh: MeshInstance3D) -> Transform3D:
+	# Skinned vertices are stored in bind space. At rest each joint times
+	# its inverse bind maps that space into the skeleton's local frame.
+	var space := global_transform.affine_inverse() * mesh.global_transform
+	var skin := mesh.skin
+	if skin and mesh.get_node_or_null(mesh.skeleton) == skeleton:
+		for i in skin.get_bind_count():
+			var id := skin.get_bind_bone(i)
+			if id < 0:
+				id = skeleton.find_bone(skin.get_bind_name(i))
+			if id >= 0 and id < skeleton.get_bone_count():
+				return space * skeleton.get_bone_global_rest(id) * skin.get_bind_pose(i)
+	return space
+
 func _calibrate() -> bool:
 	var rel := global_transform.affine_inverse() * skeleton.global_transform
 	var hip := rel * skeleton.get_bone_global_rest(bones.hips).origin
@@ -130,7 +145,7 @@ func _calibrate() -> bool:
 	var bottom := INF
 	var top := -INF
 	for mesh in meshes:
-		var space := global_transform.affine_inverse() * mesh.global_transform
+		var space := _rest_space(mesh)
 		var box := space * mesh.mesh.get_aabb()
 		bottom = minf(bottom,box.position.y)
 		top = maxf(top,box.end.y)
@@ -143,7 +158,47 @@ func _calibrate() -> bool:
 	var center := _pivot.basis * hip
 	_pivot.position = Vector3(-center.x,-bottom,-center.z)
 	height = top-bottom
-	return is_finite(height) and height >= .40 and height <= 3.80
+	if not is_finite(height) or height < .40 or height > 3.80:
+		return false
+	_measure_clothing()
+	return true
+
+func _measure_clothing() -> void:
+	# Sample the hip band and the middle of the sleeve once in the bind pose.
+	# A bare arm and a puffy sleeve need different room to swing past the hips.
+	var rel := global_transform.affine_inverse() * skeleton.global_transform
+	var hip := rel * skeleton.get_bone_global_rest(bones.hips).origin
+	var elbow := rel * skeleton.get_bone_global_rest(bones.rightLowerArm).origin
+	var wrist := rel * skeleton.get_bone_global_rest(bones.rightHand).origin
+	var axis := wrist-elbow
+	if axis.x < .06*height:
+		return
+	var half_width := 0.
+	var radius := 0.
+	var budget := 60000
+	for mesh in meshes:
+		var space := _rest_space(mesh)
+		var box := space * mesh.mesh.get_aabb()
+		if box.position.y > maxf(elbow.y,wrist.y)+height*.06 or box.end.y < hip.y-height*.09:
+			continue
+		for surface in mesh.mesh.get_surface_count():
+			if budget <= 0:
+				break
+			var verts: PackedVector3Array = mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			var stride := maxi(1,ceili(verts.size()/float(mini(16000,budget))))
+			for i in range(0,verts.size(),stride):
+				budget -= 1
+				var p := space * verts[i]
+				var offset := p-hip
+				if absf(offset.y) < height*.075 and absf(offset.z) < height*.085 and absf(offset.x) < height*.14:
+					half_width = maxf(half_width,absf(offset.x))
+				var t := (p-elbow).dot(axis)/axis.length_squared()
+				if t > .35 and t < .8:
+					var distance := p.distance_to(elbow+axis*t)
+					if distance < height*.05:
+						radius = maxf(radius,distance)
+	if radius > 0. and half_width > 0.:
+		arm_clearance = minf(half_width+radius,height*.16)
 
 func secondary(dt: float, wind: Vector3, look: Vector3, strength: float) -> void:
 	if not skeleton or dt <= 0.:
