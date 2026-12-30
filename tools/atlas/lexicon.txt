@@ -1,0 +1,122 @@
+美术室 美術室 미술실 Art studio
+语言教室 語学教室 어학실 Languages
+信息教室 情報教室 정보실 Computing
+多功能室 多目的室 다목적실 Multipurpose room
+洗手间 お手洗い 화장실 Restroom
+自习室 自習室 자습실 Study hall
+升学咨询室 進路相談室 진로상담실 Careers office
+小班教室 少人数教室 소강의실 Seminar room
+英语教室 英語教室 영어실 English
+事务室 事務室 행정실 Administration
+教职员室 職員室 교무실 Staff room
+接待室 案内室 안내실 Reception
+保健室 保健室 보건실 Infirmary
+校长室 校長室 교장실 Principal
+收发室 郵便室 우편실 Mail room
+会议室 会議室 회의실 Meeting room
+学生会室 生徒会室 학생회실 Student council
+印刷室 印刷室 인쇄실 Print room
+图书室 図書室 도서실 Library
+阅览室 閲覧室 열람실 Reading room
+书库 書庫 서고 Stacks
+用具库 用具庫 도구실 Equipment store
+升学指导室 進路指導室 진로지도실 Guidance
+学习资料室 学習資料室 학습자료실 Study resources
+广播室 放送室 방송실 Broadcast studio
+教研准备室 教科準備室 교과준비실 Teaching prep
+教材室 教材室 교재실 Teaching materials
+小卖部 購買部 매점 School shop
+合奏室 合奏室 합주실 Ensemble room
+节奏室 リズム室 리듬실 Rhythm studio
+合唱教室 合唱室 합창실 Choir room
+音乐准备室 音楽準備室 음악준비실 Music prep
+音乐教室 音楽室 음악실 Music room
+社团仓库 部活倉庫 동아리창고 Club storage
+运动部室 運動部室 운동부실 Sports club
+网球部 テニス部 테니스부 Tennis club
+田径部 陸上部 육상부 Athletics club
+舞蹈部 ダンス部 댄스부 Dance club
+天文部室 天文部室 천문부실 Astronomy club
+文艺部 文芸部 문예부 Literature club
+合唱部 合唱部 합창부 Choir club
+摄影部 写真部 사진부 Photography club
+戏剧部 演劇部 연극부 Drama club
+社团器材库 部活備品庫 비품실 Club equipment
+手工部 手芸部 수예부 Handicrafts club
+民谣部 フォークソング部 포크송부 Folk music club
+新闻部 新聞部 신문부 Newspaper club
+美术部 美術部 미술부 Art club
+技术室 技術室 기술실 Technology
+烹饪室 調理室 조리실 Cooking
+服装室 被服室 피복실 Textiles
+教材制作室 教材製作室 교재제작실 Materials workshop
+清洁工具库 清掃用具庫 청소도구실 Cleaning store
+更衣室 更衣室 탈의실 Changing room
+视听室 視聴覚室 시청각실 AV room
+化学室 化学室 화학실 Chemistry
+生物室 生物室 생물실 Biology
+物理室 物理室 물리실 Physics
+理科准备室 理科準備室 과학준비실 Science prep
+造型室 造形室 조형실 Sculpture
+设计室 デザイン室 디자인실 Design
+计算机室 コンピュータ室 컴퓨터실 Computer lab
+综合实习室 総合実習室 종합실습실 Workshop
+资料室 資料室 자료실 Archives
+楼梯 階段 계단 Stairs
+洗手间 化粧室 화장실 Restroom
+玄关鞋厅 昇降口 현관 Shoe lockers
+清洁工具室 清掃用具室 청소도구실 Cleaning closet
+咨询室 相談室 상담실 Counselling
+展览室 展示室 전시실 Exhibition
+工作室 工作室 공작실 Workshop
+家庭科室 家庭科室 가사실 Home economics
+配电室 電気室 전기실 Electrical room
+休息室 談話室 휴게실 Lounge
+理科室 理科室 과학실 Science
+国际交流室 国際交流室 국제교류실 International exchange
+茶室 茶室 다실 Tea room
+准备室 準備室 준비실 Prep room
+读书室 読書室 독서실 Reading room
+教材库 教材庫 교재창고 Materials store
+书法室 書道室 서예실 Calligraphy
+文化部室 文化部室 문화부실 Culture club
+录音室 録音室 녹음실 Recording studio
+南梯 南階段 남쪽계단 South stairs
+北梯 北階段 북쪽계단 North stairs
+西梯 西階段 서쪽계단 West stairs
+东梯 東階段 동쪽계단 East stairs
+盥洗 洗面所 세면실 Washroom
+走廊 廊下 복도 Corridor
+北楼玄关 北棟玄関 북관현관 North entrance
+理科实验室 理科実験室 과학실험실 Science lab
+空教室 空き教室 빈교실 Spare classroom
+阅览前厅 閲覧ホール 열람홀 Reading lobby
+理事长室 理事長室 이사장실 Director
+秘书室 秘書室 비서실 Secretariat
+文印室 印刷室 인쇄실 Print room
+分练一 練習室1 연습실1 Practice 1
+分练二 練習室2 연습실2 Practice 2
+门厅 玄関 홀 Lobby
+乐器库 楽器庫 악기실 Instruments
+拱廊 アーケード 아케이드 Arcade
+吹奏合奏室 吹奏楽室 관악합주실 Wind ensemble
+弦乐分练 弦楽練習室 현악연습실 Strings studio
+讲堂前厅 講堂ロビー 강당로비 Auditorium lobby
+讲堂观众席 講堂客席 강당객석 Auditorium seating
+舞台 舞台 무대 Stage
+西后台 西楽屋 서쪽대기실 West backstage
+东后台 東楽屋 동쪽대기실 East backstage
+楼座廊 バルコニー 발코니 Balcony
+用餐区 食堂 식당 Dining
+备餐间 配膳室 배식실 Kitchen
+体育馆球场 体育館コート 체육관코트 Gym court
+器材库 器具庫 기구실 Equipment store
+体育馆前厅 体育館玄関 체육관현관 Gym lobby
+体育教研 体育教官室 체육교무실 PE staff
+泳池及池畔 プール 수영장 Pool deck
+泳馆门厅 プール玄関 수영장현관 Pool lobby
+淋浴间 シャワー室 샤워실 Showers
+机房 機械室 기계실 Plant room
+门卫室 守衛室 경비실 Gatehouse
+园艺间 園芸室 원예실 Gardening
+维修间 整備室 정비실 Maintenance

@@ -1,10 +1,20 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.11 测试版的源码快照。项目使用 Godot 4.7.2 实现三座校园的第一人称与第三人称漫游。桌面采用 Forward+，移动端采用 Mobile。
+0.1.11.5 测试版的源码快照。项目使用 Godot 4.7.2 实现三座校园的第一人称与第三人称漫游。桌面采用 Forward+，移动端采用 Mobile。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.11.5 校园地图与步行导航
+
+按 **M** 打开地图，按 **Esc** 返回。触屏可直接点右上角的小地图，桌面端可按住 Alt 移动鼠标。搜索地点、切换楼层或浏览其他学校不会移动玩家。校门传送有独立按钮。右键或长按添加本次漫游的标记。
+
+[地图控制器](scripts/atlas/atlas.gd)管理视角、触控与搜索。[矢量绘制](scripts/atlas/sheet.gd)按比例尺分层显示校园和室内细节。[地图数据](scripts/atlas/catalog.gd)和[步行网](scripts/atlas/network.gd)按校读取，不依赖其他学校的三维场景常驻。
+
+- 生成地图需自备三校 Blender Master、房间资料和游戏校园数据。在项目根目录创建 `.work`，用 Blender 5.2.2 后台打开各校 Master，执行 [project.py](tools/atlas/project.py)，在 `--` 后传入对应的小写学校名。准备好 NumPy、SciPy、Shapely 2.1 和 Pillow 后，先执行 `python tools/atlas/build.py nav`，再执行 `python tools/atlas/build.py`。生成的 walk.bw、atlas.bw 仅保存在本地。
+- 图形测试需创建 `reports/atlas` 目录。[三校地图检查](tools/validation/atlas.gd)使用 `godot -- --qa --suite=atlas`，覆盖选校、楼层、搜索、触控和寻路。[连续步行检查](tools/validation/atlas_walk.gd)使用 `godot -- --qa --suite=atlas_walk`，由测试脚本打开沿途的门，从羽丘校门走到天文部室门前。
+- 本地测试中三校共 446 个目录地点可从各校门算出路线。仅羽丘 C2-A 路线完成本轮连续实走。寻路按默认体型和可完全开启的门计算，临时障碍、实际乘梯和移动真机体验仍待验证。
 
 ## 0.1.11 移动端与触屏
 

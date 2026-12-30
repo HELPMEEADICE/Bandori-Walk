@@ -21,6 +21,7 @@ var avatar:=preload("res://scripts/avatar/director.gd").new()
 var photo:=Photography.new()
 var display:=Display.new()
 var atmosphere:=Atmosphere.new()
+var atlas:=preload("res://scripts/atlas/atlas.gd").new()
 var overlay:=Overlay.new()
 var manager:=Schools.new()
 var travel:=Travel.new()
@@ -40,7 +41,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.11 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.11.5 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -66,6 +67,8 @@ func _ready() -> void:
 	overlay.setup(self)
 	add_child(controls)
 	controls.mount()
+	add_child(atlas)
+	atlas.setup(self)
 	travel.setup(self)
 	atmosphere.name="Atmosphere"
 	atmosphere.process_mode=Node.PROCESS_MODE_PAUSABLE
@@ -164,8 +167,8 @@ func return_gate() -> void:
 
 func _input_mode() -> void:
 	var mode:=overlay.mode
-	var play:=mode.is_empty() and not manager.loading and player.active and focusing and not avatar.picking
-	get_tree().paused=mode=="pause" or (mode=="debug" and not settings.debug_simulation)
+	var play:=not atlas.opened and mode.is_empty() and not manager.loading and player.active and focusing and not avatar.picking
+	get_tree().paused=atlas.opened or mode=="pause" or (mode=="debug" and not settings.debug_simulation)
 	player.input_enabled=play and not photo.enabled
 	photo.controlling=play and photo.enabled
 	if not play:controls.clear()
@@ -183,7 +186,8 @@ func _notification(what:int) -> void:
 		_input_mode()
 		if not focusing:_save_environment()
 	elif what==NOTIFICATION_WM_GO_BACK_REQUEST:
-		if controls.panel:controls.close_panel()
+		if atlas.opened:atlas.toggle(false)
+		elif controls.panel:controls.close_panel()
 		else:overlay.toggle_pause()
 	elif what==NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
@@ -227,6 +231,10 @@ func notify_blocked() -> void:overlay.toast("MSG_BLOCKED",{},1.25)
 
 func _input(event:InputEvent) -> void:
 	if not is_node_ready() or _closing:return
+	if atlas.pointer(event):
+		get_viewport().set_input_as_handled()
+		return
+	if atlas.opened:return
 	if controls.route(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -469,7 +477,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.11","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.11.5","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
