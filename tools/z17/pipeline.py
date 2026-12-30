@@ -29,7 +29,7 @@ if args.rebuild:
  py('run','source','--dump','--baseline')
  for s in schools:
   for ext in ('.bin','.json','.bin.hits'):shutil.copyfile(d/'source'/(s+ext),d/(s+ext))
- for tool in ['repair','slivers','interfaces','pier','sills','lod']:py(tool)
+ for tool in ['repair','slivers','interfaces','pier','sills','facade','lod']:py(tool)
  cmd=[os.getenv('GODOT_BIN',os.getenv('GODOT_EXE','godot')),'--headless','--path','.','--log-file',str(d/'compile.log'),'--script','tools/z17/compile.gd']
  sp.run(cmd,check=True,env=env,timeout=300)
  log=(d/'compile.log').read_text('utf8')
@@ -38,6 +38,7 @@ py('run','rescan','--dump')
 shutil.copyfile(d/'rescan/scan.exe',d/'scan.exe')
 py('test_scan')
 py('verify_caps','rescan')
+py('verify_facade','rescan')
 failed=[]
 import stats
 stats.root=d/'rescan'

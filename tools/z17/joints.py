@@ -8,9 +8,16 @@ class Joints:
   materials=json.loads((root/(s+'.json')).read_bytes())[1]
   patches={p[0]:p for p in json.loads((dst/'patches.json').read_bytes())}
   data={};log=[]
-  def surface(j,slot,mat):
+  def page_mesh(path,mid):
+   b=next(i for i,t in enumerate(banks) if t['page'] and t['path']==path)
+   if b not in data:
+    with ((dst if b in patches else src)/f'{b:04d}.stream').open('rb') as f:
+     data[b]=[read(f) for _ in range(banks[b]['count'])]
+   return data[b][mid]
+  self.page_mesh=page_mesh
+  def surface(j,slot,mat,mask=False):
    g=next(g for key,g in manifest['draws'] if key==j)
-   assert g[3]==g[5]==0 and len(g[4])==1 and not g[4][0][0]
+   assert g[3]==g[5]==0 and (mask or len(g[4])==1) and all(not row[0] for row in g[4])
    assert materials[g[1][slot]][0]==mat
    assert sum(h[0]==g[0] for i,h in manifest['draws'])==1
    b=max(i for i,t in enumerate(banks) if not t['page'] and t['base']<=g[0])

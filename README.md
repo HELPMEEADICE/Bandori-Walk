@@ -14,6 +14,12 @@
 - [几何修复](tools/z17/repair.py)从原有派生流生成局部补丁，保留上游工程。[场景回归](tools/validation/zviews.gd)覆盖三校 300 个机位，分别测试 TAA 开关。几何候选仍需结合实际视角判断，全场景与性能验收尚未完成。
 - [回归入口](tools/z17/pipeline.py)需要 Python、NumPy、Shapely 2.1 以上、Pillow、Rust 2021、FFmpeg 和 Godot 图形环境。另需本地校园包、中间流、对应的扫描基线、裁切记录及机位数据。可通过 GODOT_BIN 或 GODOT_EXE 指定引擎。补丁配方依赖源版本和批次编号，布局改变后应先复核对应关系。
 
+### 三校接缝复查
+
+[派生网格裁切](tools/z17/facade.py)处理羽丘窗边木饰面、泳池地坪、墙顶，月之森门廊、基座和墙板，以及花咲川窗框与墙顶。固定构件按各级 LOD 共同覆盖范围裁切，分页饰板只在同一网格内部处理。[运行时复查](tools/z17/verify_facade.py)对 29 处接缝和 18 个墙板批次逐项检查。本轮目标范围内同向重叠从 1,021 对降至 0，三校整体仍有待核查的候选。
+
+使用 [zfacade](tools/validation/zfacade.gd) 采集修复前后相同机位。分别设 ZTAG 为 facade_before 和 facade_final，并以 `-- --qa --suite=zfacade` 运行。另设 ZPORCH=1 和 ZTAG=porch 可补拍月之森外侧。运行 `python -B tools/z17/facade_visual.py` 生成对照视频及热力图。月之森 07 号机位穿入构件，保留画面并从统计中排除。导出双平台后可用 [包检查脚本](tools/z17/check_pack.py) 校验资源目录。
+
 ### 花咲川窗台专项复测
 
 [窗台裁切](tools/z17/window_caps.py)覆盖 24 组墙体上的 278 组固定窗，包含一楼中庭的宽窄两种开口和转向侧翼。根据每扇窗台的上表面轮廓裁去被覆盖的墙顶，保留窗框、玻璃和活动窗扇。重建派生包后，[专项检查](tools/z17/verify_caps.py)会对实际加载的网格检查同向重叠。只更新脚本不会改变旧的派生包。

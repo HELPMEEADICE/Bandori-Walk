@@ -1,8 +1,8 @@
 """Blender --background --factory-startup --python tools/z17/blender_check.py"""
-import bpy,numpy as np,json,struct
+import os,bpy,numpy as np,json,struct
 from pathlib import Path
 from mathutils.bvhtree import BVHTree
-root=Path('.work/z17/rescan')
+root=Path('.work/z17')/os.getenv('ZTAG','rescan')
 out={}
 for f in root.glob('*.bin'):
  rows,mats=json.loads(f.with_suffix('.json').read_bytes())
@@ -11,6 +11,8 @@ for f in root.glob('*.bin'):
  if f.stem!="tsukinomori":
   extra='floor' if f.stem=='haneoka' else 'sills'
   slots.update((f'Batch{j}',slot) for j,slot,_ in json.loads(Path('reports/z17',extra+'.json').read_bytes()))
+ slots.update((f'Batch{dst[0]}',dst[1]) for dst,*_ in json.loads(Path('reports/z17/facade.json').read_bytes())[f.stem])
+ if f.stem=='tsukinomori':slots.update((f'Batch{j}',slot) for j,slot,_ in json.loads(Path('reports/z17/panels.json').read_bytes()))
  seen=set();offsets=[];count=0;modified=[];tiny=[];faces=0
  with f.open('rb') as buf:
   u=lambda:struct.unpack('<I',buf.read(4))[0]
