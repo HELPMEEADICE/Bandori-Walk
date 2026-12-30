@@ -5,7 +5,13 @@ const Weather = preload("res://scripts/rendering/campus_weather.gd")
 const Lamps = preload("res://scripts/rendering/lamp_bank.gd")
 const Rain = preload("res://scripts/rendering/rain_field.gd")
 const Neutral = preload("res://scripts/rendering/neutral_grade.gd")
+const Atlas=preload("res://scripts/rendering/sky_atlas.gd")
+const Incident=preload("res://scripts/rendering/incident.gd")
 const KEYS := {
+	"surface_detail":1.,"coat":1.,"refraction":1.,"reflections":1.,"shadow_softness":.52,"contact":true,
+	"ibl":true,"ibl_weight":.34,"sdfgi":false,"bounce":1.,"ao_strength":1.52,"volume":true,"air_density":1.,
+	"auto_exposure":true,"meter_speed":1.8,"grade":true,"glow_gain":.115,"motion_blur":true,
+	"shutter":.20,"sharpen":.22,"vignette":.105,"flare":.10,
 	"year":2026,"month":4,"date_day":12,"moon_offset":0.,"moon_energy":1.,"city_glow":1.,
 	"environment_quality":2,"auto_weather":false,"weather_period":120.,"evaporation":1.,"air_temp":22.,
 	"gusts":1.,"lightning":true,"bolt_rate":1.,"cloud_speed":1.,"cloud_shadow":1.,
@@ -23,6 +29,7 @@ const KEYS := {
 	"postprocess":true, "texture_filter":2
 }
 const GLOBALS := {
+	"bw_finish":Vector4.ONE,
 	"bw_front":Vector4.ZERO,
 	"bw_storm":Vector4.ZERO,
 	"bw_moon":Vector4.ZERO,
@@ -42,7 +49,7 @@ const MODES := {"unshaded":2,"normal":3,"normals":3,"depth":4,"id":5,"material":
 const MODELS := {"hanasakigawa":0,"haneoka":1,"tsukinomori":2}
 # Diffuse daylight, plus the indirect component of shaded plaster, timber and flooring.
 const AMBIENT := [Color(.294,.371,.411), Color(.393,.505,.642), Color(.372,.49,.647)]
-const INTERIOR := [Color(.195,.177,.15,.608), Color(.139,.107,.06,.493), Color(.154,.094,.051,.236)]
+const INTERIOR := [Color(.208,.193,.169,.608), Color(.176,.139,.073,.493), Color(.114,.094,.079,.236)]
 
 var school := ""
 var environment: Environment
@@ -53,6 +60,7 @@ var library = Library.new()
 var weather = Weather.new()
 var lamps = Lamps.new()
 var rain = Rain.new()
+var _incident
 var _neutral
 var _host
 var _active := false
@@ -68,7 +76,8 @@ var _env_key := 0
 var _next_env := 0.
 var _next_poll := 0.
 
-var _adapt:=1.
+var _probe_light:=Vector4.ZERO
+var _probe_time:=-10.
 var _cover:=0.
 var _step_index:=0
 var _opening:=Vector4.ZERO
@@ -92,11 +101,13 @@ func setup(host) -> void:
 	world.name="CampusEnvironment"
 	environment=Environment.new()
 	sky=Sky.new()
-	sky.radiance_size=Sky.RADIANCE_SIZE_128
-	sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
+	sky.radiance_size=Sky.RADIANCE_SIZE_256
+	sky.process_mode=Sky.PROCESS_MODE_REALTIME
 	_sky_surface=ShaderMaterial.new()
 	_sky_surface.shader=library.shader("campus_sky")
 	if _renderer:
+		Atlas.install(_sky_surface)
+		environment.adjustment_color_correction=Atlas.display_lut()
 		var bytes:=FileAccess.get_file_as_bytes("res://assets/cloud.bw")
 		var slices:Array[Image]=[]
 		for i in 96:slices.append(Image.create_from_data(96,96,false,Image.FORMAT_L8,bytes.slice(i*9216,(i+1)*9216)))
@@ -109,16 +120,26 @@ func setup(host) -> void:
 	environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_sky_contribution=0.
 	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
-	environment.ssao_radius=.82
+	environment.ssao_radius=.54
 	environment.ssao_intensity=1.58
-	environment.ssao_power=1.24
-	environment.ssao_detail=.68
-	environment.ssao_light_affect=.37
+	environment.ssao_power=1.37
+	environment.ssao_detail=.84
+	environment.ssao_light_affect=.23
 	environment.ssao_ao_channel_affect=.74
-	environment.ssil_radius=2.6
-	environment.ssil_intensity=.76
+	environment.ssil_radius=2.1
+	environment.ssil_intensity=.63
+	environment.ssil_normal_rejection=1.24
+	environment.sdfgi_cascades=4
+	environment.sdfgi_min_cell_size=.18
+	environment.sdfgi_use_occlusion=true
+	environment.sdfgi_read_sky_light=true
+	environment.sdfgi_bounce_feedback=.37
+	environment.sdfgi_normal_bias=1.15
+	environment.sdfgi_probe_bias=1.16
+	environment.ssr_fade_in=.14
+	environment.ssr_fade_out=1.95
 	environment.ssr_max_steps=38
-	environment.ssr_depth_tolerance=.23
+	environment.ssr_depth_tolerance=.135
 	environment.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
 	environment.glow_intensity=.13
 	environment.glow_strength=.74
@@ -129,7 +150,8 @@ func setup(host) -> void:
 	if _renderer:
 		_neutral=Neutral.new()
 		var compositor:=Compositor.new()
-		compositor.compositor_effects=[_neutral]
+		_incident=Incident.new(_neutral)
+		compositor.compositor_effects=[_incident,_neutral]
 		world.compositor=compositor
 	add_child(world)
 	sun=DirectionalLight3D.new()
@@ -142,7 +164,8 @@ func setup(host) -> void:
 	sun.directional_shadow_split_3=.448
 	sun.directional_shadow_pancake_size=40.
 	sun.directional_shadow_fade_start=.87
-	sun.shadow_normal_bias=1.15
+	sun.light_bake_mode=Light3D.BAKE_DYNAMIC
+	sun.shadow_normal_bias=.83
 	sun.shadow_blur=1.04
 	add_child(sun)
 	lamps.name="FixturePool"
@@ -223,6 +246,7 @@ func set_inspector(mode) -> void:
 	refresh_scene()
 
 func refresh_scene()->void:
+	_env_key=-1
 	_next_env=0.
 	_next_poll=0.
 	_tick(0.,false)
@@ -280,6 +304,7 @@ func _tick(delta: float, force: bool) -> void:
 	var fill:=lerpf(.097,1.,day)*lerpf(1.,.67,smoothstep(.15,1.,cloud))*float(_config.indirect)
 	var night:=1.-smoothstep(.22,.75,day)
 	var glow:float=night if _config.windows_glow and int(_config.indoor_lights)!=2 else 0.
+	_global("bw_finish",Vector4(_config.surface_detail,_config.coat,_config.refraction,_config.reflections))
 	_global("bw_sun",Vector4(ray.x,ray.y,ray.z,day))
 	_global("bw_quality",Vector4(_mode,_config.glass_quality,_config.water_quality,q))
 	_global("bw_conditions",Vector4(amount,climate.wetness,climate.puddles,fill))
@@ -298,18 +323,17 @@ func _tick(delta: float, force: bool) -> void:
 	_global("bw_observer",Vector4(pos.x,pos.y,pos.z,0.))
 	if _host!=null and is_instance_valid(_host.audio_mix.surface):
 		var field=_host.audio_mix.field
-		var gain:=1.15 if field.interior else 1.
-		_adapt=lerpf(_adapt,gain,1.-exp(-delta*1.52))
 		var draft:Vector4=field.draft
 		_opening=_opening.lerp(draft,1.-exp(-delta*5.))
 		_global("bw_draft",_opening)
 	rain.tick(pos,amount,tier,_mode)
 	rain.runoff(pos,weather.runoff,tier,_mode)
 	lamps.tick(pos,delta,day,cloud,int(_config.indoor_lights),bool(_config.street_lights),q,force)
+	library.floor_lights.update(pos,delta,force)
 	if force or _next_env<=0. or flash>.002 or _last_flash>.002:
 		_last_flash=flash
 		_cover=weather.obscuration(pos)*float(_config.cloud_shadow)
-		var signature:=hash([_config,climate,_mode,school,_cover,_adapt,flash,int(weather.elapsed*4.)])
+		var signature:=hash([_config,climate,_mode,school,_cover,flash,int(weather.elapsed*4.)])
 		if force or signature!=_env_key:
 			_illuminate(day,climate,q)
 			_env_key=signature
@@ -317,25 +341,33 @@ func _tick(delta: float, force: bool) -> void:
 		_probe_state(pos)
 
 func _probe_state(pos: Vector3) -> void:
-	library.set_probe_active(bool(_config.reflection_probe) and _renderer)
 	if _config.reflection_probe and _renderer and not school.is_empty():
 		if not _probe:
 			_probe=ReflectionProbe.new()
 			_probe.name="LocalReflection"
-			_probe.size=Vector3(46.,18.,46.)
+			_probe.size=Vector3(38.,14.,38.)
 			_probe.max_distance=75.
 			_probe.blend_distance=4.
-			_probe.intensity=.72
+			_probe.intensity=.85
+			_probe.ambient_mode=ReflectionProbe.AMBIENT_DISABLED
 			_probe.mesh_lod_threshold=5.
 			_probe.enable_shadows=false
 			_probe.update_mode=ReflectionProbe.UPDATE_ONCE
 			add_child(_probe)
 		_probe.visible=true
-		if pos.distance_squared_to(_probe_pos)>196. or absf(pos.y-_probe_pos.y)>5.6:
+		var tick:=Time.get_ticks_msec()*.001
+		var light:=Vector4(weather.light_direction.x,weather.light_direction.y,weather.light_direction.z,sun.light_energy+weather.current.cloud*.4)
+		var changed:bool=light.distance_to(_probe_light)>.21 and tick-_probe_time>1.4
+		if pos.distance_squared_to(_probe_pos)>81. or absf(pos.y-_probe_pos.y)>2.65 or changed:
+			_probe_light=light
+			_probe_time=tick
+			# UPDATE_ONCE captures again on transform change. Keep the capture local.
+			if pos==_probe_pos:pos.x+=.001
 			_probe_pos=pos
 			_probe.global_position=pos
 	elif _probe:
 		_probe.visible=false
+	library.set_probe_active(_probe!=null and _probe.visible,_probe_pos,_probe.size if _probe else Vector3.ZERO)
 
 func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	var profile: Dictionary=library.colors
@@ -367,14 +399,26 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 		_sun_aim=direction
 	sun.shadow_enabled=bool(_config.shadows)
 	var tier:=clampi(int(_config.shadow_quality),0,3)
-	sun.directional_shadow_mode=[DirectionalLight3D.SHADOW_ORTHOGONAL,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][tier]
-	sun.directional_shadow_blend_splits=tier==3
-	sun.directional_shadow_split_1=.073 if tier==3 else .26
+	sun.directional_shadow_mode=[DirectionalLight3D.SHADOW_ORTHOGONAL,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][tier]
+	sun.directional_shadow_blend_splits=tier>=2
+	sun.directional_shadow_split_1=.092 if tier>=2 else .29
+	sun.directional_shadow_split_2=.25
+	sun.directional_shadow_split_3=.53
+	sun.shadow_blur=1.+.18*float(_config.shadow_softness)
+	sun.shadow_normal_bias=.76 if tier>=2 else 1.14
 	sun.directional_shadow_max_distance=maxf(10.,float(_config.shadow_distance))
 	sun.shadow_bias=float(_config.shadow_bias)
 	sun.light_indirect_energy=float(_config.indirect)
 	# Physical disc is rendered by the sky. Keep PCSS bounded on the large exterior meshes.
-	sun.light_angular_distance=float(profile.get("angle",1.65))*.17 if quality>=2 else 0.
+	sun.light_angular_distance=float(_config.shadow_softness)*lerpf(1.,1.62,climate_ratio) if tier>0 else 0.
+	sun.light_volumetric_fog_energy=1.34*(1.-.69*_cover)
+	var gi:=_renderer and bool(_config.sdfgi) and _mode==0
+	var ibl:=bool(_config.ibl)
+	environment.ambient_light_source=Environment.AMBIENT_SOURCE_SKY if ibl else Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_sky_contribution=float(_config.ibl_weight) if ibl else 0.
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY if ibl else Environment.REFLECTION_SOURCE_DISABLED
+	_sky_surface.set_shader_parameter("image_light",ibl)
+	_sky_surface.set_shader_parameter("altitude_slice",Atlas.slice(weather.sky.elevation))
 	var ambient:Color=AMBIENT[_profile]
 	ambient=ambient.lerp(Color(.405,.426,.48),climate_ratio*.71)
 	ambient=ambient.lerp(Color(.438,.26,.257),twilight*.71)
@@ -382,7 +426,7 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	ambient*=balance*ambient_color.srgb_to_linear()
 	var shade:Color=INTERIOR[_profile]
 	var reflected:=shade*balance*ambient_color.srgb_to_linear()*float(_config.ambient_energy)*float(_config.indirect)
-	reflected*=day*lerpf(1.,.87,climate_ratio)
+	reflected*=day*lerpf(1.,.87,climate_ratio)*float(_config.bounce)*(.83 if gi else 1.)
 	_global("bw_shade",Vector4(reflected.r,reflected.g,reflected.b,lerpf(.84,shade.a,day)))
 	environment.ambient_light_color=ambient.linear_to_srgb()
 	environment.ambient_light_energy=float(_config.ambient_energy)*float(_config.indirect)+weather.flash*2.75
@@ -394,21 +438,54 @@ func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
 	var dawn:=1.-smoothstep(.0,1.42,absf(_config.hour-weather.sky.sunrise-.39))
 	environment.fog_density=.0034*dawn+density*lerpf(air,1.,smoothstep(.001,.007,density))
 	environment.fog_light_color=Color(.145,.201,.326).lerp(Color(.862,.914,.994).lerp(Color(.984,.736,.615),twilight),day)
-	environment.fog_light_energy=.97
+	var humidity:=clampf(float(climate.rain)*.72+climate_ratio*.28,0.,1.)
+	environment.fog_height=1.5
+	environment.fog_height_density=(.00024*dawn+.00012*humidity)*_config.air_density
+	# Tsukinomori's source has a cooler, more luminous far field. Change the
+	# scattering colour, never raise the density to bury geometry.
+	if _profile==2:
+		environment.fog_light_color=environment.fog_light_color.lerp(Color(.58,.86,1.),day*(1.-twilight)*.64)
+	environment.fog_light_energy=1.27 if _profile==2 else .94
 	environment.fog_sky_affect=.08
 	environment.fog_sun_scatter=.05
-	environment.fog_aerial_perspective=.1
+	environment.fog_aerial_perspective=(.085 if _profile==2 else .19)+.12*humidity
+	if _renderer:
+		var vol:=environment.fog_enabled and bool(_config.volume)
+		environment.volumetric_fog_enabled=vol
+		if vol:
+			environment.fog_density*=.77
+			environment.volumetric_fog_density=(.00044+.00145*humidity+.00052*twilight)*_config.air_density
+			environment.volumetric_fog_albedo=Color(.873,.931,1.).lerp(Color(1.,.838,.704),twilight)
+			environment.volumetric_fog_anisotropy=.53
+			environment.volumetric_fog_ambient_inject=.18
+			environment.volumetric_fog_length=minf(78.,sun.directional_shadow_max_distance)
+			environment.volumetric_fog_detail_spread=2.7
+			environment.volumetric_fog_sky_affect=.12
+			environment.volumetric_fog_temporal_reprojection_enabled=true
+			environment.volumetric_fog_temporal_reprojection_amount=.78
+		environment.sdfgi_enabled=gi
+		environment.sdfgi_energy=.61*_config.bounce*_config.indirect
 	var post:=bool(_config.postprocess) and _mode==0
 	if _renderer:
 		environment.ssao_enabled=bool(_config.ssao) and post
+		environment.ssao_intensity=_config.ao_strength
+		environment.ssil_intensity=(.41 if gi else .63)*_config.bounce*_config.indirect
+		environment.ssr_max_steps=[20,32,52,76][tier]
 		environment.ssil_enabled=bool(_config.ssil) and post
-		environment.ssr_enabled=(bool(_config.ssr) or (_config.environment_quality>=2 and climate.puddles>.08)) and post
+		environment.ssr_enabled=bool(_config.ssr) and post
 	environment.glow_enabled=bool(_config.glow) and post
-	var multiplier:=_adapt*float(profile.get("exposure",1.))*float(_config.exposure)*lerpf(1.32,1.,day)
+	environment.glow_intensity=_config.glow_gain
+	environment.adjustment_enabled=post and bool(_config.grade)
+	var multiplier:=float(profile.get("exposure",1.))*float(_config.exposure)*lerpf(1.32,1.,day)
+	if _host!=null and _host.get("photo")!=null:multiplier*=_host.photo.ev_gain()
 	var mapper:=int(_config.tonemap)
 	var neutral:=mapper==5 and _neutral!=null and post
 	if _neutral:
-		_neutral.enabled=neutral
+		_incident.enabled=post
+		_neutral.enabled=post
+		var power:=sun.light_energy if sun.visible and daylight.y>0. else 0.
+		_incident.configure(_config,daylight,power,day)
+		_neutral.configure(_config,neutral,get_viewport().get_camera_3d(),daylight,power)
 		_neutral.set_grade(multiplier,float(profile.get("gamma",1.)))
 	environment.tonemap_mode=(clampi(mapper,0,4) if post and mapper!=5 else Environment.TONE_MAPPER_LINEAR) as Environment.ToneMapper
 	# With a white point of one, Reinhard would algebraically reduce to Linear.

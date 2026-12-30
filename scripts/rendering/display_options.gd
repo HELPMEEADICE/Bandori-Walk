@@ -3,6 +3,9 @@ extends RefCounted
 var window:Window
 var settings:Dictionary
 var attributes:=CameraAttributesPractical.new()
+var _timer:=0.
+var _budget:=0.
+var _samples:=0
 var _measured:=false
 var _applied:Dictionary={}
 
@@ -35,19 +38,60 @@ func apply() -> void:
 			window.position=rect.position+Vector2i(Vector2(rect.size-size_)*.5).max(Vector2i.ZERO)
 	if changed("vsync"):DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
 	if changed("fps_limit"):Engine.max_fps=settings.fps_limit
+	# Retire the temporal upscaler before toggling TAA/MSAA in another preset.
+	if not settings.fsr2 and window.scaling_3d_mode==Viewport.SCALING_3D_MODE_FSR2:
+		window.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 	if changed("msaa"):window.msaa_3d=settings.msaa
 	if changed("taa"):window.use_taa=settings.taa
 	if changed("fxaa"):window.screen_space_aa=Viewport.SCREEN_SPACE_AA_FXAA if settings.fxaa else Viewport.SCREEN_SPACE_AA_DISABLED
-	if changed("fsr"):window.scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR if settings.fsr else Viewport.SCALING_3D_MODE_BILINEAR
+	if changed("deband"):window.use_debanding=settings.deband
+	var refresh:=changed("fsr")
+	refresh=changed("fsr2") or refresh
+	if refresh:
+		window.scaling_3d_mode=Viewport.SCALING_3D_MODE_FSR2 if settings.fsr2 else (Viewport.SCALING_3D_MODE_FSR if settings.fsr else Viewport.SCALING_3D_MODE_BILINEAR)
+		window.fsr_sharpness=.43
+	if changed("dynamic_scale"):
+		_applied.erase("render_scale")
+		_timer=-.5
+		_budget=0.
+		_samples=0
 	if changed("render_scale"):window.scaling_3d_scale=settings.render_scale
 	if changed("anisotropy"):window.anisotropic_filtering_level=settings.anisotropy
 	if changed("occlusion"):window.use_occlusion_culling=settings.occlusion
 	if changed("lod_bias"):window.mesh_lod_threshold=1.6/maxf(.1,settings.lod_bias)
 	if changed("shadow_quality"):
 		var quality:int=settings.shadow_quality
-		RenderingServer.directional_shadow_atlas_set_size([1536,2048,4096,8192][quality],true)
-		RenderingServer.directional_soft_shadow_filter_set_quality([0,1,2,4][quality])
+		RenderingServer.directional_shadow_atlas_set_size([2048,2048,4096,8192][quality],true)
+		RenderingServer.directional_soft_shadow_filter_set_quality([0,1,3,4][quality])
 		RenderingServer.positional_soft_shadow_filter_set_quality([0,1,2,3][quality])
+
+		RenderingServer.environment_set_ssao_quality([0,1,2,3][quality],quality<2,.55,2,32.,70.)
+		RenderingServer.environment_set_ssil_quality([0,1,2,3][quality],quality<3,.6,2,16.,35.)
+		RenderingServer.environment_set_ssr_half_size(quality<3)
+		RenderingServer.environment_set_volumetric_fog_volume_size([64,80,112,144][quality],[48,56,72,96][quality])
+
+# GPU time only. Require a sustained miss and quantize changes to avoid reallocating every frame.
+func adapt(dt:float) -> void:
+	if not _measured or not settings.dynamic_scale or window.disable_3d:return
+	_timer+=dt
+	if _timer<0.:return
+	var gpu:=RenderingServer.viewport_get_measured_render_time_gpu(window.get_viewport_rid())
+	if gpu<=0. or gpu>200.:return
+	_budget+=gpu
+	_samples+=1
+	if _timer<1.0 or _samples<20:return
+	var load_ratio:float=(_budget/_samples)*settings.target_fps*.001
+	_timer=0.
+	_samples=0
+	_budget=0.
+	var top:float=settings.render_scale
+	var now:=window.scaling_3d_scale
+	var target:=now
+	if load_ratio>1.035:target=maxf(minf(.6,top),now-.0625)
+	elif load_ratio<.75:target=minf(top,now+.0625)
+	if absf(target-now)>.001:
+		window.scaling_3d_scale=target
+		_timer=-.65
 
 func depth() -> void:
 	var focus:float=settings.focus_distance

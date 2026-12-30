@@ -122,6 +122,9 @@ func set_campus(which: String, lights: Array, materials: Array[Dictionary]) -> v
 					shift=Color(1.,.871,.674)
 				elif rec.building=="P":rec.gain_scale=.68
 				elif rec.building=="H":rec.gain_scale=1.85
+				elif rec.building=="D" and rec.id.contains("Downlight"):
+					rec.gain_scale=1.76
+					shift=Color(1.,.88,.68)
 				elif rec.id.contains("GenkanLight"):
 					rec.gain_scale=3.13
 					rec.range_scale=1.24
@@ -223,7 +226,7 @@ func _new_light(area: bool) -> Light3D:
 	light.visible=false
 	light.shadow_enabled=false
 	light.light_bake_mode=Light3D.BAKE_DISABLED
-	light.light_specular=.48
+	light.light_specular=.74 if area else .57
 	add_child(light)
 	return light
 

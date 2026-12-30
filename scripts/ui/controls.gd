@@ -408,6 +408,8 @@ func format_metric(id: String) -> String:
 			"weather":
 				if int(raw) in range(13):
 					return tr("WEATHER_" + str(int(raw)))
+			"focus_m":return "%.2f m" % float(raw)
+			"actual_scale":return "%.0f%%" % (100.*float(raw))
 			"fov":
 				return String.num(float(raw), 1) + "°"
 			"fps":
@@ -420,6 +422,7 @@ func format_metric(id: String) -> String:
 
 
 func poll() -> void:
+	if elements.has("fsr2"):elements.fsr2.set_pressed_no_signal(bool(read("fsr2")))
 	if elements.has("quality"):
 		var quality: OptionButton = elements.quality
 		var selected: int = quality.get_meta("values").find(read("quality"))

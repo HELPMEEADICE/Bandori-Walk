@@ -1,10 +1,21 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.3 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
+0.1.4 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.4 渲染与摄影
+
+按 Del 进入「渲染」「光照」或「摄影」。可选 Low、Medium、High、Ultra 和 Cinematic 五档，也可单独调节效果。漫游默认保持清晰，开启自由相机后可以设置焦距、光圈、手动或自动对焦、曝光补偿并拍摄双倍分辨率截图。
+
+- [动态天光](scripts/rendering/sky_atlas.gd)使用不含太阳圆盘的 HDR 天空图集，联动东京历法与天气。[光照控制](scripts/rendering/atmosphere.gd)组合室内间接光、级联阴影、体积雾、屏幕空间反射和局部探针，Cinematic 增加 SDFGI。
+- [微表面着色](shaders/finish.gdshaderinc)保留三校原有的底色和阴影分层，补充材质细节法线、粗糙度和清漆。[玻璃](shaders/glazing.gdshader)结合视角、雨滴和厚度估算透射与折射。
+- 两个 CompositorEffect 分别负责[测光与接触阴影](scripts/rendering/incident.gd)和[速度缓冲运动模糊、色调与镜头效果](scripts/rendering/neutral_grade.gd)。[摄影机](scripts/player/photography.gd)使用中心深度平滑跟焦。
+- 在 0.1.3 资源基础上，准备好三校 Blender 材质及节点导出、贴图和材质库，依次运行 `python tools/render014/finish.py` 与 `python tools/rendering/bake_sky.py`，生成 `assets/finish014.bw`、`assets/finish_profiles.bw` 和 `assets/airlight.bw`。生成工具需要 NumPy 和 SciPy。
+- 备齐本地资源后，可用 Godot 4.7.2 在项目根目录运行 `godot --path . --resolution 1280x720 --fixed-fps 60 -- --qa --suite=render014` 采集三校天气与运动连续帧。性能测试使用 `godot --path . --resolution 1280x720 --disable-vsync -- --qa --suite=render014 --benchmark`。运行[同机位对照工具](tools/rendering/gallery.py)还需本地 Blender 参考图、摄像机记录及两个版本的实拍图。
+- 目前仅在 Windows 的 RTX 5080 Laptop 上做过图形实测。连续切换校园时显存总量有增长，启用反射探针后退出可能出现纹理 RID 未释放警告。Linux 仅通过无窗口运行检查。
 
 ## 0.1.3 天气与昼夜
 

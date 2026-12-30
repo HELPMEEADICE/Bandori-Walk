@@ -126,6 +126,13 @@ func add_draw(i: int) -> void:
 	if category==2 or cloth:
 		var bounds:=mesh.get_aabb()
 		node.set_instance_shader_parameter("flex",Vector4(bounds.position.y,bounds.size.y,2. if cloth else 1.,0.))
+	# SDFGI must not bake doors, carriages or wind-driven meshes in place.
+	var animated:=category in [1,2] or cloth
+	for row in members:
+		if not str(row[0]).is_empty():
+			animated=true
+			break
+	node.gi_mode=GeometryInstance3D.GI_MODE_DYNAMIC if animated else GeometryInstance3D.GI_MODE_STATIC
 	node.name="Batch"+str(i)
 	add_child(node)
 	categories[category].append([node,float(g[3]),float(g[5]) if g.size()>5 else 0.])

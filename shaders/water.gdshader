@@ -35,7 +35,7 @@ void fragment() {
 	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,0.,finish.x,shelter);
 	// Longer paths through indoor pool water attenuate red before blue.
 	ALBEDO=base*mix(vec3(1.),vec3(.19,.341,.479),covered);
-	SPECULAR= bw_quality.z>.5 ? mix(.64,.32,covered) : finish.z;
+	SPECULAR= bw_finish.w*(bw_quality.z>.5 ? mix(.64,.32,covered) : finish.z);
 	ROUGHNESS=finish.x+.025*ripples;
 	EMISSION=bw_fill(bw_pixel(UV).rgb)*bw_conditions.w;
 	ALPHA=min(.965,mix(opacity,max(opacity,.808),covered)+.28*edge);

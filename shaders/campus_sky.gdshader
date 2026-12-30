@@ -2,6 +2,9 @@ shader_type sky;
 render_mode use_half_res_pass, disable_fog;
 #include "res://shaders/climate.gdshaderinc"
 uniform sampler3D vapor : filter_linear, repeat_enable;
+uniform sampler3D airlight : filter_linear, repeat_enable;
+uniform float altitude_slice;
+uniform bool image_light;
 uniform int profile;
 uniform vec3 sun_tint;
 uniform float brightness;
@@ -68,7 +71,7 @@ vec3 column(vec3 d, bool probe) {
 	return vec3(occ*smoothstep(.0,.143,d.y),lit,ice);
 }
 
-vec3 atmosphere(vec3 d,vec3 clouds) {
+vec3 atmosphere(vec3 d,vec3 clouds,bool cube) {
 	float h=max(0.,d.y);
 	float alt=bw_sun.y;
 	float day=smoothstep(-.215,.163,alt);
@@ -84,7 +87,16 @@ vec3 atmosphere(vec3 d,vec3 clouds) {
 	vec3 evening=mix(vec3(1.69,.58,.25),vec3(.127,.15,.42),smoothstep(.0,.52,h));
 	evening+=vec3(1.83,.52,.076)*pow(angle,8.);
 	clear=mix(clear,evening,dusk);
-	clear+=sun_tint*(pow(angle,36.)*.53+pow(angle,410.)*.98+smoothstep(.99981,.99994,angle)*10.)*solar_disc;
+	// Relative azimuth aligns all eight sunless HDRIs with the weather clock.
+	if (image_light) {
+		vec2 axis=normalize(bw_sun.xz+vec2(0.,.00001));
+		float a=atan(dot(d.xz,vec2(axis.y,-axis.x)),dot(d.xz,axis)+.000001);
+		float v=sqrt(asin(clamp(h,.0,1.))*(2./PI));
+		vec3 scatter=textureLod(airlight,vec3(.5+a/TAU,clamp(v,.00521,.99479),altitude_slice),0.).rgb;
+		clear=mix(clear,scatter,(cube?.71:.19)*smoothstep(-.095,.04,alt));
+	}
+	// Only the background contains a disc. Direct irradiance comes from Daylight.
+	if(!cube) clear+=sun_tint*(pow(angle,36.)*.42+pow(angle,410.)*.83+smoothstep(.99981,.99994,angle)*10.)*solar_disc;
 	vec3 night=mix(vec3(.006,.012,.043),vec3(.0017,.004,.022),h);
 	night+=vec3(.085,.054,.063)*pollution*exp(-h*7.);
 	night+=mix(vec3(.19,.33,.66),vec3(.004,.02,.116),smoothstep(.0,.55,h))*smoothstep(-.36,-.174,alt);
@@ -105,7 +117,7 @@ vec3 atmosphere(vec3 d,vec3 clouds) {
 	float rim=(1.-clouds.x)*pow(angle,9.);
 	vec3 body=mix(vec3(.47,.717,1.17),vec3(2.25,2.39,2.51),clouds.y);
 	body=mix(body,mix(vec3(.235,.221,.42),vec3(2.36,.94,.372),clouds.y),dusk);
-	body+=sun_tint*rim*3.6;
+	body+=sun_tint*rim*(cube?1.15:3.6);
 	body=mix(body,mix(vec3(.175,.218,.302),vec3(.69,.75,.84),clouds.y),storm);
 	body=mix(vec3(.013,.023,.061)+pollution*vec3(.061,.043,.047)*exp(-h*3.),body,day);
 	sky=mix(sky,body,clouds.z);
@@ -128,6 +140,6 @@ void sky(){
 	} else {
 		vec3 data=HALF_RES_COLOR.rgb;
 		if(AT_CUBEMAP_PASS) data=column(dir,true);
-		COLOR=max(vec3(.0001),atmosphere(dir,data));
+		COLOR=max(vec3(.0001),atmosphere(dir,data,AT_CUBEMAP_PASS));
 	}
 }

@@ -162,6 +162,7 @@ func _run(key:String) -> void:
 		atmosphere.lamps.set_campus(school,campus.data.lights,no_materials)
 	if not minimal:
 		atmosphere.set_campus(school,campus.data.lights,campus.roof_map)
+		atmosphere.library.floor_lights.prepare(campus.data,atmosphere.lamps)
 		if not campus.bind_materials(atmosphere):
 			_abort_current(key)
 			return

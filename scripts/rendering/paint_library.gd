@@ -3,6 +3,8 @@ extends RefCounted
 ## No uid or import path is inferred from a human-readable display name.
 
 const TABLE_WIDTH := 2048
+const FloorReflections=preload("res://scripts/rendering/floor_reflections.gd")
+var floor_lights:=FloorReflections.new()
 var basins:ImageTexture
 var school := ""
 var metadata: Dictionary = {}
@@ -22,7 +24,10 @@ var _programs: Dictionary = {}
 var _table: ImageTexture
 var _roof: Texture2D
 var room_transfer: Texture3D
-var _use_probe:=false
+var _probe_origin:=Vector3.ZERO
+var _probe_extent:=Vector3.ZERO
+var _profiles:Dictionary
+var _finishes:Texture2DArray
 var _blank: Texture2D
 
 func _read(which: String) -> Dictionary:
@@ -99,6 +104,7 @@ func campus_progress() -> float:
 	return 1.0 - float(_queued.size()) / float(_queue_total)
 
 func clear_campus() -> void:
+	floor_lights.clear()
 	if not _queue_name.is_empty():
 		_drain_queue(true,false)
 	school = ""
@@ -132,6 +138,7 @@ func set_campus(which: String, roof: Texture2D) -> void:
 	school=which
 	recipes=metadata.get("materials",{})
 	colors=metadata.get("colors",{})
+	if _finishes==null:_load_finishes()
 	if _blank == null:
 		var empty := Image.create(1,1,false,Image.FORMAT_RF)
 		empty.fill(Color(-1000.,0.,0.,1.))
@@ -141,23 +148,46 @@ func set_campus(which: String, roof: Texture2D) -> void:
 	basins=ImageTexture.create_from_image(Image.create_from_data(1024,1024,false,Image.FORMAT_R8,pixels))
 	_build_table()
 
+func _load_finishes() -> void:
+	# Linear slope, roughness and height maps shared by all campuses. GPU mip chains
+	# are created once, without resampling between physically unrelated surfaces.
+	var pixels:=FileAccess.get_file_as_bytes("res://assets/finish014.bw")
+	var stride:=256*256*4
+	if pixels.size()!=stride*6:
+		_failure("Invalid finish014 atlas")
+		return
+	var layers:Array[Image]=[]
+	for i in 6:
+		var layer:=Image.create_from_data(256,256,false,Image.FORMAT_RGBA8,pixels.slice(i*stride,(i+1)*stride))
+		layer.generate_mipmaps()
+		layers.append(layer)
+	_finishes=Texture2DArray.new()
+	if _finishes.create_from_images(layers)!=OK:
+		_failure("Finish texture array upload failed")
+		return
+	_profiles=JSON.parse_string(FileAccess.get_file_as_string("res://assets/finish_profiles.bw"))
+
+func _profile(label:String) -> Array:
+	return _profiles.get(school,{}).get(label,[0.,0.,0.,0.])
+
 func _build_table() -> void:
 	var buf := PackedFloat32Array()
-	buf.resize(TABLE_WIDTH*16)
-	for recipe in recipes.values():
+	buf.resize(TABLE_WIDTH*20)
+	for label in recipes:
+		var recipe:Dictionary=recipes[label]
 		if not recipe.has("slot"):
 			continue
 		var start := int(recipe.slot)*4
 		var row := 0
-		for key in ["base", "fill", "surface", "id_color"]:
-			var src: Array = recipe[key]
+		for key in ["base", "fill", "surface", "id_color","micro"]:
+			var src: Array = _profile(label) if key=="micro" else recipe[key]
 			var address := start + row*TABLE_WIDTH*4
 			buf[address]=src[0]
 			buf[address+1]=src[1]
 			buf[address+2]=src[2]
 			buf[address+3]=src[3] if src.size()>3 else 1.
 			row+=1
-	_table=ImageTexture.create_from_image(Image.create_from_data(TABLE_WIDTH,4,false,Image.FORMAT_RGBAF,buf.to_byte_array()))
+	_table=ImageTexture.create_from_image(Image.create_from_data(TABLE_WIDTH,5,false,Image.FORMAT_RGBAF,buf.to_byte_array()))
 
 func shader(key: String) -> Shader:
 	if not _programs.has(key):
@@ -246,15 +276,19 @@ func _source(mat: ShaderMaterial, r: Dictionary, attrs: Dictionary) -> void:
 		"native_gain":native_gain, "fixed":fixed_on
 	})
 
-func set_probe_active(enabled:bool) -> void:
-	if enabled==_use_probe:return
-	_use_probe=enabled
+func set_probe_active(enabled:bool, location:=Vector3.ZERO, size:=Vector3.ZERO) -> void:
+	var extent:=size*.5 if enabled else Vector3.ZERO
+	if extent==_probe_extent and (not enabled or location==_probe_origin):return
+	_probe_origin=location
+	_probe_extent=extent
 	for mat in _cache.values():
-		mat.set_shader_parameter("use_probe",enabled)
+		mat.set_shader_parameter("probe_origin",_probe_origin)
+		mat.set_shader_parameter("probe_extent",_probe_extent)
 
 func _set_shelter(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("basin_map",basins)
-	mat.set_shader_parameter("use_probe",_use_probe)
+	mat.set_shader_parameter("probe_origin",_probe_origin)
+	mat.set_shader_parameter("probe_extent",_probe_extent)
 	mat.set_shader_parameter("roof_map",_roof)
 	if room_transfer!=null:
 		mat.set_shader_parameter("room_map",room_transfer)
@@ -273,6 +307,7 @@ func get_material(blender_name: String, variant: Dictionary = {}) -> Material:
 		mat.shader=shader("palette")
 		_set_shelter(mat)
 		mat.set_shader_parameter("pigment_table",_table)
+		mat.set_shader_parameter("finish_map",_finishes)
 		return mat
 	if not recipes.has(blender_name):
 		_failure("Unknown source material: "+school+"/"+blender_name)
@@ -285,6 +320,12 @@ func get_material(blender_name: String, variant: Dictionary = {}) -> Material:
 	mat.shader=shader(r.shader)
 	_set_shelter(mat)
 	_pigment(mat,r,variant)
+	if r.shader in ["surface","detail","corridor"]:
+		mat.set_shader_parameter("finish_map",_finishes)
+		mat.set_shader_parameter("micro",_v4(_profile(blender_name)))
+		if floor_lights.image and blender_name in FloorReflections.GLAZED:
+			mat.set_shader_parameter("has_reflectors",true)
+			mat.set_shader_parameter("reflectors",floor_lights.image)
 	var kind:=0
 	if blender_name in ["Asphalt","StaffAsphalt","Tarmac"]:kind=1
 	elif blender_name in ["Paver","BrickWalk","StoneTile","Terrace","Brick","WalkBrick","Sunbrick","Ashlar","RoseCourt","RoofBrick","Limestone","venue_LaneBrick"]:kind=2

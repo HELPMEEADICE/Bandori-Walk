@@ -10,7 +10,11 @@ varying vec3 wp;
 varying vec3 local_ray;
 
 #include "res://shaders/breeze.gdshaderinc"
+#include "res://shaders/finish.gdshaderinc"
+#include "res://shaders/floor_reflections.gdshaderinc"
 void vertex() {
+	micro_local=bw_metres(VERTEX,MODEL_MATRIX);
+	micro_axis=NORMAL;
 	wp = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	if(flex.z>.5 || bw_flags.w>bw_flags.z) {
 		vec3 delta=bend(wp,VERTEX.y,0.);
@@ -67,6 +71,8 @@ void fragment() {
 		NORMAL_MAP = vec3(.5,.5,1.);
 		NORMAL_MAP_DEPTH = 0.;
 	}
+	float cavity, coat;
+	bw_surface(micro,VERTEX,NORMAL,base,rough,spec,cavity,coat);
 	if (!lamp) bw_moisture(wp, wn, length(VERTEX), mat3(VIEW_MATRIX), base, fill, NORMAL, spec, rough);
 	if(soil_kind==4) {
 		float wave=bw_gust(wp)-.73;
@@ -77,13 +83,14 @@ void fragment() {
 	fill*=mask;
 	ALBEDO=base;
 	METALLIC=finish.y;
-	SPECULAR=spec;
+	SPECULAR=spec*bw_finish.w;
 	ROUGHNESS=rough;
 	vec4 shelter=bw_shelter(wp,wn);
-	AO=bw_sky_response(shelter.a,finish.y,finish.x,wn.y);
-	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,finish.y,finish.x,shelter);
+	AO=cavity*bw_sky_response(shelter.a,finish.y,rough,wn.y);
+	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,finish.y,rough,shelter);
 	EMISSION=fill+base*shelter.rgb*(1.-finish.y);
-	CLEARCOAT=finish.w;
+	EMISSION+=bw_fixture_reflection(wp,wn,camera_ray,rough);
+	CLEARCOAT=max(coat,finish.w*bw_finish.y*bw_finish.w);
 	CLEARCOAT_ROUGHNESS=.208;
 	if (inspect_mode!=0) {
 		EMISSION=bw_inspect(inspect_mode,base,surface_id,wn,UV,-VERTEX.z,false);

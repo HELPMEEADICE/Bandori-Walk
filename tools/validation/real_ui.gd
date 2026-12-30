@@ -10,9 +10,9 @@ const SIZES := [
 	Vector2i(1280,720), Vector2i(1366,768), Vector2i(1920,1080), Vector2i(2560,1440),
 	Vector2i(3840,2160), Vector2i(3440,1440), Vector2i(1024,700), Vector2i(1280,1024)
 ]
-const REPORT := "res://reports/weather/ui_actual"
-const IMAGES := "res://screenshots/weather/ui/"
-const FEATURED := {"zh_CN":"weather", "ja":"time", "en":"weather", "ko":"time"}
+const REPORT := "res://reports/render014/ui_actual"
+const IMAGES := "res://screenshots/render014/ui/"
+const FEATURED := {"zh_CN":"rendering", "ja":"lighting", "en":"photo", "ko":"rendering"}
 
 var host: Node
 var ui: Overlay
@@ -403,6 +403,7 @@ func _check_audio_preferences() -> void:
 	prefs.setup(host.Atmosphere.defaults(), true, path)
 	prefs.nodisk = false
 	var fixture := {
+		"target_fps":72,"auto_exposure":false,"shadow_softness":.65,"shutter":.19,"vignette":.25,"ibl_weight":.24,"bokeh":1,"photo_ev":.2,"aperture":4.,"focal_length":32.,
 		"year":2028, "month":2, "date_day":29, "weather":11, "auto_weather":true, "environment_quality":3, "evaporation":1.7, "audio_master": 93, "audio_ambience": 74, "audio_bgm": 0, "audio_weather": 100,
 		"audio_footsteps": 44, "audio_interaction": 62, "audio_ui": 15,
 		"audio_mode": 2, "audio_track": 3, "audio_reverb": false, "audio_debug": true,

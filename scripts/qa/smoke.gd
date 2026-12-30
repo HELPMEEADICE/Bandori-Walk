@@ -187,7 +187,7 @@ func _failed(id:String) -> void:
 
 func _save() -> void:
 	var out:=FileAccess.open(root_path+"smoke.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"version":"0.1.3","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
+	out.store_string(JSON.stringify({"version":"0.1.4","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
 	out.close()
 
 func _finish() -> void:

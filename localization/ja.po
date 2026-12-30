@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.3\n"
+"Project-Id-Version: Bandori Walk 0.1.4\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1133,7 +1133,7 @@ msgstr "高"
 msgid "QUALITY_3"
 msgstr "最高"
 
-msgid "QUALITY_4"
+msgid "QUALITY_5"
 msgstr "カスタム"
 
 msgid "SET_RESOLUTION"
@@ -1753,3 +1753,117 @@ msgstr "現在の濡れ具合"
 
 msgid "STAT_LIVE_POOL"
 msgstr "現在の水たまり"
+
+msgid "GROUP_CINEMA"
+msgstr "レンズと色調"
+
+msgid "STAT_ACTUAL_SCALE"
+msgstr "現在の描画倍率"
+
+msgid "STAT_FOCUS_M"
+msgstr "現在のピント距離"
+
+msgid "QUALITY_4"
+msgstr "シネマ"
+
+msgid "SET_DYNAMIC_SCALE"
+msgstr "動的解像度"
+
+msgid "SET_TARGET_FPS"
+msgstr "目標フレームレート"
+
+msgid "SET_FSR2"
+msgstr "時間超解像 · FSR 2"
+
+msgid "SET_DEBAND"
+msgstr "バンディング軽減"
+
+msgid "SET_SURFACE_DETAIL"
+msgstr "微細な質感"
+
+msgid "SET_COAT"
+msgstr "クリアコート"
+
+msgid "SET_REFRACTION"
+msgstr "ガラスの屈折"
+
+msgid "SET_REFLECTIONS"
+msgstr "反射の強さ"
+
+msgid "SET_AUTO_EXPOSURE"
+msgstr "自動露出"
+
+msgid "SET_METER_SPEED"
+msgstr "明暗順応の速さ"
+
+msgid "SET_GRADE"
+msgstr "カラー調整 · LUT"
+
+msgid "SET_GLOW_GAIN"
+msgstr "グローの強さ"
+
+msgid "SET_SHARPEN"
+msgstr "シャープネス"
+
+msgid "SET_VIGNETTE"
+msgstr "周辺減光"
+
+msgid "SET_FLARE"
+msgstr "レンズフレア"
+
+msgid "SET_MOTION_BLUR"
+msgstr "モーションブラー"
+
+msgid "SET_SHUTTER"
+msgstr "シャッター開放率"
+
+msgid "SET_IBL"
+msgstr "天空光 · HDRI"
+
+msgid "SET_IBL_WEIGHT"
+msgstr "天空光の割合"
+
+msgid "SET_SDFGI"
+msgstr "大域照明 · SDFGI"
+
+msgid "SET_BOUNCE"
+msgstr "反射光の強さ"
+
+msgid "SET_SHADOW_SOFTNESS"
+msgstr "光源の視直径"
+
+msgid "SET_CONTACT"
+msgstr "接地影"
+
+msgid "SET_AO_STRENGTH"
+msgstr "陰影の強さ"
+
+msgid "SET_VOLUME"
+msgstr "ボリュームフォグと光芒"
+
+msgid "SET_AIR_DENSITY"
+msgstr "霧の濃さ"
+
+msgid "SET_FOCAL_LENGTH"
+msgstr "自由カメラの焦点距離"
+
+msgid "SET_PHOTO_EV"
+msgstr "撮影時の露出補正"
+
+msgid "SET_APERTURE"
+msgstr "絞り · F値"
+
+msgid "SET_BOKEH"
+msgstr "ボケの形"
+
+msgid "BOKEH_0"
+msgstr "四角形"
+
+msgid "BOKEH_1"
+msgstr "六角形"
+
+msgid "BOKEH_2"
+msgstr "円形"
+
+msgid "SET_AUTOFOCUS"
+msgstr "中央オートフォーカス"

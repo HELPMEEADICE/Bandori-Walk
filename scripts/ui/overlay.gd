@@ -74,7 +74,7 @@ func set_setting(key: String, value: Variant) -> void:
 	host.set_value(key, value)
 	if key in ["hud", "prompts", "grid"]:
 		_update_hud()
-	elif key in ["language", "ui_scale", "motion_preset", "quality", "weather", "season", "sun_manual", "player_mode", "inspector", "resolution", "fullscreen", "msaa", "taa", "fsr", "fxaa"]:
+	elif key in ["language", "ui_scale", "motion_preset", "quality", "weather", "season", "sun_manual", "player_mode", "inspector", "resolution", "fullscreen", "msaa", "taa", "free_camera", "fsr2", "fsr", "fxaa"]:
 		refresh()
 
 

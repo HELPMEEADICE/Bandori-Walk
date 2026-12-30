@@ -7,7 +7,13 @@ func start(host):
 	host.set_value("transition",.3)
 	await host.manager.finished
 	var device=RenderingServer.get_rendering_device()
-	for i in 37:
+	if not device:
+		push_error("Memory sampling requires a real RenderingDevice")
+		get_tree().quit(2)
+		return
+	var folder:="res://reports/render014/"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
+	for i in 49:
 		if i>0:
 			host.manager.request(host.manager.SCHOOLS[i%3])
 			await host.manager.finished
@@ -20,7 +26,7 @@ func start(host):
 		if device.has_method("get_driver_memory_report"):snap.driver=str(device.call("get_driver_memory_report")).left(1500)
 		records.append(snap)
 		print("HEAP ",JSON.stringify(snap))
-		var f=FileAccess.open("res://reports/weather/memory.json",FileAccess.WRITE)
+		var f=FileAccess.open(folder+"memory.json",FileAccess.WRITE)
 		f.store_string(JSON.stringify(records,"  "))
 		f.close()
 	get_tree().quit()

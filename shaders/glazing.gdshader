@@ -32,6 +32,17 @@ void vertex() {
 }
 
 uniform sampler2D scene_color : hint_screen_texture, filter_linear, repeat_disable;
+uniform sampler2D opaque_depth : hint_depth_texture, filter_nearest, repeat_disable;
+
+// Refraction only sees the opaque pass. Shrink the offset near the frame and
+// reject rays that fetch a foreground mullion (Forward+ uses reversed Z).
+vec2 refracted_uv(vec2 uv, vec2 offset, float panel_depth) {
+	vec2 margin=min(uv,1.-uv);
+	float fade=smoothstep(.002,.025,min(margin.x,margin.y));
+	vec2 result=uv+clamp(offset,vec2(-.015),vec2(.015))*fade;
+	float z=textureLod(opaque_depth,result,0.).x;
+	return z>panel_depth+.000003 ? uv : result;
+}
 // Independent bead cells with a growth phase, release and decaying trail.
 // Two scales merge by adding their height gradients where the beads touch.
 vec3 bead(vec2 grid, float t, float rain, float slide) {
@@ -133,6 +144,43 @@ void fragment() {
 	} else if (!thin) {
 		alpha+=f*.21*(1.-opacity);
 	}
+	if(!thin && bw_quality.y>.5) {
+		// Schlick Fresnel for a 1.51 IOR plate, conserving the campus-specific
+		// coating and retaining the energy of Godot's probe/sky GGX highlight.
+		float fresnel=.041+.959*pow(power,5.);
+		float live=bw_finish.w*(1.-smoothstep(.32,.72,rough));
+		float grazing=fresnel*.59*live;
+		alpha+=grazing*(1.-clamp(alpha,0.,1.));
+		spec=mix(spec,.51,.54*live);
+		// Shift through a 6 mm parallel slab using Snell's law. Keep the direct
+		// blend dominant so other transparent surfaces remain visible.
+		if(bw_quality.y>1.5 && bw_finish.z>.001 && length(VERTEX)<11. && !smoked) {
+			vec3 n=dot(NORMAL,VIEW)<0. ? -NORMAL : NORMAL;
+			vec3 path=refract(-VIEW,n,1./1.51);
+			vec3 shift=path/max(.15,-dot(n,path))+VIEW/max(.21,dot(n,VIEW));
+			vec2 offset=(shift.xy+VIEW.xy*shift.z/max(.25,VIEW.z))*.003;
+			offset*=vec2(PROJECTION_MATRIX[0][0],-PROJECTION_MATRIX[1][1])/max(.34,-VERTEX.z);
+			float diffuse_pane=max(frost,etched?1.:smoothstep(.19,.56,rough));
+			float k=(1.-smoothstep(6.,11.,length(VERTEX)))*bw_finish.z;
+			k*=mix(.19,.43,diffuse_pane)*(1.-fresnel);
+			k*=1.-clamp(alpha,0.,1.);
+			vec2 uv=refracted_uv(SCREEN_UV,offset,FRAGCOORD.z);
+			vec3 scene=textureLod(scene_color,uv,0.).rgb;
+			if(diffuse_pane>.12) {
+				vec2 step_size=vec2(1.72,1.27)/VIEWPORT_SIZE*diffuse_pane;
+				vec2 mirror_step=vec2(step_size.x,-step_size.y);
+				vec3 near4=textureLod(scene_color,refracted_uv(uv,step_size,FRAGCOORD.z),0.).rgb;
+				near4+=textureLod(scene_color,refracted_uv(uv,-step_size,FRAGCOORD.z),0.).rgb;
+				near4+=textureLod(scene_color,refracted_uv(uv,mirror_step,FRAGCOORD.z),0.).rgb;
+				near4+=textureLod(scene_color,refracted_uv(uv,-mirror_step,FRAGCOORD.z),0.).rgb;
+				scene=mix(scene,.25*near4,.73*diffuse_pane);
+			}
+			float share=k/max(.001,alpha+k);
+			body*=1.-share;
+			fill=mix(fill,scene,share);
+			alpha+=k;
+		}
+	}
 	if(!thin && bw_quality.y>.5 && bw_effects.x>.01 && bw_storm.z>.002 && length(VERTEX)<14. && (facade>.02 || framed>.02)) {
 		vec3 out_n=length(outside_normal)>.7?outside_normal:wn;
 		if(bw_exposure(wp-out_n*.91)>bw_exposure(wp+out_n*.91)) out_n=-out_n;
@@ -150,10 +198,12 @@ void fragment() {
 			vec3 slope=mat3(VIEW_MATRIX)*(tangent*drop.x+vec3(0.,drop.y,0.));
 			NORMAL=normalize(NORMAL+slope*.58);
 			float edge=clamp(drop.z,0.,1.);
-			vec3 refracted=textureLod(scene_color,SCREEN_UV+slope.xy*.009/max(.8,length(VERTEX)*.56),0.).rgb;
-			alpha=mix(alpha,.85,edge);
-			body*=1.-.88*edge;
-			fill=mix(fill,refracted+vec3(.36,.43,.51)*max(.0,slope.y)*(.27+.73*sky),edge);
+			vec2 uv_drop=refracted_uv(SCREEN_UV,slope.xy*.009/max(.8,length(VERTEX)*.56),FRAGCOORD.z);
+			vec3 refracted=textureLod(scene_color,uv_drop,0.).rgb;
+			alpha=mix(alpha,.85,edge*bw_finish.z);
+			body*=1.-.88*edge*bw_finish.z;
+			fill=mix(fill,refracted,edge*bw_finish.z);
+			fill+=vec3(.36,.43,.51)*max(.0,slope.y)*(.27+.73*sky)*edge*bw_finish.w;
 			rough=mix(rough,.052,edge);
 		}
 	}
@@ -161,8 +211,10 @@ void fragment() {
 	fill+=ext*vec3(1.,.71,.385)*bw_effects.y*.23;
 	ALBEDO=body;
 	METALLIC=finish.y;
-	SPECULAR=spec;
+	SPECULAR=spec*bw_finish.w;
 	ROUGHNESS=rough;
+	vec4 shelter=bw_shelter(wp,wn);
+	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,finish.y,rough,shelter);
 	EMISSION=fill;
 	// Closed Blenders panes contribute a front and a back fragment. Preserve target transmission.
 	ALPHA=thin ? clamp(alpha,.005,.994) : 1.-sqrt(1.-clamp(alpha,.003,.997));

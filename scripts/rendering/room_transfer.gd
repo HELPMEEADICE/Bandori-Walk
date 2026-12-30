@@ -39,6 +39,8 @@ func _family(slug:String, fixture:Dictionary) -> Array:
 		if label.contains("Corridor"):return [Color(.16,.26,.15,.14),4.,3.52]
 		if label.contains("Ambient"):return [Color(.25,.39,.36,.17),5.4,3.54]
 	elif slug=="tsukinomori":
+		# Low ceiling downlights over timber tables return warm light to the plaster.
+		if wing=="D" and label.contains("Downlight"):return [Color(1.32,.52,-.26,.05),4.6,4.05]
 		if label.contains("GenkanLight"):return [Color(1.88,1.56,1.16,.38),6.4,4.3]
 		if label.contains("CagedLight"):
 			if wing=="P":return [Color(-.35,.45,.84,.18),6.9,6.7]

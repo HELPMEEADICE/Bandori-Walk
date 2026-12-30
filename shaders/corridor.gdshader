@@ -3,6 +3,8 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/climate.gdshaderinc"
 #include "res://shaders/roof.gdshaderinc"
 #include "res://shaders/pigment.gdshaderinc"
+#include "res://shaders/finish.gdshaderinc"
+#include "res://shaders/floor_reflections.gdshaderinc"
 
 uniform sampler2D grain_map : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 grain_scale;
@@ -26,6 +28,8 @@ vec3 turned(float f) {
 }
 
 void vertex() {
+	micro_local=bw_metres(VERTEX,MODEL_MATRIX);
+	micro_axis=NORMAL;
 	local_n=NORMAL;
 	panel=VERTEX;
 	wp=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -55,22 +59,31 @@ void fragment() {
 		vec3 gradient = sign(det)*(dFdx(h)*r1 + dFdy(h)*r2)/max(abs(det),.000000001);
 		NORMAL=normalize(NORMAL-gradient);
 	}
+	float rough=mix(grain.y,grain.z,drh.g);
+	float spec=finish.z;
+	float cavity, coat;
+	bw_surface(micro,VERTEX,NORMAL,base,rough,spec,cavity,coat);
 	float mask=bw_shadow(wp);
 	base*=mask;
 	fill*=mask;
 	ALBEDO=base*tint;
 	METALLIC=finish.y;
-	ROUGHNESS=mix(grain.y,grain.z,drh.g);
-	SPECULAR=finish.z;
+	ROUGHNESS=rough;
+	SPECULAR=spec*bw_finish.w;
+	ANISOTROPY=finish.y>.2 ? .31*min(1.,bw_finish.x) : 0.;
+	ANISOTROPY_FLOW=vec2(1.,0.);
+	CLEARCOAT=coat;
+	CLEARCOAT_ROUGHNESS=.24;
 	vec4 shelter=bw_shelter(wp,wn);
-	AO=bw_sky_response(shelter.a,finish.y,finish.x,wn.y);
-	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,finish.y,finish.x,shelter);
+	AO=cavity*bw_sky_response(shelter.a,finish.y,rough,wn.y);
+	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,finish.y,rough,shelter);
 	// The corridor joinery and linoleum receive soft fill from both window walls.
 	float bounce_factor=1.+.65*(1.-smoothstep(.4,.68,finish.x))*(1.-finish.y);
 	EMISSION=fill*tint*bw_conditions.w+ALBEDO*shelter.rgb*(1.-finish.y)*bounce_factor;
+	EMISSION+=bw_fixture_reflection(wp,wn,normalize(CAMERA_POSITION_WORLD-wp),rough);
 	int mode=int(bw_quality.x);
 	if (mode!=0) {
 		EMISSION=bw_inspect(mode,ALBEDO,surface_id,wn,UV,-VERTEX.z,false);
-		ALBEDO=vec3(0.);METALLIC=0.;SPECULAR=0.;
+		ALBEDO=vec3(0.);METALLIC=0.;SPECULAR=0.;CLEARCOAT=0.;
 	}
 }

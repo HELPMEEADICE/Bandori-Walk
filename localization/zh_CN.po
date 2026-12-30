@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.3\n"
+"Project-Id-Version: Bandori Walk 0.1.4\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1133,7 +1133,7 @@ msgstr "高"
 msgid "QUALITY_3"
 msgstr "极高"
 
-msgid "QUALITY_4"
+msgid "QUALITY_5"
 msgstr "自定义"
 
 msgid "SET_RESOLUTION"
@@ -1753,3 +1753,117 @@ msgstr "实时湿润度"
 
 msgid "STAT_LIVE_POOL"
 msgstr "实时积水量"
+
+msgid "GROUP_CINEMA"
+msgstr "镜头与调色"
+
+msgid "STAT_ACTUAL_SCALE"
+msgstr "实际渲染比例"
+
+msgid "STAT_FOCUS_M"
+msgstr "当前对焦距离"
+
+msgid "QUALITY_4"
+msgstr "电影级"
+
+msgid "SET_DYNAMIC_SCALE"
+msgstr "动态分辨率"
+
+msgid "SET_TARGET_FPS"
+msgstr "目标帧率"
+
+msgid "SET_FSR2"
+msgstr "时间超分辨率 · FSR 2"
+
+msgid "SET_DEBAND"
+msgstr "抖动去色带"
+
+msgid "SET_SURFACE_DETAIL"
+msgstr "微表面纹理"
+
+msgid "SET_COAT"
+msgstr "清漆高光"
+
+msgid "SET_REFRACTION"
+msgstr "玻璃折射"
+
+msgid "SET_REFLECTIONS"
+msgstr "反射强度"
+
+msgid "SET_AUTO_EXPOSURE"
+msgstr "自动曝光"
+
+msgid "SET_METER_SPEED"
+msgstr "明暗适应速度"
+
+msgid "SET_GRADE"
+msgstr "色彩分级 · LUT"
+
+msgid "SET_GLOW_GAIN"
+msgstr "辉光强度"
+
+msgid "SET_SHARPEN"
+msgstr "锐化"
+
+msgid "SET_VIGNETTE"
+msgstr "暗角"
+
+msgid "SET_FLARE"
+msgstr "镜头光晕"
+
+msgid "SET_MOTION_BLUR"
+msgstr "运动模糊"
+
+msgid "SET_SHUTTER"
+msgstr "快门开启比例"
+
+msgid "SET_IBL"
+msgstr "天空环境光 · HDRI"
+
+msgid "SET_IBL_WEIGHT"
+msgstr "天空漫射占比"
+
+msgid "SET_SDFGI"
+msgstr "全局光照 · SDFGI"
+
+msgid "SET_BOUNCE"
+msgstr "间接反弹"
+
+msgid "SET_SHADOW_SOFTNESS"
+msgstr "光源角直径"
+
+msgid "SET_CONTACT"
+msgstr "屏幕空间接触阴影"
+
+msgid "SET_AO_STRENGTH"
+msgstr "环境遮蔽强度"
+
+msgid "SET_VOLUME"
+msgstr "体积雾与光束"
+
+msgid "SET_AIR_DENSITY"
+msgstr "体积雾浓度"
+
+msgid "SET_FOCAL_LENGTH"
+msgstr "自由相机焦距"
+
+msgid "SET_PHOTO_EV"
+msgstr "摄影曝光补偿"
+
+msgid "SET_APERTURE"
+msgstr "光圈 · f 值"
+
+msgid "SET_BOKEH"
+msgstr "散景形状"
+
+msgid "BOKEH_0"
+msgstr "方形"
+
+msgid "BOKEH_1"
+msgstr "六边形"
+
+msgid "BOKEH_2"
+msgstr "圆形"
+
+msgid "SET_AUTOFOCUS"
+msgstr "中心自动对焦"

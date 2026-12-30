@@ -12,7 +12,7 @@ const Travel=preload("res://scripts/core/travel.gd")
 const SCHOOL_KEYS:={KEY_1:0,KEY_2:1,KEY_3:2,KEY_KP_1:0,KEY_KP_2:1,KEY_KP_3:2}
 const SETTINGS_TIME:=["year","month","date_day","moon_offset","moon_energy","city_glow","hour","auto_time","time_scale","sun_manual","sun_azimuth","sun_elevation","sun_energy","season","freeze_time"]
 const SETTINGS_WEATHER:=["auto_weather","weather_period","evaporation","air_temp","gusts","lightning","bolt_rate","cloud_speed","cloud_shadow","weather","rain","rain_speed","wind_direction","wind_speed","cloud","fog_density","wetness","puddles","rain_glass","transition","freeze_weather"]
-const SETTINGS_LIGHT:=["sun_enabled","sun_color","sun_energy","ambient_color","ambient_energy","exposure","temperature","indoor_lights","street_lights","windows_glow","shadows","shadow_distance","shadow_bias","indirect","reflection_probe","ssao","ssil","ssr","fog","glow","tonemap","sky_brightness"]
+const SETTINGS_LIGHT:=["ibl","ibl_weight","sdfgi","bounce","shadow_softness","contact","ao_strength","volume","air_density","sun_enabled","sun_color","sun_energy","ambient_color","ambient_energy","exposure","temperature","indoor_lights","street_lights","windows_glow","shadows","shadow_distance","shadow_bias","indirect","reflection_probe","ssao","ssil","ssr","fog","glow","tonemap","sky_brightness"]
 var audio_mix=preload("res://scripts/audio/mixer.gd").new()
 var preferences:=Preferences.new()
 var player:=Walker.new()
@@ -31,10 +31,12 @@ var _frame_ms:=16.667
 var _last_usec:=0
 var _args:=OS.get_cmdline_user_args()
 var _closing:=false
+var _walk_dof:=false
+var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.3 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.4 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -175,6 +177,7 @@ func _exit_tree() -> void:
 
 func _process(delta:float) -> void:
 	preferences.tick(delta)
+	if not manager.loading and not photo.busy:display.adapt(delta)
 	var t:=Time.get_ticks_usec()
 	if _last_usec>0:_frame_ms=lerpf(_frame_ms,float(t-_last_usec)/1000.,.12)
 	_last_usec=t
@@ -264,15 +267,22 @@ func set_value(key:String,value:Variant) -> void:
 	if key=="motion_preset":
 		for field in Preferences.MOTION:settings[field]=Preferences.MOTION[field][clean]
 		player.reset_view()
-	elif clean==settings[key] and key not in ["audio_track","weather"]:return
+	elif clean==settings[key] and key not in ["audio_track","weather","quality"]:return
 	settings[key]=clean
 	if key=="season":settings.month=[4,7,10,1][clean]
 	if key=="month":settings.season=[3,3,0,0,0,1,1,1,2,2,2,3][clean-1]
 	if key=="weather":atmosphere.weather.assign_preset(clean,settings)
 	if key in ["audio_mode","audio_track"]:audio_mix.score.change(key)
 	if key.begins_with("audio_") and overlay.is_open() and not audio_mix._ui.playing:audio_mix._ui.play()
+	if key=="fsr2" and clean:
+		settings.taa=false
+		settings.fsr=false
+		settings.fxaa=false
+		settings.msaa=0
+		settings.render_scale=minf(settings.render_scale,1.)
+	if (key in ["fsr","taa","fxaa","msaa"] and clean) or (key=="render_scale" and clean>1.):settings.fsr2=false
 	if key=="quality":preferences.set_quality(clean)
-	elif Preferences.PRESETS.has(key):settings.quality=4
+	elif Preferences.PRESETS.has(key):settings.quality=5
 	if key in Preferences.DISPLAY_KEYS or key=="quality":
 		display.apply()
 		if is_instance_valid(manager.current) and not manager.loading:
@@ -280,18 +290,25 @@ func set_value(key:String,value:Variant) -> void:
 	match key:
 		"body_height","body_radius","step_height","fov":
 			player.apply_settings()
-			photo.eye.fov=settings.fov
 		"debug_simulation":_input_mode()
 		"player_mode":
 			if not player.change_mode(clean):
 				settings.player_mode=player.mode
 				overlay.toast("MSG_UNSAFE")
 		"free_camera":
+			if clean:
+				_walk_dof=settings.dof
+				_walk_focus=settings.focus_distance
+			else:
+				settings.dof=_walk_dof
+				settings.focus_distance=_walk_focus
+			display.depth()
 			photo.change(clean)
 			_input_mode()
 		"inspector":atmosphere.set_inspector(clean)
 		"focus_distance","dof":display.depth()
 		"language":overlay.refresh()
+	if get_tree().paused or key in ["quality","photo_ev","free_camera"]:atmosphere.refresh_scene()
 	if key not in Preferences.TRANSIENT:preferences.mark()
 
 func _reset(group:String) -> void:
@@ -305,7 +322,6 @@ func _reset(group:String) -> void:
 			player.apply_settings()
 			display.apply()
 			display.depth()
-			photo.eye.fov=settings.fov
 			if is_instance_valid(manager.current):
 				manager.current.apply_distance(settings.view_distance,settings.vegetation,settings.occlusion,settings.lod_bias)
 			atmosphere.set_inspector(0)
@@ -353,11 +369,13 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.3","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.4","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
 		"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),"buildings":travel.buildings}
+	info.focus_m=photo.focus_m if photo.enabled else settings.focus_distance
+	info.actual_scale=get_window().scaling_3d_scale
 	display.add_metrics(info)
 	if info.ram_mb<=0:info.erase("ram_mb")
 	var campus:=manager.current

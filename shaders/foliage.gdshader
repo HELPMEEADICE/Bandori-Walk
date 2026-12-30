@@ -50,7 +50,9 @@ void fragment() {
 	// Thin leaves scatter some back light. The curve is limited to the real sun-facing side.
 	float thin=leaf_kind==3 ? .26 : (leaf_kind==1 ? .146 : 0.);
 	float back=max(0.,-dot(wn,bw_sun.xyz))*bw_sun.w*(1.-bw_effects.z*.72);
-	fill += thin*back*base*.42;
+	// Keep a little of the painted edge. The translucent lobe is now modulated
+	// by real light visibility, so the darker canopy does not glow through walls.
+	fill += thin*back*base*.17;
 	float wet = bw_conditions.y>.001 ? bw_conditions.y*bw_exposure(wp) : 0.;
 	base*=1.-.11*wet;
 	float mask=bw_shadow(wp);
@@ -59,11 +61,12 @@ void fragment() {
 	ALBEDO=base;
 	METALLIC=0.;
 	ROUGHNESS=max(.035,finish.x-wet*.187);
-	SPECULAR=finish.z;
+	SPECULAR=finish.z*bw_finish.w;
+	BACKLIGHT=base*vec3(1.,.944,.64)*thin*(1.-wet*.21)*.67;
 	EMISSION=fill*bw_conditions.w;
 	int mode=int(bw_quality.x);
 	if(mode!=0) {
 		EMISSION=bw_inspect(mode,base,surface_id,wn,UV,-VERTEX.z,false);
-		ALBEDO=vec3(0.);SPECULAR=0.;
+		ALBEDO=vec3(0.);SPECULAR=0.;BACKLIGHT=vec3(0.);
 	}
 }

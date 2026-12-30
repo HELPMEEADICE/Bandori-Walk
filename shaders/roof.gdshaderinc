@@ -1,7 +1,15 @@
 uniform sampler2D roof_map : hint_default_black, filter_nearest, repeat_disable;
 uniform sampler3D room_map : filter_linear, repeat_disable;
 uniform bool has_room_map = false;
-uniform bool use_probe = false;
+// x micro-relief, y clearcoat, z glass refraction, w reflections
+global uniform vec4 bw_finish;
+uniform vec3 probe_origin;
+uniform vec3 probe_extent;
+
+float bw_probe_weight(vec3 wp) {
+	vec3 edge=probe_extent-abs(wp-probe_origin);
+	return smoothstep(.0, min(4.,max(.05,probe_extent.y)), min(edge.x,min(edge.y,edge.z)));
+}
 
 vec2 bw_world_uv(vec2 xz) {
 	return (xz-bw_roof.xy)/max(vec2(.0001), bw_roof.zw);
@@ -67,7 +75,8 @@ float bw_sky_response(float room, float metal, float roughness, float facing_up)
 vec4 bw_local_radiance(vec3 wp, vec3 wn, vec3 eye, float metal, float rough, vec4 shelter) {
 	float polish=1.-smoothstep(.24,.49,rough);
 	float response=clamp(polish+.97*metal,0.,1.);
-	if (response<.002 || use_probe || bw_quality.w<.5 || !bw_grid_contains(bw_world_uv(wp.xz))) return vec4(0.);
+	float fallback=1.-bw_probe_weight(wp);
+	if (response<.002 || fallback<.001 || bw_quality.w<.5 || !bw_grid_contains(bw_world_uv(wp.xz))) return vec4(0.,0.,0.,1.-bw_finish.w);
 	vec3 ray = reflect(-normalize(eye-wp), wn);
 	float covered=1.-smoothstep(.0,.26,wp.y-bw_height(wp.xz+wn.xz*.53)+.23);
 	float underside=1.-smoothstep(-.46,.03,ray.y);
@@ -78,7 +87,11 @@ vec4 bw_local_radiance(vec3 wp, vec3 wn, vec3 eye, float metal, float rough, vec
 	vec3 lower=vec3(.135,.157,.178)*level;
 	vec3 inside=vec3(.039,.057,.088)*level+.77*shelter.rgb;
 	vec3 tint=mix(lower,inside,covered);
-	return vec4(tint,obstruction*response);
+	// Blend back to roof attenuation outside the physical capture box. Preserve
+	// the local radiance term when the reflection slider tends towards zero.
+	float amount=obstruction*response*fallback;
+	float weight=1.-(1.-amount)*bw_finish.w;
+	return vec4(tint*(amount*bw_finish.w/max(.0001,weight)),weight);
 }
 
 // Local radial ripples are tied to independent world-space cells.
@@ -124,14 +137,20 @@ void bw_moisture(vec3 wp, vec3 wn, float camera_distance, mat3 to_view, inout ve
 	float patch=.64*bw_weather(wp.xz*.87)+.36*bw_weather(wp.xz*3.03)+terrain;
 	float drain=soil_kind==3?.42:(soil_kind==4?.08:(soil_kind==2?.86:1.));
 	float depth=water_state.y*drain*smoothstep(.958,.999,wn.y);
-	float water=wet*smoothstep(.89-.43*depth,.99-.43*depth,patch)*smoothstep(.12,.79,depth);
+	// A film fills hollows before it spans the paving. Once a depression is
+	// filled, its interface is water even when the surrounding stone is drying.
+	float water=smoothstep(.18,.67,wet)*smoothstep(.79-.41*depth,.89-.41*depth,patch)*smoothstep(.08,.56,depth);
 	float film=wet*(.68+.32*patch);
 	float dark=soil_kind==1?.46:(soil_kind==3?.53:(soil_kind==4?.22:.35));
 	albedo*=1.-dark*film-.29*water;
 	emission*=1.-.42*film-.25*water;
 	rough=mix(rough,min(rough,soil_kind>=3?.49:.33),film);
-	rough=mix(rough,.038,water);
-	spec=mix(spec,max(.51,spec),wet)+water*.43;
+	// Water levels the mineral grain. Keep shallow ripples at a distance from
+	// turning into a subpixel mirror and retain dark pores around puddle edges.
+	float blur=smoothstep(9.,38.,camera_distance);
+	rough=mix(rough,.062+.058*blur,water);
+	spec=mix(spec,max(.48,spec),wet)+water*.22;
+	normal=normalize(mix(normal,to_view*wn,.88*water));
 	if(water>.008 && bw_quality.z>.5 && camera_distance<38.) {
 		float t=bw_wind.z;
 		vec2 rain=bw_ring(wp.xz*2.31,t*1.47)+bw_ring(wp.zx*3.55,t*1.06).yx;

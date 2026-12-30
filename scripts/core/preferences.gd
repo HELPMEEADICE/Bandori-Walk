@@ -1,18 +1,28 @@
 extends RefCounted
 ## Persistence excludes player position, door states and transient diagnostic overlays.
 const FILE:="user://preferences.cfg"
-const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa","fxaa","render_scale","fsr","anisotropy","shadow_quality","lod_bias","occlusion","view_distance","vegetation"]
+const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa","fxaa","render_scale","fsr","fsr2","dynamic_scale","deband","anisotropy","shadow_quality","lod_bias","occlusion","view_distance","vegetation"]
 const TRANSIENT:=["player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
 const CONTROLS:={"forward":KEY_W,"backward":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_C,"interact":KEY_E,"flashlight":KEY_F,"pause":KEY_ESCAPE,"debug":KEY_DELETE,"fullscreen":KEY_F11,"screenshot":KEY_F12}
+# Keep all five columns aligned. Custom uses index 5 and never rewrites a slider.
 const PRESETS:={
-	"environment_quality":[0,1,2,3],
-	"render_scale":[.75,.92,1.,1.],"msaa":[0,0,1,2],"taa":[false,false,false,false],"fxaa":[true,true,false,false],"fsr":[true,true,false,false],
-	"shadow_quality":[0,1,2,3],"shadows":[true,true,true,true],"shadow_distance":[20.,28.,36.,85.],
-	"texture_filter":[1,2,2,2],"anisotropy":[1,2,3,4],"lod_bias":[.35,.65,1.,1.55],
-	"occlusion":[true,true,true,true],"vegetation":[.68,.86,1.,1.],"view_distance":[115.,175.,270.,410.],
-	"glass_quality":[0,1,2,2],"water_quality":[0,1,2,2],"shader_quality":[0,1,2,2],
-	"postprocess":[true,true,true,true],"ssao":[false,true,true,true],"ssil":[false,false,false,true],
-	"ssr":[false,false,false,true],"glow":[false,true,true,true]
+	"environment_quality":[0,1,2,3,3],
+	"render_scale":[.72,.84,1.,1.,1.2],"msaa":[0,0,1,1,2],"taa":[false,false,true,true,false],
+	"fxaa":[true,false,false,false,false],"fsr":[true,false,false,false,false],"fsr2":[false,true,false,false,false],
+	"dynamic_scale":[false,false,false,false,false],"deband":[false,true,true,true,true],
+	"shadow_quality":[0,1,2,3,3],"shadows":[true,true,true,true,true],"shadow_distance":[23.,38.,62.,78.,124.],
+	"shadow_softness":[0.,.25,.52,.6,.72],"contact":[false,false,true,true,true],
+	"texture_filter":[1,2,2,2,2],"anisotropy":[1,2,3,4,4],"lod_bias":[.35,.65,1.,1.55,2.],
+	"occlusion":[true,true,true,true,true],"vegetation":[.68,.86,1.,1.,1.],"view_distance":[115.,175.,270.,410.,620.],
+	"glass_quality":[0,1,2,2,2],"water_quality":[0,1,2,2,2],"shader_quality":[0,1,2,2,2],
+	"surface_detail":[0.,.64,1.,1.,1.],"coat":[0.,.7,1.,1.,1.],"refraction":[0.,.6,1.,1.,1.],
+	"reflections":[.8,.94,1.,1.,1.],"ibl":[true,true,true,true,true],"sdfgi":[false,false,false,false,true],
+	"postprocess":[true,true,true,true,true],"ssao":[false,true,true,true,true],"ssil":[false,false,true,true,true],
+	"ssr":[false,false,true,true,true],"reflection_probe":[false,false,false,true,true],
+	"volume":[false,false,true,true,true],"glow":[false,true,true,true,true],
+	"auto_exposure":[true,true,true,true,true],"grade":[true,true,true,true,true],
+	"motion_blur":[false,true,true,true,true],"shutter":[.16,.16,.20,.20,.20],
+	"sharpen":[.12,.08,.22,.19,.1],"vignette":[.06,.09,.105,.105,.105],"flare":[0.,.06,.1,.12,.12]
 }
 # Columns are comfort, natural, immersive and static. Keep the user's base lens and controls.
 const MOTION:={
@@ -39,7 +49,11 @@ const RANGES:={
 	"breath":[0.,2.],"impact":[0.,2.],"fov_gain":[0.,12.],"stairs":[0.,1.],
 	"hour":[0.,24.],"time_scale":[0.,9000.],"weather":[0,12],"rain":[0.,1.],"rain_speed":[1.,50.],"wind_direction":[-180.,180.],"wind_speed":[0.,50.],"cloud":[0.,1.],"wetness":[0.,1.],"puddles":[0.,1.],"transition":[0.,120.],
 	"sun_elevation":[-90.,90.],"sun_azimuth":[-180.,180.],"sun_energy":[0.,5.],"ambient_energy":[0.,5.],"season":[0,3],"temperature":[2000.,12000.],"exposure":[.05,8.],"indirect":[0.,4.],"sky_brightness":[0.,5.],"shadow_distance":[10.,400.],"shadow_bias":[.001,.5],"tonemap":[0,5],"indoor_lights":[0,2],"fog_density":[0.,.1],
-	"quality":[0,4],"render_scale":[.5,2.],"msaa":[0,3],"anisotropy":[0,4],"shadow_quality":[0,3],"lod_bias":[.1,4.],"vegetation":[0.,1.],"view_distance":[40.,1000.],"glass_quality":[0,2],"water_quality":[0,2],"shader_quality":[0,2],"texture_filter":[0,2],"fps_limit":[0,540],
+	"target_fps":[30,144],"focal_length":[8.,180.],"aperture":[1.,22.],"photo_ev":[-3.,3.],"bokeh":[0,2],
+	"shutter":[0.,1.],"sharpen":[0.,1.],"vignette":[0.,1.],"flare":[0.,1.],"shadow_softness":[0.,2.],
+	"surface_detail":[0.,1.5],"refraction":[0.,1.],"coat":[0.,1.],"reflections":[0.,1.],
+	"ibl_weight":[0.,1.],"bounce":[0.,2.],"ao_strength":[0.,3.],"air_density":[0.,2.],"glow_gain":[0.,.5],
+	"meter_speed":[.2,6.],"quality":[0,5],"render_scale":[.5,2.],"msaa":[0,3],"anisotropy":[0,4],"shadow_quality":[0,3],"lod_bias":[.1,4.],"vegetation":[0.,1.],"view_distance":[40.,1000.],"glass_quality":[0,2],"water_quality":[0,2],"shader_quality":[0,2],"texture_filter":[0,2],"fps_limit":[0,540],
 	"head_bob":[0.,1.],"sensitivity":[.01,.5],"fov":[20.,115.],"step_height":[.05,.45],"eye_height":[.8,2.1],"gravity":[1.,30.],"jump_height":[.1,3.],"walk_speed":[.5,7.],"crouch_speed":[.25,4.],"sprint_speed":[1.,14.],"fly_speed":[.5,45.],"body_height":[1.2,2.2],"body_radius":[.18,.45],"ui_scale":[.7,1.6],"player_mode":[0,2],"inspector":[0,15],"focus_distance":[.1,250.]
 }
 var values:Dictionary={}
@@ -61,6 +75,7 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 		"audio_track":0,"audio_mode":0,"audio_reverb":true,"audio_debug":false,
 		"language":lang if lang in ["ja","en","ko"] else "zh_CN","ui_scale":1.,"hud":true,"prompts":true,
 		"weather_memory":{},"debug_page":"overview","debug_simulation":true,"inspector":0,"show_collisions":false,"show_interactions":false,
+		"target_fps":60,"focal_length":17.14,"aperture":2.8,"autofocus":true,"photo_ev":0.,"bokeh":2,
 		"grid":false,"dof":false,"focus_distance":4.5,"free_camera":false,
 		"player_mode":0,"freeze_player":false,"walk_speed":1.8,"sprint_speed":4.8,"crouch_speed":.9,"fly_speed":7.5,
 		"gravity":9.81,"jump_height":.52,"eye_height":1.55,"body_height":1.65,"body_radius":.28,"step_height":.21,
@@ -71,6 +86,11 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 	defaults.merge({"motion_preset":1,"acceleration":7.5,"braking":12.,"air_control":3.2})
 	for field in MOTION:defaults[field]=MOTION[field][1]
 	for field in PRESETS:defaults[field]=PRESETS[field][2]
+	if not testing:
+		var gpu:=RenderingServer.get_video_adapter_name().to_upper()
+		var tier:=0 if "RTX 3050" in gpu else (1 if "RTX 4060" in gpu else (3 if "RTX 4080" in gpu else 2))
+		defaults.quality=tier
+		for field in PRESETS:defaults[field]=PRESETS[field][tier]
 	values=defaults.duplicate(true)
 	bindings=CONTROLS.duplicate()
 	if not nodisk:read_file()
@@ -113,6 +133,13 @@ func read_file() -> void:
 				values[key]=defaults[key]
 	# Upgrade only unmodified ranges from the earlier stock presets.
 	var preset:int=values.quality
+	if not file.has_section_key("settings","fsr2"):
+		# 0.1.3 used 4 for Custom. Respect custom values, upgrade stock columns together.
+		if preset==4:
+			values.quality=5
+			values.fsr2=false
+		elif preset<4:
+			for field in PRESETS:values[field]=PRESETS[field][preset]
 	if values.has("season") and not file.has_section_key("settings","month"):values.month=[4,7,10,1][values.season]
 	if preset<4 and not file.has_section_key("settings","environment_quality"):values.environment_quality=preset
 	if preset<4 and values.shadow_distance==[27.,44.,70.,120.][preset]:
@@ -184,5 +211,5 @@ func key_labels() -> Dictionary:
 
 func set_quality(index:int) -> void:
 	values.quality=index
-	if index>=4:return
+	if index>=5:return
 	for field in PRESETS:values[field]=PRESETS[field][index]
