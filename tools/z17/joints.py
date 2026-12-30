@@ -8,16 +8,20 @@ class Joints:
   materials=json.loads((root/(s+'.json')).read_bytes())[1]
   patches={p[0]:p for p in json.loads((dst/'patches.json').read_bytes())}
   data={};log=[]
-  def get(j,slot,mat):
+  def surface(j,slot,mat):
    g=next(g for key,g in manifest['draws'] if key==j)
    assert g[3]==g[5]==0 and len(g[4])==1 and not g[4][0][0]
    assert materials[g[1][slot]][0]==mat
    assert sum(h[0]==g[0] for i,h in manifest['draws'])==1
    b=max(i for i,t in enumerate(banks) if not t['page'] and t['base']<=g[0])
    if b not in data:
-    f=((dst if b in patches else src)/f'{b:04d}.stream').open('rb')
-    data[b]=[read(f) for _ in range(banks[b]['count'])]
+    with ((dst if b in patches else src)/f'{b:04d}.stream').open('rb') as f:
+     data[b]=[read(f) for _ in range(banks[b]['count'])]
    surf=data[b][g[0]-banks[b]['base']][slot]
+   return surf
+  def get(j,slot,mat):
+   surf=surface(j,slot,mat)
+   g=next(g for key,g in manifest["draws"] if key==j)
    assert len(surf[2])==1
    t=np.array(g[4][0][1],dtype='f').reshape(3,4)
    assert np.array_equal(t[:,:3],np.eye(3))
@@ -41,4 +45,4 @@ class Joints:
     path.write_bytes(f.getvalue())
     patches[b]=[b,banks[b]['base'],len(meshes),hashlib.sha256(f.getvalue()).hexdigest()]
    (dst/'patches.json').write_text(json.dumps(list(patches.values())))
-  self.save=save;self.get=get;self.joint=joint;self.log=log;self.manifest=manifest;self.data=data
+  self.surface=surface;self.save=save;self.get=get;self.joint=joint;self.log=log;self.manifest=manifest;self.data=data

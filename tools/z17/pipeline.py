@@ -37,6 +37,7 @@ if args.rebuild:
 py('run','rescan','--dump')
 shutil.copyfile(d/'rescan/scan.exe',d/'scan.exe')
 py('test_scan')
+py('verify_caps','rescan')
 failed=[]
 import stats
 stats.root=d/'rescan'
