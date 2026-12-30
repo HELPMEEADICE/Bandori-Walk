@@ -330,6 +330,10 @@ func _weather_page() -> void:
 
 
 func _lighting_page() -> void:
+	if not ui.host.atmosphere.lamps.school.is_empty():
+		var panel:=preload("res://scripts/ui/electric_panel.gd").new()
+		body.add_child(panel)
+		panel.setup(ui.host,skin)
 	fold("sun")
 	toggle("sun_enabled")
 	color_editor("sun_color")

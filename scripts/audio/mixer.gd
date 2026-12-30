@@ -227,6 +227,7 @@ func device(key:String,g:Dictionary,end:bool):
 	if not is_instance_valid(campus):return
 	var part:Dictionary=g.parts[0]
 	var pos:Vector3=part.pose*part.local[0][0].origin if part.local.size() else part.pose.origin
+	if g.kind=="light":pos=g.get("contact",pos)
 	if mechanisms.has(key):
 		for old in mechanisms[key]:
 			if is_instance_valid(old):

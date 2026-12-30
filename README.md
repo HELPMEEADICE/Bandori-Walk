@@ -1,10 +1,18 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.9 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
+0.1.10 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.10 校园照明
+
+对准墙面按钮按 E 或鼠标左键。Del → 光照可按建筑、楼层、房间和回路控制当前校园的灯光，也可关闭启动闪动。手动操作随校园保存。可在羽丘 C2-A 天文部室体验雨夜开灯。
+
+[照明管理器](scripts/rendering/lamp_bank.gd)管理回路、光源池和开口补光。[空间索引着色器](shaders/electric.gdshaderinc)为共享灯罩和窗户提供回路状态。准备好三校源工程、campus.bw 和本地资源后，创建 reports/lights010 目录，依次运行 [Blender 扫描](tools/lights010/scan.py) 和 [回路生成器](tools/lights010/catalog.py)，生成各校的 electric010.bw 和 grid010.bw。
+
+[图形遍历](tools/validation/electric010.gd)覆盖 1,443 个墙面按钮。27 个站位仍需复核，午夜天气切换帧耗也有回退。另有[输入与 VRM 伸手测试](tools/validation/reach010.gd)、[配置读写测试](tools/validation/power010.gd)和[覆盖统计](tools/lights010/report.py)。测试数据与生成资源保留在本地。
 
 ## 0.1.9 窗户与窗帘
 

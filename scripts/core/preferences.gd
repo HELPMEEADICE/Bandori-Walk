@@ -63,12 +63,14 @@ var values:Dictionary={}
 var defaults:Dictionary={}
 var bindings:Dictionary={}
 var bookmarks:Dictionary={}
+var lighting:Dictionary={}
+var flicker:=true
 var nodisk:=false
 var dirty:=false
 var save_delay:=0.
 var storage:=FILE
 
-func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
+func setup(environment:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 	storage=storage_path
 	nodisk=testing
 	var lang:=OS.get_locale_language()
@@ -88,7 +90,7 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 		"fov":70.,"sensitivity":.105,"invert_y":false,"sprint_toggle":false,"crouch_toggle":false,
 		"resolution":Vector2i(1600,900),"fullscreen":false,"vsync":true,"fps_limit":0,"quality":2
 	}
-	defaults.merge(lighting,true)
+	defaults.merge(environment,true)
 	defaults.merge({"motion_preset":1,"acceleration":7.5,"braking":12.,"air_control":3.2})
 	for field in MOTION:defaults[field]=MOTION[field][1]
 	for field in PRESETS:defaults[field]=PRESETS[field][2]
@@ -150,6 +152,13 @@ func read_file() -> void:
 	if preset<4 and not file.has_section_key("settings","environment_quality"):values.environment_quality=preset
 	if preset<4 and values.shadow_distance==[27.,44.,70.,120.][preset]:
 		values.shadow_distance=PRESETS.shadow_distance[preset]
+	flicker=bool(file.get_value("lighting","flicker",true))
+	var saved=file.get_value("lighting","campuses",{})
+	if saved is Dictionary:
+		for id in saved:
+			var data=saved[id]
+			if data is Dictionary and data.get("group") is Dictionary and data.get("building") is Dictionary and data.get("room") is Dictionary:
+				lighting[id]=data
 	var proposed:=CONTROLS.duplicate()
 	for id in CONTROLS:
 		var val:Variant=file.get_value("keys",id,CONTROLS[id])
@@ -177,6 +186,8 @@ func flush() -> void:
 	for field in defaults:
 		if field not in TRANSIENT:file.set_value("settings",field,values[field])
 	for id in CONTROLS:file.set_value("keys",id,bindings[id])
+	file.set_value("lighting","campuses",lighting)
+	file.set_value("lighting","flicker",flicker)
 	for school in bookmarks:file.set_value("locations",school,bookmarks[school])
 	var err:=file.save(storage+".tmp")
 	if err==OK:err=DirAccess.rename_absolute(ProjectSettings.globalize_path(storage+".tmp"),ProjectSettings.globalize_path(storage))

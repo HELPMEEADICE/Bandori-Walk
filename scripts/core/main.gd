@@ -39,17 +39,19 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.9 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.10 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
 	settings=preferences.values
+	atmosphere.lamps._storage=preferences.lighting
+	atmosphere.lamps.flicker=preferences.flicker
 	if testing or "--resolution" in OS.get_cmdline_args():
 		settings.resolution=get_window().size
 		settings.fullscreen=false
 	if testing:
 		settings.vsync=false
-		if _args.has("--suite=film019") or _args.has("--suite=sweep019") or _args.has("--suite=bench019"):settings.audio_mode=4
+		if _args.has("--suite=electric010") or _args.has("--suite=film019") or _args.has("--suite=sweep019") or _args.has("--suite=bench019"):settings.audio_mode=4
 		settings.language="zh_CN"
 	add_child(player)
 	player.setup(settings)
@@ -176,6 +178,7 @@ func _save_environment()->void:
 	if testing or not is_instance_valid(atmosphere):return
 	var w=atmosphere.weather
 	settings.weather_memory=w.snapshot()
+	preferences.flicker=atmosphere.lamps.flicker
 	preferences.mark()
 	preferences.flush()
 
@@ -259,10 +262,10 @@ func _indoor(key:String) -> Array:
 	var campus:=manager.current
 	var kind:="room" if key=="room_lights" else "building"
 	var location:Array=campus.location(player.position)
-	var id:String=location[2] if kind=="room" else location[0]
+	var id:String="/".join(location) if kind=="room" else location[0]
 	if id in ["","—"] or location[0] in ["Site","SITE","Outdoor","Grounds"]:return []
 	for light in campus.data.lights:
-		if light.get(kind,"")==id and not light.get("outdoor",false):return [kind,id]
+		if light.get("uid" if kind=="room" else kind,"")==id and not light.get("outdoor",false):return [kind,id]
 	return []
 
 func get_value(key:String) -> Variant:
@@ -439,7 +442,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.9","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.10","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,

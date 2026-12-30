@@ -5,6 +5,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert, specula
 #include "res://shaders/roof.gdshaderinc"
 #include "res://shaders/pigment.gdshaderinc"
 
+#include "res://shaders/electric.gdshaderinc"
 uniform float opacity;
 uniform float framed;
 uniform float tower;
@@ -208,7 +209,7 @@ void fragment() {
 		}
 	}
 	if (bw_quality.y<.5) {spec*=.32;fill*=.58;}
-	fill+=ext*vec3(1.,.71,.385)*bw_effects.y*.23;
+	fill+=ext*vec3(1.,.71,.385)*bw_effects.y*bw_power(wp).y*.53;
 	ALBEDO=body;
 	METALLIC=finish.y;
 	SPECULAR=spec*bw_finish.w;

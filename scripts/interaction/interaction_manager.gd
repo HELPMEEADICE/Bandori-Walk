@@ -86,7 +86,7 @@ func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,contr
 	groups=campus.data.moving
 	for id in groups.keys():
 		var g:Dictionary=groups[id]
-		if campus.school=="haneoka" and g.kind=="curtain" and g.parts.size()==1 and (".Drape." in g.parts[0].name or ".Blind" in g.parts[0].name or ".Curtain.Panel" in g.parts[0].name) and absf(g.parts[0].spec.open)>.4:
+		if campus.school=="haneoka" and g.kind=="curtain" and g.parts.size()==1 and (".Drapery." in g.parts[0].name or ".Drape." in g.parts[0].name or ".Blind" in g.parts[0].name or ".Curtain.Panel" in g.parts[0].name) and absf(g.parts[0].spec.open)>.4:
 			g.initial=1.
 		if g.kind!="window" or g.parts.size()<2:continue
 		for p in g.parts.slice(1):
@@ -97,8 +97,17 @@ func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,contr
 	_on=_indicator_material(Color("50f0c4"))
 	_off=_indicator_material(Color("fa9772"))
 	var start:=Time.get_ticks_usec()
+	var banks:Dictionary={}
+	for id in groups:
+		var original:Dictionary=groups[id]
+		if original.kind=="light" and not original.has("mounts"):
+			for part in original.parts:
+				if part.boxes[0][2]=="pick":banks[part.name]=[Geo.xf(part.base),""]
 	for key in groups:
-		build(key,groups[key],prior.get(key))
+		var entry:Dictionary=groups[key]
+		if entry.has("mounts"):
+			_mount(entry,banks)
+		build(key,entry,prior.get(key))
 		if Time.get_ticks_usec()-start>18000:
 			await get_tree().process_frame
 			start=Time.get_ticks_usec()
@@ -120,7 +129,7 @@ func _make_indicator(p:Dictionary) -> void:
 	point.mesh=lamp
 	point.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	point.visibility_range_end=8.0
-	point.transform=p.origin*Transform3D(Basis.IDENTITY,Vector3(.014,.026,.0042))
+	point.transform=p.get("face",p.origin)*Transform3D(Basis.IDENTITY,Vector3(.024,0,.026) if p.has("cap") else Vector3(.014,.026,.0042))
 	add_child(point)
 	p.indicator=point
 
@@ -146,6 +155,15 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 		for child in p.get("children",[]):
 			var follow:Array=campus.handles.get(child[0],[])
 			if not follow.is_empty():p.followers.append([follow,Geo.xf(child[1])])
+		if g.kind=="light" and not p.has("rocker") and not p.boxes.is_empty() and p.boxes[0][2]=="pick":
+			var face:Transform3D=p.origin*Geo.xf(p.boxes[0][0])
+			face.origin+=face.basis.z*(p.boxes[0][1][2]*.5+.009)
+			p.cap=_rocker(face)
+			p.face=face
+			p.plate=true
+		if p.get("rocker",false):
+			p.cap=_rocker(p.origin)
+			p.plate=true
 		if p.get("plate",false):_make_indicator(p)
 		var first:=Kinematics.transform(p,g.value)
 		var pick:=true
@@ -237,6 +255,7 @@ func _place(g:Dictionary,q:float,guard:bool=true) -> bool:
 		transforms.append(t)
 	for j in g.parts.size():_set_pose(g.parts[j],transforms[j])
 	g.value=q
+	if g.kind in ["door","curtain","window"]:atmosphere.lamps._time_since=.7
 	return true
 
 func set_target(key:String,q:float,immediate:bool=false,guard:bool=true) -> bool:
@@ -250,6 +269,10 @@ func set_target(key:String,q:float,immediate:bool=false,guard:bool=true) -> bool
 		g.value=q
 		g.target=q
 		for p in g.parts:
+			if p.has("cap") and not immediate:
+				var tw:=create_tween()
+				tw.tween_property(p.cap,"rotation:x",-.32 if q>.5 else .32,.055)
+				tw.tween_property(p.cap,"rotation:x",-.09 if q>.5 else .09,.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			if p.has("indicator"):p.indicator.material_override=_on if q>.5 else _off
 			elif not p.handle.is_empty() and p.local.size() and p.local[0][2]=="pick":
 				var press:Transform3D=p.origin
@@ -400,6 +423,8 @@ func use() -> bool:
 		player.seating.leave()
 		return true
 	if hit.is_empty():return false
+	if not hit.has("collider") and groups[hit.id].kind=="light":
+		groups[hit.id].contact=hit.hit
 	var used:bool=campus.lifts.interact(hit.collider) if hit.has("collider") else toggle(hit.id)
 	if used and player.avatar and player.avatar.rig:player.avatar.rig.reach(hit.hit)
 	return used
@@ -447,7 +472,10 @@ func _physics_process(delta:float) -> void:
 		_prev_tick=_ticks
 		_clocks()
 		for pair in _markers:
-			pair[1].material_override=_on if atmosphere.get_light_state(pair[0].group) else _off
+			var lit:bool=atmosphere.get_light_state(pair[0].group)
+			pair[1].material_override=_on if lit else _off
+			for p in pair[0].parts:
+				if p.has("cap") and _ticks>pair[0].cooldown+.15:p.cap.rotation.x=-.09 if lit else .09
 	if not player.input_enabled or not player.active:
 		_use_requested=false
 		if not _last_hit.is_empty():
@@ -474,3 +502,67 @@ func _exit_tree() -> void:
 	bodies.clear()
 	moving.clear()
 	nearby.clear()
+
+
+
+func _mount(g:Dictionary,banks:Dictionary)->void:
+	if not banks.has(g.bank):
+		var space:=get_world_3d().direct_space_state
+		var chosen:Transform3D=Geo.xf(g.mounts[0][0])
+		var surface:String=g.mounts[0][1]
+		var fallback:=false
+		for mount in g.mounts:
+			var pose:=Geo.xf(mount[0])
+			var clear:=true
+			for other in banks.values():
+				if pose.origin.distance_squared_to(other[0].origin)<.087:
+					clear=false
+					break
+			if not clear:continue
+			if not fallback:
+				chosen=pose
+				surface=mount[1]
+			for x in [0.,-.105,.105]:
+				var start:Vector3=pose*Vector3(x,0.,.027)
+				var ray:=PhysicsRayQueryParameters3D.create(start,start+pose.basis.z*.94,MASK,[player.get_rid()])
+				ray.hit_from_inside=true
+				if not space.intersect_ray(ray).is_empty():
+					clear=false
+					break
+			if clear:
+				var eye:=pose*Vector3(0,0,.788)
+				var ground:=space.intersect_ray(PhysicsRayQueryParameters3D.create(eye+Vector3.UP*.22,eye-Vector3.UP*1.8,1))
+				var supported:bool=not ground.is_empty() and eye.y-ground.position.y>.81
+				if not fallback or supported:
+					chosen=pose
+					surface=mount[1]
+					fallback=true
+				if supported:break
+		banks[g.bank]=[chosen,surface]
+	g.wall=banks[g.bank][1]
+	var t:Transform3D=banks[g.bank][0]
+	var p:Vector3=t*Geo.v(g.offset)
+	var n:=t.basis.z
+	g.parts[0].base=[n.z,0,n.x,p.x,0,1,0,p.y,-n.x,0,n.z,p.z]
+	g.erase("mounts")
+
+func _rocker(t:Transform3D)->MeshInstance3D:
+	var base:=Node3D.new()
+	base.transform=t
+	add_child(base)
+	var cap:MeshInstance3D
+	for j in 3:
+		var node:=MeshInstance3D.new()
+		var mesh:=BoxMesh.new()
+		mesh.size=[Vector3(.099,.048,.035),Vector3(.085,.038,.006),Vector3(.079,.033,.012)][j]
+		node.mesh=mesh
+		node.position.z=[-.008,.011,.018][j]
+		node.visibility_range_end=18.
+		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat:=StandardMaterial3D.new()
+		mat.albedo_color=[Color("ddd9cd"),Color("494b4f"),Color("f5f3e9")][j]
+		mat.roughness=.38
+		node.material_override=mat
+		base.add_child(node)
+		cap=node
+	return cap

@@ -2,6 +2,9 @@
 uniform vec3 bounced_color;
 uniform int bounced_region = 0;
 uniform bool lamp = false;
+#include "res://shaders/electric.gdshaderinc"
+uniform bool mapped_tube=false;
+uniform bool split_lamp=false;
 uniform float lamp_gain = 1.;
 #ifdef BW_DETAIL
 uniform int detail_kind = 0;
@@ -71,7 +74,11 @@ void fragment() {
 	} else {
 		fill += bounced_color;
 	}
-	fill *= lamp ? lamp_gain : bw_conditions.w;
+	vec2 electricity=bw_power(wp);
+	float drive=split_lamp ? electricity.x : lamp_gain;
+	fill *= lamp ? drive : bw_conditions.w;
+	if(mapped_tube) fill=base*electricity.x*1.35;
+
 	if (normal_power > 0. && bw_quality.w > .5) {
 		NORMAL_MAP = bw_sample(relief_map, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_power;
@@ -106,6 +113,9 @@ void fragment() {
 	AO=cavity*bw_sky_response(shelter.a,finish.y,rough,wn.y);
 	RADIANCE=bw_local_radiance(wp,wn,CAMERA_POSITION_WORLD,finish.y,rough,shelter);
 	EMISSION=fill+base*shelter.rgb*(1.-finish.y);
+	if(!lamp && shelter.a<.999) {
+		EMISSION+=base*electricity.y*vec3(.029,.026,.021)*smoothstep(.0,.55,1.-shelter.a);
+	}
 	EMISSION+=bw_fixture_reflection(wp,wn,camera_ray,rough);
 	CLEARCOAT=max(coat,finish.w*bw_finish.y*bw_finish.w);
 	CLEARCOAT_ROUGHNESS=.208;

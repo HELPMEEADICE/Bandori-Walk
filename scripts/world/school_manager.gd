@@ -111,6 +111,16 @@ func _decode(school:String, minimal:bool) -> Dictionary:
 				else:
 					for slot in pins:_tag_window([slot,data.draws[slot]],pins)
 		else:push_warning("Stale aperture bindings "+school)
+	var panel:=folder+"electric010.bw"
+	if FileAccess.file_exists(panel):
+		var wiring:Dictionary=JSON.parse_string(FileAccess.get_file_as_string(panel))
+		if wiring.source!=FileAccess.get_sha256(folder+"campus.bw"):
+			push_error("Stale lighting database "+school)
+			return {}
+		data.rooms=wiring.rooms
+		data.lights=wiring.lights
+		data.moving.merge(wiring.moving)
+		for key in wiring.bindings:data.moving[key].group=wiring.bindings[key]
 	return {"source":data,"roof":roof}
 
 func _tag_window(row:Array,pins:Dictionary)->bool:
@@ -245,6 +255,7 @@ func _run(key:String) -> void:
 	campus.add_lifts(actor)
 	_update(.87)
 	await host.mount_interactions(campus,flags.get(school,{}))
+	atmosphere.lamps.connect_devices(campus)
 	_update(.94)
 	if campus.stream:
 		campus.apply_distance(host.settings.view_distance,host.settings.vegetation,host.settings.occlusion,host.settings.lod_bias)

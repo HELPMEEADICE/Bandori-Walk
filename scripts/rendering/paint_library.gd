@@ -37,6 +37,8 @@ func leaf_table(materials:Array,ids:Array)->void:
 			row+=1
 	_leaves=ImageTexture.create_from_image(Image.create_from_data(TABLE_WIDTH,5,false,Image.FORMAT_RGBAF,buf.to_byte_array()))
 var _roof: Texture2D
+var power:ImageTexture
+var grid:ImageTexture
 var room_transfer: Texture3D
 var _probe_origin:=Vector3.ZERO
 var _probe_extent:=Vector3.ZERO
@@ -301,6 +303,9 @@ func set_probe_active(enabled:bool, location:=Vector3.ZERO, size:=Vector3.ZERO) 
 		mat.set_shader_parameter("probe_extent",_probe_extent)
 
 func _set_shelter(mat: ShaderMaterial) -> void:
+	if grid:
+		mat.set_shader_parameter("electric_grid",grid)
+		mat.set_shader_parameter("electric_power",power)
 	mat.set_shader_parameter("basin_map",basins)
 	mat.set_shader_parameter("probe_origin",_probe_origin)
 	mat.set_shader_parameter("probe_extent",_probe_extent)
@@ -360,6 +365,8 @@ func get_material(blender_name: String, variant: Dictionary = {}) -> Material:
 		"foliage":
 			mat.set_shader_parameter("leaf_kind",int(r.leaf_kind))
 			mat.set_shader_parameter("leaf_table",_leaves if _leaves else _table)
+	if (school=="haneoka" and blender_name in ["PanelGlass","PanelWarm","PanelCool","ClassLight","Globe"]) or (blender_name=="Lamp" and not variant.has("group")):
+		mat.set_shader_parameter("mapped_tube",true)
 	if r.get("lamp",false):
 		_source(mat,r,variant)
 	return mat

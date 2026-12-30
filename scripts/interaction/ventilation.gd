@@ -27,7 +27,7 @@ func prepare(p:Dictionary,school:String,single:bool)->void:
 	var box:=mesh.get_aabb()
 	if "Shade" in p.name:return
 	# Haneoka's paired side stacks are authored at the rail ends.
-	if school=="haneoka" and single and (".Drape." in p.name or ".Blind" in p.name or ".Curtain.Panel" in p.name) and absf(p.spec.open)>.4:
+	if school=="haneoka" and single and (".Drapery." in p.name or ".Drape." in p.name or ".Blind" in p.name or ".Curtain.Panel" in p.name) and absf(p.spec.open)>.4:
 		var side:=signf(p.spec.open)
 		p.spec={"mode":"retract","axis":[1.,0.,0.],"anchor":box.position.x if side>0. else box.end.x,"span":box.size.x*side,"closed":p.spec.open,"open":0.}
 	node.set_instance_shader_parameter("flex",Vector4(box.position.y,box.size.y,3.,float(multi)))

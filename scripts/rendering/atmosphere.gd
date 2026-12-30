@@ -168,7 +168,7 @@ func setup(host) -> void:
 	sun.shadow_normal_bias=.83
 	sun.shadow_blur=1.04
 	add_child(sun)
-	lamps.name="FixturePool"
+	lamps.name="SchoolLightingManager"
 	add_child(lamps)
 	rain.name="RainField"
 	add_child(rain)
@@ -215,6 +215,8 @@ func set_campus(which: String, lights: Array=[], roof_map: Dictionary={}) -> voi
 	_global("bw_roof",Vector4(rect[0],rect[1],rect[2],rect[3]) if tex else Vector4.ZERO)
 	library.set_campus(school,tex)
 	lamps.set_campus(school,lights,library.lamp_materials)
+	library.power=lamps.power
+	library.grid=lamps.grid
 	library.room_transfer=lamps.build_room_map(rect) if tex else null
 	rain.set_roof(tex)
 	var edges:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://assets/schools/"+school+"/edges.bw"))
@@ -313,7 +315,7 @@ func _tick(delta: float, force: bool) -> void:
 	var amount:float=climate.rain
 	var fill:=lerpf(.097,1.,day)*lerpf(1.,.67,smoothstep(.15,1.,cloud))*float(_config.indirect)
 	var night:=1.-smoothstep(.22,.75,day)
-	var glow:float=night if _config.windows_glow and int(_config.indoor_lights)!=2 else 0.
+	var glow:float=night if _config.windows_glow else 0.
 	_global("bw_finish",Vector4(_config.surface_detail,_config.coat,_config.refraction,_config.reflections))
 	_global("bw_sun",Vector4(ray.x,ray.y,ray.z,day))
 	_global("bw_quality",Vector4(_mode,_config.glass_quality,_config.water_quality,q))
@@ -343,6 +345,8 @@ func _tick(delta: float, force: bool) -> void:
 			_global("bw_curtain",Vector4(air.point.x,air.point.y,air.point.z,1.-air.light))
 	rain.tick(pos,amount,tier,_mode)
 	rain.runoff(pos,weather.runoff,tier,_mode)
+	lamps.hour=float(_config.hour)
+	lamps.shadows=_config.shadows
 	lamps.tick(pos,delta,day,cloud,int(_config.indoor_lights),bool(_config.street_lights),q,force)
 	library.floor_lights.update(pos,delta,force)
 	if force or _next_env<=0. or flash>.002 or _last_flash>.002:
