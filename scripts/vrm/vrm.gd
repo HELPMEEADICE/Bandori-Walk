@@ -1,0 +1,164 @@
+extends Node3D
+## One instance per avatar. The outer node is reserved for the controller,
+## the inner pivot converts the model's axes and unit scale exactly once.
+const Doc = preload("vrm_document.gd")
+const Toon = preload("mtoon.gd")
+const Face = preload("vrm_face.gd")
+const Springs = preload("vrm_springs.gd")
+
+var skeleton: Skeleton3D
+var bones: Dictionary = {}
+var height := 1.65
+var version := ""
+var title := ""
+var author := ""
+var expressions: Dictionary = {}
+var meshes: Array[MeshInstance3D] = []
+var toon_count := 0
+var spring_count := 0
+var _pivot: Node3D
+var _face := Face.new()
+var _physics := Springs.new()
+var _node_bones := {}
+var _fade := 1.
+
+func load_vrm(path: String) -> String:
+	if _pivot != null or not is_inside_tree():
+		return "OPEN"
+	var doc := Doc.new()
+	var error := doc.read(path)
+	if not error.is_empty():
+		return error
+	_pivot = Node3D.new()
+	_pivot.name = "RestFrame"
+	add_child(_pivot)
+	_pivot.add_child(doc.model)
+	var meta := Doc.dict(doc.vrm.get("meta"))
+	title = str(meta.get("name",meta.get("title",path.get_file().get_basename()))).strip_edges().left(120)
+	author = str(meta.get("author",", ".join(Doc.arr(meta.get("authors"))))).left(120)
+	version = "0.x" if doc.legacy else "1.0"
+	if not _map(doc):
+		return "HUMANOID"
+	var mesh_nodes := {}
+	var nodes := doc.state.get_nodes()
+	var by_name := {}
+	for mesh in doc.model.find_children("*","MeshInstance3D",true,false):
+		by_name[str(mesh.name)] = mesh
+	for i in nodes.size():
+		if nodes[i].get_mesh() < 0:
+			continue
+		var node := by_name.get(nodes[i].resource_name) as MeshInstance3D
+		if node and node.mesh and node.get_surface_override_material_count() > 0:
+			meshes.append(node)
+			mesh_nodes[i] = node
+			node.extra_cull_margin = .45
+	if meshes.is_empty():
+		return "GEOMETRY"
+	if not _calibrate():
+		return "HUMANOID"
+	var toon := Toon.new()
+	toon.build(doc)
+	toon_count = toon.materials.size()
+	for i in mesh_nodes:
+		var node: MeshInstance3D = mesh_nodes[i]
+		var primitives := Doc.arr(doc.source.meshes[nodes[i].get_mesh()].get("primitives"))
+		for surface in mini(node.mesh.get_surface_count(),primitives.size()):
+			var id := Doc.idx(Doc.dict(primitives[surface]).get("material"))
+			if toon.materials.has(id):
+				node.set_surface_override_material(surface,toon.materials[id])
+	_face.build(doc,skeleton,bones,mesh_nodes,toon.materials)
+	expressions = _face.expressions
+	_physics.build(doc,skeleton,_node_bones,bones)
+	spring_count = _physics.segments.size()
+	return ""
+
+func _map(doc: Doc) -> bool:
+	var nodes := doc.state.get_nodes()
+	var hip: int = doc.roles.hips
+	for entry in doc.state.get_skeletons():
+		var sk := entry.get_godot_skeleton()
+		if not sk:
+			continue
+		var map := {}
+		for index in entry.get_joints():
+			var bone := sk.find_bone(nodes[index].resource_name)
+			if bone >= 0:
+				map[index] = bone
+		if not map.has(hip):
+			continue
+		_node_bones = map
+		skeleton = sk
+		break
+	if not skeleton:
+		return false
+	skeleton.reset_bone_poses()
+	for key in doc.roles:
+		var index: int = doc.roles[key]
+		if index < 0 or index >= nodes.size() or not _node_bones.has(index):
+			continue
+		bones[key] = _node_bones[index]
+	for key in Doc.REQUIRED:
+		if not bones.has(key):
+			return false
+	return true
+
+func _calibrate() -> bool:
+	var rel := global_transform.affine_inverse() * skeleton.global_transform
+	var hip := rel * skeleton.get_bone_global_rest(bones.hips).origin
+	var head := rel * skeleton.get_bone_global_rest(bones.head).origin
+	var right := rel * skeleton.get_bone_global_rest(bones.rightUpperArm).origin
+	var left := rel * skeleton.get_bone_global_rest(bones.leftUpperArm).origin
+	var foot_l := rel * skeleton.get_bone_global_rest(bones.leftFoot).origin
+	var foot_r := rel * skeleton.get_bone_global_rest(bones.rightFoot).origin
+	var up := head - (foot_l+foot_r)*.5
+	var side := right-left
+	if not up.is_finite() or not side.is_finite() or up.length() < .001 or side.length() < .0001:
+		return false
+	# VRM is Y-up. Derive the horizontal axis from the shoulder line instead
+	# of hard-coding a half turn per version. Also handles converted A poses.
+	var y := Vector3.UP if up.normalized().dot(Vector3.UP) > .94 else up.normalized()
+	var z := side.cross(y).normalized()
+	if z.length_squared() < .5:
+		return false
+	var basis_fix := Basis(y.cross(z),y,z).transposed()
+	var span := up.dot(y)
+	var unit := 1.
+	if span < .40 or span > 3.:
+		unit = 1.42/span
+	_pivot.basis = basis_fix.scaled(Vector3.ONE*unit)
+	var sole := minf(foot_l.dot(y),foot_r.dot(y))*unit
+	var bottom := INF
+	var top := -INF
+	for mesh in meshes:
+		var space := global_transform.affine_inverse() * mesh.global_transform
+		var box := space * mesh.mesh.get_aabb()
+		bottom = minf(bottom,box.position.y)
+		top = maxf(top,box.end.y)
+	var size := span * unit
+	var crown := head.dot(y)*unit
+	if bottom < sole-.18*size or bottom > sole+.01*size:
+		bottom = sole-.055*size
+	if top > crown+.26*size or top < crown+.025*size:
+		top = crown+.13*size
+	var center := _pivot.basis * hip
+	_pivot.position = Vector3(-center.x,-bottom,-center.z)
+	height = top-bottom
+	return is_finite(height) and height >= .40 and height <= 3.80
+
+func secondary(dt: float, wind: Vector3, look: Vector3, strength: float) -> void:
+	if not skeleton or dt <= 0.:
+		return
+	_face.animate(dt,look,global_basis)
+	_physics.advance(dt,wind,strength)
+
+func expression(key: String, value: float) -> void:
+	_face.set_expression(key,value)
+
+func set_fade(alpha: float) -> void:
+	var opacity := clampf(alpha,0.,1.)
+	if is_equal_approx(opacity,_fade):
+		return
+	_fade = opacity
+	for mesh in meshes:
+		mesh.visible = opacity > .001
+		mesh.transparency = 1.-opacity if mesh.visible else 0.

@@ -56,3 +56,5 @@ reports/interaction/*.json
 *.ogg
 *.flac
 *.dat
+*.vrm
+*.mm

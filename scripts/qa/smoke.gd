@@ -131,6 +131,27 @@ func _orphans() -> Variant:
 
 func _exercise() -> void:
 	var actor:CharacterBody3D=host.player
+	_assert(host.avatar.model==null and host.settings.avatar_path.is_empty(),"no default avatar")
+	for file in DirAccess.get_files_at("res://assets/motion"):
+		_assert(not file.to_lower().ends_with(".vrm"),"no bundled VRM")
+	for name_ in ["catalog.json","db.mm","search.mm","LICENSE.txt","ATTRIBUTION.txt"]:
+		_assert(FileAccess.file_exists("res://assets/motion/"+name_),name_)
+	for item in args:
+		if not item.begins_with("--qa-vrm="):continue
+		var path:=item.trim_prefix("--qa-vrm=")
+		host.avatar._choose(path)
+		_assert(host.avatar.model!=null and host.avatar.visible_path==path,"external VRM")
+		if host.avatar.model:
+			actor.drive(Vector3.FORWARD)
+			for i in 49:await get_tree().physics_frame
+			_assert(host.avatar.mm.frame>=0 and host.avatar.mm.serial>0,"live pose search")
+			actor.drive(Vector3.ZERO)
+			await _shot("vrm_"+str(host.avatar.model.version))
+			actor.release_drive()
+			host.avatar.remove()
+			actor.warp(actor.gate)
+			for i in 6:await get_tree().physics_frame
+			_assert(not host.avatar.model and host.settings.avatar_path.is_empty(),"unload avatar")
 	var before:=actor.position
 	_key(KEY_W)
 	for i in 24:await get_tree().physics_frame
@@ -187,7 +208,7 @@ func _failed(id:String) -> void:
 
 func _save() -> void:
 	var out:=FileAccess.open(root_path+"smoke.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"version":"0.1.4","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
+	out.store_string(JSON.stringify({"version":"0.1.5","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
 	out.close()
 
 func _finish() -> void:

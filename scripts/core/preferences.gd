@@ -2,8 +2,8 @@ extends RefCounted
 ## Persistence excludes player position, door states and transient diagnostic overlays.
 const FILE:="user://preferences.cfg"
 const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa","fxaa","render_scale","fsr","fsr2","dynamic_scale","deband","anisotropy","shadow_quality","lod_bias","occlusion","view_distance","vegetation"]
-const TRANSIENT:=["player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
-const CONTROLS:={"forward":KEY_W,"backward":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_C,"interact":KEY_E,"flashlight":KEY_F,"pause":KEY_ESCAPE,"debug":KEY_DELETE,"fullscreen":KEY_F11,"screenshot":KEY_F12}
+const TRANSIENT:=["mm_debug","player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
+const CONTROLS:={"forward":KEY_W,"backward":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_C,"interact":KEY_E,"flashlight":KEY_F,"pause":KEY_ESCAPE,"debug":KEY_DELETE,"fullscreen":KEY_F11,"screenshot":KEY_F12,"perspective":KEY_V,"shoulder":KEY_Q}
 # Keep all five columns aligned. Custom uses index 5 and never rewrites a slider.
 const PRESETS:={
 	"environment_quality":[0,1,2,3,3],
@@ -36,6 +36,9 @@ const MOTION:={
 	"stairs":[.85,.76,.65,0.]
 }
 const RANGES:={
+	"orbit_distance":[.75,6.],"orbit_spring":[7.,42.],"orbit_shoulder":[0.,.85],
+	"mm_pose":[.1,4.],"mm_path":[.1,4.],"mm_feet":[.1,4.],"mm_inertia":[.09,.65],
+	"mm_stride":[0.,1.4],"mm_ik":[0.,1.],"vrm_spring":[0.,2.],"vrm_smile":[0.,1.],
 	"year":[2000,2099],"month":[1,12],"date_day":[1,31],"moon_offset":[-1.,1.],"moon_energy":[0.,3.],
 	"city_glow":[0.,3.],"environment_quality":[0,3],"weather_period":[10.,1800.],"evaporation":[0.,8.],
 	"air_temp":[-10.,45.],"gusts":[0.,2.],"bolt_rate":[.25,3.],"cloud_speed":[0.,8.],"cloud_shadow":[0.,1.],
@@ -70,6 +73,9 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 	nodisk=testing
 	var lang:=OS.get_locale_language()
 	defaults={
+		"avatar_path":"","vrm_face":"happy","third_person":false,"left_shoulder":false,"orbit_distance":2.68,"orbit_spring":19.,"orbit_shoulder":.36,
+		"mm_strafe":false,"mm_debug":false,"mm_pose":1.,"mm_path":1.,"mm_feet":1.,"mm_inertia":.27,
+		"mm_stride":1.,"mm_ik":1.,"vrm_spring":1.,"vrm_smile":0.,
 		"audio_master":80,"audio_bgm":80,"audio_ambience":80,"audio_weather":80,
 		"audio_footsteps":80,"audio_interaction":80,"audio_ui":80,
 		"audio_track":0,"audio_mode":0,"audio_reverb":true,"audio_debug":false,

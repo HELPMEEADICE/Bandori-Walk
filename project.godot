@@ -17,7 +17,7 @@ config/name_localized={
 "ko": "뱅드림 산책",
 "zh_CN": "漫步邦多利"
 }
-config/version="0.1.4"
+config/version="0.1.5"
 run/main_scene="res://scenes/main/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BandoriWalk"
@@ -55,12 +55,11 @@ common/max_physics_steps_per_frame=10
 
 [rendering]
 
-limits/global_shader_variables/buffer_size=262144
-
 reflections/reflection_atlas/reflection_size=128
 reflections/reflection_atlas/reflection_count=2
 textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_3d=1
+limits/global_shader_variables/buffer_size=262144
 environment/defaults/default_clear_color=Color(0.043, 0.067, 0.129, 1)
 occlusion_culling/use_occlusion_culling=true
 lights_and_shadows/positional_shadow/atlas_size=2048
@@ -71,7 +70,6 @@ bw_finish={
 "type": "vec4",
 "value": Vector4(1, 1, 1, 1)
 }
-
 bw_conditions={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 1)

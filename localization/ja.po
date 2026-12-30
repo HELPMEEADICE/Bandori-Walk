@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.4\n"
+"Project-Id-Version: Bandori Walk 0.1.5\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1867,3 +1867,138 @@ msgstr "円形"
 
 msgid "SET_AUTOFOCUS"
 msgstr "中央オートフォーカス"
+
+msgid "DEBUG_AVATAR"
+msgstr "アバター"
+
+msgid "DEBUG_MATCHING"
+msgstr "動作マッチ"
+
+msgid "INPUT_PERSPECTIVE"
+msgstr "視点切替"
+
+msgid "INPUT_SHOULDER"
+msgstr "肩越し左右切替"
+
+msgid "GROUP_WARDROBE"
+msgstr "マイ VRM"
+
+msgid "GROUP_ORBIT"
+msgstr "三人称カメラ"
+
+msgid "CMD_VRM_OPEN"
+msgstr "VRM ファイルを選択…"
+
+msgid "CMD_VRM_REMOVE"
+msgstr "解除して履歴を消去"
+
+msgid "AVATAR_CONTROLS"
+msgstr "ドラッグで回転、ホイールで拡大。前回のファイルの場所を記憶します。"
+
+msgid "AVATAR_EMPTY"
+msgstr "アバター未選択。端末の VRM 0.x または 1.0 を読み込めます。"
+
+msgid "AVATAR_FAILED"
+msgstr "読み込めません（{code}）。ファイルと周囲の空間を確認してください。"
+
+msgid "STAT_AVATAR"
+msgstr "名前とバージョン"
+
+msgid "STAT_VRM_SIZE"
+msgstr "身長とボーン数"
+
+msgid "SET_VRM_SMILE"
+msgstr "表情の強さ"
+
+msgid "SET_VRM_SPRING"
+msgstr "揺れの強さ"
+
+msgid "SET_THIRD_PERSON"
+msgstr "三人称"
+
+msgid "SET_LEFT_SHOULDER"
+msgstr "左肩越し"
+
+msgid "SET_ORBIT_DISTANCE"
+msgstr "追従距離"
+
+msgid "SET_ORBIT_SHOULDER"
+msgstr "横オフセット"
+
+msgid "SET_ORBIT_SPRING"
+msgstr "追従応答"
+
+msgid "GROUP_MATCHER"
+msgstr "ポーズ検索"
+
+msgid "GROUP_WEIGHTS"
+msgstr "重みと補正"
+
+msgid "SET_MM_DEBUG"
+msgstr "骨格と軌道"
+
+msgid "SET_MM_STRAFE"
+msgstr "カメラの向きに固定"
+
+msgid "MM_COLORS"
+msgstr "緑は予測、黄は選択軌道、赤い十字は接地固定。パネルを閉じても表示されます。"
+
+msgid "STAT_MM_CLIP"
+msgstr "モーション"
+
+msgid "STAT_MM_FRAME"
+msgstr "フレーム"
+
+msgid "STAT_MM_CANDIDATES"
+msgstr "候補フレーム"
+
+msgid "STAT_MM_COST"
+msgstr "コスト"
+
+msgid "STAT_MM_US"
+msgstr "時間と検索数"
+
+msgid "STAT_MM_SUPPORT"
+msgstr "接地"
+
+msgid "STAT_MM_FOOT_L"
+msgstr "左足目標"
+
+msgid "STAT_MM_FOOT_R"
+msgstr "右足目標"
+
+msgid "STAT_MM_SPEED"
+msgstr "歩調と歩幅"
+
+msgid "SET_MM_PATH"
+msgstr "軌道"
+
+msgid "SET_MM_POSE"
+msgstr "姿勢"
+
+msgid "SET_MM_FEET"
+msgstr "支持足"
+
+msgid "SET_MM_INERTIA"
+msgstr "慣性遷移"
+
+msgid "SET_MM_STRIDE"
+msgstr "歩幅補正"
+
+msgid "SET_MM_IK"
+msgstr "足の IK"
+
+msgid "MM_LICENSE"
+msgstr "モーション © 2022 Bandai Namco Research Inc. · CC BY-NC 4.0 · リターゲット済み、非商用限定。"
+
+msgid "MM_IDLE"
+msgstr "待機"
+
+msgid "MM_DUCK"
+msgstr "しゃがみ"
+
+msgid "MM_AIR"
+msgstr "空中"
+
+msgid "SET_VRM_FACE"
+msgstr "表情"

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.4\n"
+"Project-Id-Version: Bandori Walk 0.1.5\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1867,3 +1867,138 @@ msgstr "圆形"
 
 msgid "SET_AUTOFOCUS"
 msgstr "中心自动对焦"
+
+msgid "DEBUG_AVATAR"
+msgstr "角色"
+
+msgid "DEBUG_MATCHING"
+msgstr "动作匹配"
+
+msgid "INPUT_PERSPECTIVE"
+msgstr "切换视角"
+
+msgid "INPUT_SHOULDER"
+msgstr "切换肩侧"
+
+msgid "GROUP_WARDROBE"
+msgstr "我的 VRM"
+
+msgid "GROUP_ORBIT"
+msgstr "第三人称镜头"
+
+msgid "CMD_VRM_OPEN"
+msgstr "选择 VRM 文件…"
+
+msgid "CMD_VRM_REMOVE"
+msgstr "卸载并忘记角色"
+
+msgid "AVATAR_CONTROLS"
+msgstr "拖动预览旋转，滚轮缩放。自动记住上次选择的本地路径。"
+
+msgid "AVATAR_EMPTY"
+msgstr "尚未选择角色。可导入本机 VRM 0.x 或 1.0 文件。"
+
+msgid "AVATAR_FAILED"
+msgstr "无法导入角色（{code}），请检查文件和周围空间。"
+
+msgid "STAT_AVATAR"
+msgstr "名称与版本"
+
+msgid "STAT_VRM_SIZE"
+msgstr "身高与骨骼数"
+
+msgid "SET_VRM_SMILE"
+msgstr "表情权重"
+
+msgid "SET_VRM_SPRING"
+msgstr "弹簧骨骼强度"
+
+msgid "SET_THIRD_PERSON"
+msgstr "第三人称"
+
+msgid "SET_LEFT_SHOULDER"
+msgstr "左肩视角"
+
+msgid "SET_ORBIT_DISTANCE"
+msgstr "跟随距离"
+
+msgid "SET_ORBIT_SHOULDER"
+msgstr "肩侧偏移"
+
+msgid "SET_ORBIT_SPRING"
+msgstr "跟随响应"
+
+msgid "GROUP_MATCHER"
+msgstr "姿态搜索"
+
+msgid "GROUP_WEIGHTS"
+msgstr "匹配权重与调整"
+
+msgid "SET_MM_DEBUG"
+msgstr "骨骼与轨迹"
+
+msgid "SET_MM_STRAFE"
+msgstr "保持面向镜头前方"
+
+msgid "MM_COLORS"
+msgstr "薄荷绿为预测轨迹，琥珀色为匹配轨迹，红色十字为锁定的脚。关闭面板后仍可查看。"
+
+msgid "STAT_MM_CLIP"
+msgstr "当前动作"
+
+msgid "STAT_MM_FRAME"
+msgstr "数据库帧"
+
+msgid "STAT_MM_CANDIDATES"
+msgstr "候选帧"
+
+msgid "STAT_MM_COST"
+msgstr "匹配代价"
+
+msgid "STAT_MM_US"
+msgstr "耗时与搜索帧数"
+
+msgid "STAT_MM_SUPPORT"
+msgstr "脚部接触"
+
+msgid "STAT_MM_FOOT_L"
+msgstr "左脚目标"
+
+msgid "STAT_MM_FOOT_R"
+msgstr "右脚目标"
+
+msgid "STAT_MM_SPEED"
+msgstr "步频与步幅"
+
+msgid "SET_MM_PATH"
+msgstr "轨迹"
+
+msgid "SET_MM_POSE"
+msgstr "姿态"
+
+msgid "SET_MM_FEET"
+msgstr "支撑脚"
+
+msgid "SET_MM_INERTIA"
+msgstr "惯性过渡"
+
+msgid "SET_MM_STRIDE"
+msgstr "步幅补偿"
+
+msgid "SET_MM_IK"
+msgstr "足部 IK"
+
+msgid "MM_LICENSE"
+msgstr "动捕数据 © 2022 Bandai Namco Research Inc. · CC BY-NC 4.0 · 已重定向，仅限非商业使用。"
+
+msgid "MM_IDLE"
+msgstr "静立"
+
+msgid "MM_DUCK"
+msgstr "蹲伏"
+
+msgid "MM_AIR"
+msgstr "腾空"
+
+msgid "SET_VRM_FACE"
+msgstr "表情"

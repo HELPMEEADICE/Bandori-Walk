@@ -16,6 +16,7 @@ var collider:=CollisionShape3D.new()
 var _clear:=CapsuleShape3D.new()
 signal contact_sound(kind:String,side:float,run:float,duck:float,grade:float,impact:float)
 var settings:Dictionary
+var avatar:Node
 var active:=false
 var input_enabled:=true
 var mode:=WALK
@@ -84,6 +85,9 @@ func apply_settings() -> void:
 	floor_snap_length=float(settings.step_height)+.018
 	var height:float=settings.body_height
 	var radius:float=settings.body_radius
+	if avatar and avatar.fit.x>0.:
+		height=avatar.fit.x
+		radius=avatar.fit.y
 	if height==_stand_height and radius==_radius:return
 	if active and mode!=NOCLIP and not clear_at(position,height,radius):
 		settings.body_height=_stand_height
@@ -176,6 +180,7 @@ func warp(p:Vector3,yaw:float=0.,pitch:float=0.,save:bool=true) -> void:
 	_duck_amount=0.
 	_air_time=0.
 	reset_view()
+	if avatar:avatar.reset()
 	reset_physics_interpolation()
 	if save:
 		last_safe=p
@@ -224,6 +229,7 @@ func reset_view() -> void:
 
 func _process(_delta:float) -> void:
 	if active and mode==WALK:view.present(Engine.get_physics_interpolation_fraction())
+	if active and avatar:avatar.camera(_delta)
 
 func _set_duck(want:bool,dt:float) -> void:
 	if not want and _duck_amount>0. and not clear_at(position,_stand_height):want=true
@@ -239,6 +245,8 @@ func _planar(move:Vector3,fast:bool,grounded:bool,dt:float) -> Vector3:
 	var wish:=basis.inverse()*move.limit_length()
 	wish.x*=.86
 	if wish.z>0.:wish.z*=.74
+	if settings.third_person and settings.mm_strafe and wish.z>0.:
+		wish.z=minf(wish.z,1.11/float(settings.sprint_speed if fast else settings.walk_speed))
 	var pace:float=settings.sprint_speed if fast else settings.walk_speed
 	var goal:=basis*wish*lerpf(pace,settings.crouch_speed,_duck_amount)
 	var h:=Vector3(velocity.x,0.,velocity.z)
@@ -366,11 +374,16 @@ func _physics_process(delta:float) -> void:
 		var old_phase:float=view.phase
 		view.tick(delta,relative,_on_surface,grounded and _on_surface and not jumping,platform,_duck_amount,jumping,impact)
 		var footfall:bool=(old_phase<PI)!=(view.phase<PI)
+		var foot_side:=1. if view.phase<PI else -1.
+		if avatar and avatar.model:
+			var touch:float=avatar.tick(delta,relative,move,fast,_duck_amount,_on_surface)
+			footfall=touch!=0.
+			if footfall:foot_side=touch
 		if not platform and (jumping or impact>0. or (footfall and grounded and _on_surface)):
 			var pace:=Vector2(relative.x,relative.z).length()/delta
 			var run:=smoothstep(settings.walk_speed,maxf(settings.sprint_speed,settings.walk_speed+.1),pace)
 			var kind:="jump" if jumping else ("land" if impact>0. else ("crouch" if _duck_amount>.5 else ("run" if run>.5 else "walk")))
-			contact_sound.emit(kind,1. if view.phase<PI else -1.,run,_duck_amount,relative.y,impact)
+			contact_sound.emit(kind,foot_side,run,_duck_amount,relative.y,impact)
 		_timer+=delta
 		if _timer>=.33:
 			_timer=0.

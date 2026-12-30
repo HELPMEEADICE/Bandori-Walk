@@ -53,7 +53,9 @@ func _in_reach(entry: Dictionary, check_wall: bool) -> bool:
 	var body: StaticBody3D = entry.body
 	var eye := player.global_position + Vector3.UP * 1.55
 	var view := get_viewport().get_camera_3d()
-	if is_instance_valid(view) and player.is_ancestor_of(view):
+	if player.get("avatar") and player.avatar.blend>.01:
+		eye=player.avatar.eye()
+	elif is_instance_valid(view) and player.is_ancestor_of(view):
 		eye = view.global_position
 	elif is_instance_valid(_capsule):
 		eye = _capsule.global_position + Vector3.UP * (_capsule.shape.height * .5 - .10)

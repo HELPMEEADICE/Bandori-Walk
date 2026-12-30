@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.4\n"
+"Project-Id-Version: Bandori Walk 0.1.5\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1867,3 +1867,138 @@ msgstr "Circle"
 
 msgid "SET_AUTOFOCUS"
 msgstr "Center autofocus"
+
+msgid "DEBUG_AVATAR"
+msgstr "Avatar"
+
+msgid "DEBUG_MATCHING"
+msgstr "Motion matching"
+
+msgid "INPUT_PERSPECTIVE"
+msgstr "Switch view"
+
+msgid "INPUT_SHOULDER"
+msgstr "Swap shoulders"
+
+msgid "GROUP_WARDROBE"
+msgstr "My VRM"
+
+msgid "GROUP_ORBIT"
+msgstr "Orbit camera"
+
+msgid "CMD_VRM_OPEN"
+msgstr "Choose a VRM file…"
+
+msgid "CMD_VRM_REMOVE"
+msgstr "Unload and forget avatar"
+
+msgid "AVATAR_CONTROLS"
+msgstr "Drag to rotate, scroll to zoom. The last local path is remembered."
+
+msgid "AVATAR_EMPTY"
+msgstr "No avatar selected. Import a local VRM 0.x or 1.0 file."
+
+msgid "AVATAR_FAILED"
+msgstr "Import failed ({code}). Check the file and available space."
+
+msgid "STAT_AVATAR"
+msgstr "Name and version"
+
+msgid "STAT_VRM_SIZE"
+msgstr "Height and bones"
+
+msgid "SET_VRM_SMILE"
+msgstr "Expression weight"
+
+msgid "SET_VRM_SPRING"
+msgstr "Spring bones"
+
+msgid "SET_THIRD_PERSON"
+msgstr "Third person"
+
+msgid "SET_LEFT_SHOULDER"
+msgstr "Left shoulder"
+
+msgid "SET_ORBIT_DISTANCE"
+msgstr "Distance"
+
+msgid "SET_ORBIT_SHOULDER"
+msgstr "Side offset"
+
+msgid "SET_ORBIT_SPRING"
+msgstr "Responsiveness"
+
+msgid "GROUP_MATCHER"
+msgstr "Pose search"
+
+msgid "GROUP_WEIGHTS"
+msgstr "Weights and adjustments"
+
+msgid "SET_MM_DEBUG"
+msgstr "Bones and paths"
+
+msgid "SET_MM_STRAFE"
+msgstr "Strafe relative to view"
+
+msgid "MM_COLORS"
+msgstr "Mint shows the prediction, amber the match. Red crosses mark planted feet. Close the panel to walk."
+
+msgid "STAT_MM_CLIP"
+msgstr "Motion"
+
+msgid "STAT_MM_FRAME"
+msgstr "Frame"
+
+msgid "STAT_MM_CANDIDATES"
+msgstr "Candidates"
+
+msgid "STAT_MM_COST"
+msgstr "Cost"
+
+msgid "STAT_MM_US"
+msgstr "Time and rows"
+
+msgid "STAT_MM_SUPPORT"
+msgstr "Contact"
+
+msgid "STAT_MM_FOOT_L"
+msgstr "Left IK"
+
+msgid "STAT_MM_FOOT_R"
+msgstr "Right IK"
+
+msgid "STAT_MM_SPEED"
+msgstr "Rate and stride"
+
+msgid "SET_MM_PATH"
+msgstr "Trajectory"
+
+msgid "SET_MM_POSE"
+msgstr "Pose"
+
+msgid "SET_MM_FEET"
+msgstr "Foot contact"
+
+msgid "SET_MM_INERTIA"
+msgstr "Inertialization"
+
+msgid "SET_MM_STRIDE"
+msgstr "Stride warp"
+
+msgid "SET_MM_IK"
+msgstr "Foot IK"
+
+msgid "MM_LICENSE"
+msgstr "Motion © 2022 Bandai Namco Research Inc. · CC BY-NC 4.0 · Retargeted for noncommercial use."
+
+msgid "MM_IDLE"
+msgstr "Idle"
+
+msgid "MM_DUCK"
+msgstr "Crouch"
+
+msgid "MM_AIR"
+msgstr "Airborne"
+
+msgid "SET_VRM_FACE"
+msgstr "Expression"

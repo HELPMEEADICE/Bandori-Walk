@@ -1,10 +1,39 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.4 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
+0.1.5 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.5 自定义角色与动作匹配
+
+默认以第一人称启动，游戏不附带 VRM。按 **V** 选择本机的 VRM 0.x 或 1.0 文件。导入后按 V 切换视角，Q 换肩，滚轮调距。按 Del 打开「角色」预览、旋转、缩放、更换或卸载模型。在「动作匹配」中可调节姿态和轨迹权重、步幅、惯性及脚部 IK，也可查看候选帧、骨骼、支撑脚与预测轨迹。
+
+- [运行时导入](scripts/vrm/vrm.gd)读取自包含文件，校正人形骨架和静止姿态，适配 MToon、表情、注视与弹簧骨骼。支持内嵌 PNG 或 JPEG，单文件上限 256 MiB。记忆的路径只保存在本机设置中，卸载时清除。
+- [姿态检索](scripts/avatar/matcher.gd)结合关节位置和速度、脚部接触与未来 0.2、0.4、0.6、1.0 秒的轨迹，在离线聚类索引中筛选候选并按 69 维特征评分。[重定向与 IK](scripts/avatar/rig.gd)处理惯性过渡、步幅与地面支撑，位移由 CharacterBody3D 决定。站立、起停衔接、蹲跳与伸手包含程序化动作。
+- [镜头与角色控制](scripts/avatar/director.gd)处理跟随、避障与近身淡出。第三人称测试覆盖两种体型、花咲川和月之森的楼梯，以及羽丘的电梯。快速转向或上楼偶有滑步，衣物与交互手部仍可能穿插。Linux 仅完成无窗口检查。
+
+### 在本机生成动作库
+
+需要 Git LFS、Python 3.11 以上、NumPy 和 SciPy。以下命令从项目根目录运行。首次获取会克隆 [Bandai Namco Research Motiondataset](https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset)，从历史版本读取两份 data.zip，再核对当前数据、JSON 标注及 cfg 标签。动捕和生成的动作库均不随源码仓库分发。使用时须保留[署名与修改说明](tools/motion015/ATTRIBUTION.txt)，遵守 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 的非商业限制。
+
+```sh
+mkdir -p reports/motion015 assets/motion
+python -X utf8 tools/motion015/fetch.py
+python -X utf8 tools/motion015/bake.py --out .work/motion015/bake
+for file in db.mm catalog.json ATTRIBUTION.txt LICENSE.txt
+do
+    cp ".work/motion015/bake/$file" assets/motion/
+done
+python -X utf8 tools/motion015/index_search.py
+python -X utf8 tools/motion015/verify.py --db assets/motion --inventory .work/motion015/bake/inventory.json --report reports/motion015/review.json
+python -X utf8 tools/motion015/audit_search.py --engine godot
+```
+
+可在 `.work/motion015/bake/index.html` 浏览 3,077 段动作。当前筛入 141 段 feminine 移动动作，共 23,078 帧。最后一条命令用 Godot 4.7.2 和穷举结果对照，可将 `godot` 换成可执行文件路径。生成动作库后仍需准备下文所列的校园资源。
+
+[三校路线](tools/validation/tour015.gd)和[足部蒙皮复测](tools/validation/soles015.gd)另需在 `.work/motion015/cc/` 放入 [VRoid Studio 的 CC0 样本](https://vroid.pixiv.help/hc/en-us/articles/4402614652569) `HairSample_Female.vrm`、`HairSample_Male.vrm` 及女性样本的 1.0 转换件 `HairSample_Female_1.vrm`。这些名称仅用于测试。完整录像和前后对比工具还依赖本地采集帧与基线记录。
 
 ## 0.1.4 渲染与摄影
 

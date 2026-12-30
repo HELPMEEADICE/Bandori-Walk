@@ -26,6 +26,10 @@ func populate() -> void:
 			_weather_page()
 		"lighting":
 			_lighting_page()
+		"avatar":
+			_avatar_page()
+		"matching":
+			_matching_page()
 		"player":
 			_player_page()
 		"audio":
@@ -419,6 +423,47 @@ func _motion_page() -> void:
 	fold("camera")
 	toggle("dynamic_fov")
 	slider("fov_gain", 0, 12, .1, "°", 1)
+
+
+func _avatar_page() -> void:
+	fold("wardrobe")
+	action("vrm_open","","","primary")
+	if ui.host.get("avatar") and ui.host.avatar.model:
+		var preview:=preload("../avatar/preview.gd").new()
+		group.add_child(preview)
+		preview.setup(ui.host.avatar.model,skin.u)
+		note("AVATAR_CONTROLS")
+		data(["avatar","vrm_size"])
+		action("vrm_remove")
+		var faces:Array=ui.host.avatar.model.expressions.keys()
+		if not faces.is_empty():
+			var labels:=[]
+			for face in faces:labels.append(str(face).left(16))
+			choices("vrm_face",labels,faces)
+			elements.vrm_face.fit_to_longest_item=false
+			slider("vrm_smile",0.,1.,.01)
+		slider("vrm_spring",0.,2.,.02)
+	else:note("AVATAR_EMPTY")
+	fold("orbit")
+	toggle("third_person")
+	toggle("left_shoulder")
+	slider("orbit_distance",.75,6.,.05,"m",2,true)
+	slider("orbit_shoulder",0.,.85,.01,"m")
+	slider("orbit_spring",7.,42.,1.,"",0)
+
+
+func _matching_page() -> void:
+	fold("matcher")
+	toggle("mm_debug")
+	toggle("mm_strafe")
+	note("MM_COLORS")
+	data(["mm_clip","mm_frame","mm_candidates","mm_cost","mm_us","mm_support","mm_foot_l","mm_foot_r","mm_speed"])
+	fold("weights")
+	for id in ["mm_path","mm_pose","mm_feet"]:slider(id,.1,4.,.05)
+	slider("mm_inertia",.09,.65,.01,"s")
+	slider("mm_stride",0.,1.4,.01)
+	slider("mm_ik",0.,1.,.01)
+	note("MM_LICENSE")
 
 
 func _player_page() -> void:

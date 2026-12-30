@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>步态档案 · 漫步邦多利 0.1.5</title>
+<style>
+:root{color-scheme:light;--paper:#f4f5f0;--ink:#183a36;--muted:#53716d;--line:#d7e0db;--green:#006953;--orange:#ae4f2c;--mint:#daeee3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{padding:28px 4vw;margin:auto;max-width:1600px}
+header,.facts,.tools,.controls,footer,.viewline,.legend,nav{display:flex;align-items:center;gap:14px}header{justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #a9bdb6;margin-bottom:23px}h1,h2,p{margin:0}h1{letter-spacing:.04em;font-size:clamp(25px,3vw,38px);line-height:1.3}h2{font-size:19px}.sub,small,footer{color:var(--muted);font-size:13px}.sub{margin-top:5px}
+.facts{gap:2.2vw;flex-shrink:0}.facts b{font:600 25px "Segoe UI",sans-serif;display:block}.facts small{font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(375px,0.94fr) minmax(500px,1.4fr);gap:26px}
+.panel{border:1px solid var(--line);background:white;border-radius:15px;overflow:hidden}
+.viewline{padding:17px 19px 0;justify-content:space-between}.viewline div{min-width:0}.viewline .sub{overflow-wrap:anywhere}
+.legend{font-size:12px;color:var(--muted);gap:12px;padding:0 19px 10px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--swatch)}
+canvas{display:block;width:100%;height:clamp(280px,36vh,445px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.tools{gap:7px;flex-wrap:wrap;margin-bottom:10px}.tools>*{min-width:0}.tools input{flex:1 1 140px}.tools select{flex:auto}
+.controls{padding:9px 18px 13px;gap:10px;flex-wrap:wrap}.controls input{flex:1;min-width:85px}.controls button{padding:6px 11px}.controls output{font-size:13px}
+button,select,input{accent-color:var(--green);cursor:pointer;font:inherit;background:white;border:1px solid #c0d0c9;border-radius:7px;padding:7px 9px;color:inherit}
+input[type=search]{cursor:text}button:hover,button:focus-visible,select:hover{border-color:var(--green)}.primary{color:white;background:var(--green);border-color:var(--green)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 19px;gap:10px;border-top:1px solid var(--line)}
+.stat b{display:block;font-size:17px;line-height:1.42}.note{margin:0 18px 14px;background:#f2f6f2;padding:11px 13px;border-radius:8px;font-size:13px}
+nav{justify-content:space-between;padding:10px 13px;border-top:1px solid var(--line);font-size:13px}nav>div{display:flex;align-items:center;gap:10px}button:disabled{opacity:.45;cursor:initial}
+.result{overflow:auto}table{border-spacing:0;width:100%;text-align:right;white-space:nowrap;font-size:14px}th{background:#e9eee9;font-weight:500;color:#435f58;padding:12px 8px;font-size:13px}
+td{border-top:1px solid #e3e8e5;padding:9px 8px}td:first-child,th:first-child{text-align:left;padding-left:16px}td:last-child,th:last-child{padding-right:14px}td:nth-child(2),th:nth-child(2){text-align:left}
+tbody tr{cursor:pointer;transition:background .12s}tr:hover{background:#f2f8f5}tr[aria-selected=true]{background:var(--mint);box-shadow:inset 3px 0 var(--green)}
+.tag{font-size:12px;display:inline-block;padding:3px 8px;border-radius:5px;color:#405f54;background:#eaf0ec;white-space:nowrap}.tag.in{color:#055e46;background:#c8e9d5}.tag.inspect{color:#a83b1c;background:#ffe3d2}
+a{color:var(--green)}footer{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;justify-content:space-between;flex-wrap:wrap}footer p{max-width:830px}details{margin-top:13px;color:#415d56;font-size:13px}summary{cursor:pointer}details p{margin-top:8px}
+@media(max-width:1020px){main{padding:19px 20px}.layout{grid-template-columns:1fr;gap:16px}header{flex-wrap:wrap}.facts{gap:28px}canvas{height:340px}}
+@media(max-width:560px){main{padding:15px 10px}.layout{grid-template-columns:minmax(0,1fr)}.facts{gap:15px}.facts b{font-size:21px}.stat{padding:12px;gap:6px}.stat b{font-size:15px}canvas{height:285px}.viewline{padding:14px 14px 0}.controls{gap:6px;padding:6px 11px}.controls select{padding:6px}td{font-size:13px}header{margin-bottom:15px}.tools>*{max-width:100%}}
+</style>
+<main>
+<header><div><h1>步态档案</h1><p class="sub">漫步邦多利 0.1.5　/　Bandai Namco Research Motion Dataset</p></div>
+<div class="facts"><div><b id="amount"></b><small>原始片段</small></div><div><b id="kept"></b><small>入库片段</small></div><div><b id="ticks"></b><small>入库姿态 · 30 Hz</small></div></div></header>
+<div class="layout">
+<section aria-label="动作预览">
+<div class="panel">
+<div class="viewline"><div><h2 id="current"></h2><p id="filename" class="sub"></p></div><span id="tag"></span></div>
+<canvas id="stage" aria-label="拖动旋转骨架，右上角显示水平轨迹"></canvas>
+<div class="legend"><span style="--swatch:#147867">左侧</span><span style="--swatch:#b55a32">右侧</span><span style="--swatch:#dba132">支撑脚</span><small>拖动旋转 · 10 Hz 预览</small></div>
+<div class="controls">
+<button id="toggle" class="primary">暂停</button><input type="range" min="0" step=".01" value="0" aria-label="时间线" id="scrub">
+<output id="clock"></output><select id="rate" aria-label="播放速率"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option></select>
+<button id="reset" title="恢复观察方向">复位</button>
+</div>
+<div class="stat" id="metrics"></div><p id="reason" class="note"></p></div>
+<details><summary>采样、标注与筛选方法</summary>
+<p>逐帧读取两个原始 data.zip 内的 BVH。对照 JSON 的 content 和 style 编号、cfg 标签表与文件名，检查拓扑、通道、采样率、帧数与有限值。预览骨架用原始正向运动学结果，每三帧取一帧，坐标量化至厘米。头部圆点仅标明头关节，图形不展示手指或表情。</p>
+<p>根路径来自髋部水平投影并消除周期性摇摆。平面图上方是 −Z，起点为空心圆，箭头为当前朝向。正角向左，负角向右。速度以平滑路径的每帧导数估计。脚接触基于踝与趾速度、高度和三帧中值滤波。步数只计段内接触上升沿。</p>
+<p>归档共有 421,596 帧。第一套逐文件实测 36,665 帧，比仓库说明少 8 帧。第二套为 384,931 帧。原始片段可能从步态中间开始或结束。匹配库仅选取标签为 feminine 且运动与方向检查通过的移动片段。标注异常的非目标风格单列待查。其余动作只作索引。</p></details>
+</section>
+<section aria-label="筛选片段">
+<div class="tools">
+<select id="dataset" aria-label="数据集"><option value="">两套数据</option><option value="1">Dataset 1</option><option value="2">Dataset 2</option></select>
+<select id="content" aria-label="动作"><option value="">全部动作</option></select>
+<select id="style" aria-label="风格"><option value="">全部风格</option></select>
+<select id="use" aria-label="用途"><option value="">全部用途</option><option value="in" selected>已入库</option><option value="alternate">其他风格</option><option value="gesture">非移动</option><option value="inspect">待核查</option></select>
+<input type="search" id="query" placeholder="搜索动作或编号" aria-label="搜索动作或编号">
+</div>
+<div class="panel"><div class="result">
+<table><thead><tr><th>动作 · 编号</th><th>风格</th><th>帧</th><th>均速 m/s</th><th>转向 °</th><th>用途</th></tr></thead><tbody id="list"></tbody></table>
+</div><nav><div><span id="total"></span><button id="clear">清除筛选</button></div><div><button id="prev" aria-label="上一页">←</button><span id="page"></span><button id="next" aria-label="下一页">→</button></div></nav></div>
+</section>
+</div>
+<footer><p>© 2022 Bandai Namco Research Inc. All Rights Reserved.　<a href="https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset">原始仓库</a><br>按 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> 仅供非商业使用。此页展示重采样的关节、估算接触及运动统计。游戏对所选片段做了骨骼转换、特征提取与实时重定向。</p>
+<div><a href="inventory.json">完整统计 JSON</a>　<a href="ATTRIBUTION.txt">署名与修改</a>　<a href="LICENSE.txt">许可原文</a></div></footer>
+</main>
+<script>
+'use strict';
+const records=/*RECORDS*/[];
+const $=id=>document.getElementById(id), stage=$('stage'), ctx=stage.getContext('2d');
+const labels={walk:'行走','walk-back':'后退','walk-turn-left':'向左转','walk-turn-right':'向右转','walk-left':'左侧移','walk-right':'右侧移',run:'跑步',dash:'冲刺',bow:'鞠躬',bye:'告别',byebye:'挥别',guide:'引导',respond:'回应',call:'呼叫',kick:'踢击',punch:'拳击',slash:'挥砍','dance-long':'长舞段','dance-short':'短舞段'};
+for(const [part,text] of [['both-hands','双手'],['left-hand','左手'],['right-hand','右手']]){
+ labels['wave-'+part]=text+'挥动';labels['raise-up-'+part]='抬起'+text
+}
+const uses={'in':'已入库',gesture:'非移动',alternate:'其他风格',inspect:'待核查'};
+const reason={'in':'轨迹、帧数与双脚接触通过筛选，已用于移动匹配。',gesture:'非移动类动作。保留原始统计和骨架预览，未参与移动匹配。',alternate:'属于其他风格。仅供动作对比，未参与本版匹配。',inspect:'实测净转角和标注方向有出入，需要单独复核。未写入动作库。'};
+const fmt=n=>n.toLocaleString('zh-CN'), included=records.filter(r=>r.use==='in');
+$('amount').textContent=fmt(records.length);$('kept').textContent=fmt(included.length);
+$('ticks').textContent=fmt(included.reduce((n,r)=>n+r.count,0));
+for(const key of ['content','style']){
+ for(const value of [...new Set(records.map(r=>r[key]))].sort()){
+  $(key).add(new Option(labels[value]||value,value))
+ }
+}
+const filters=['dataset','content','style','use'];
+const size=12;
+let current, samples, now=0, last=0, theta=0, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let filtered=[], page=0, drag=null;
+function refresh(){
+ const q=$('query').value.trim().toLowerCase();
+ filtered=records.filter(r=>filters.every(k=>!$(k).value||String(r[k])===$(k).value)&&
+  (r.name+' '+labels[r.content]).includes(q));
+ page=0;if(filtered.length)choose(filtered[0]);else renderTable()
+}
+function renderTable(){
+ const pages=Math.max(1,Math.ceil(filtered.length/size));
+ $('total').textContent=fmt(filtered.length)+' 段';$('page').textContent=(page+1)+' / '+pages;
+ $('prev').disabled=page===0;$('next').disabled=page+1>=pages;
+ const body=$('list');body.replaceChildren();
+ if(!filtered.length)body.innerHTML='<tr><td colspan="6">没有匹配的片段。可以放宽用途或风格筛选。</td></tr>';
+ for(const r of filtered.slice(page*size,page*size+size)){
+  const row=document.createElement('tr');row.tabIndex=0;row.setAttribute('aria-selected',r===current);
+  row.title=r.name;row.innerHTML='<td>'+labels[r.content]+' <small>'+r.dataset+'·'+r.name.slice(-3)+'</small></td><td>'+r.style+'</td><td>'+r.count+'</td><td>'+r.speed.toFixed(2)+'</td><td>'+r.turn.toFixed(1)+'</td><td><span class="tag '+r.use+'">'+uses[r.use]+'</span></td>';
+  row.onclick=()=>choose(r);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(r)}};
+  body.appendChild(row)
+ }
+}
+function decode(encoded){
+ const view=new DataView(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer);
+ const result=[];
+ for(let i=0;i<view.byteLength;i+=72){
+  const body=[];
+  for(let j=0;j<21;j++){
+   const b=i+9+3*j;
+   body.push([view.getInt8(b),view.getInt8(b+1)+view.getInt16(i+4,true),view.getInt8(b+2)])
+  }
+  result.push({x:view.getInt16(i,true),z:view.getInt16(i+2,true),yaw:view.getInt16(i+6,true)/1000,feet:view.getUint8(i+8),body})
+ }
+ return result
+}
+function choose(r){
+ current=r;samples=decode(r.samples);now=0;$('scrub').max=r.count/30;
+ $('current').textContent=labels[r.content]+' / '+r.style;
+ $('filename').textContent=r.name+'.bvh';
+ $('tag').textContent=uses[r.use];$('tag').className='tag '+r.use;
+ const metrics=[['路径长度',r.distance.toFixed(2)+' m'],['峰值速度',r.peak.toFixed(2)+' m/s'],['净转角',r.turn.toFixed(1)+'°'],['触地次数 · 左 / 右',r.steps.join(' / ')],['接触帧 · 左 / 右',r.contacts.join(' / ')],['最大关节帧差',r.max_angle_step.toFixed(1)+'°']];
+ $('metrics').innerHTML=metrics.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+ $('reason').textContent=reason[r.use];resetView();renderTable()
+}
+function resetView(){theta=samples[0].yaw+2.5;draw()}
+function line(a,b,color,width=2){ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()}
+function dot(a,r,color){ctx.beginPath();ctx.arc(a[0],a[1],r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function draw(){
+ if(!samples)return;
+ const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(2,devicePixelRatio||1);
+ if(stage.width!==Math.round(w*d)||stage.height!==Math.round(h*d)){stage.width=Math.round(w*d);stage.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.lineCap='round';
+ const t=Math.min(samples.length-1,now*10),i=Math.floor(t),f=t-i;
+ const a=samples[i],b=samples[Math.min(i+1,samples.length-1)];
+ const body=a.body.map((v,k)=>v.map((n,j)=>n+(b.body[k][j]-n)*f));
+ const size=Math.min(h/213,w/235), s=Math.sin(theta), c=Math.cos(theta);
+ const project=([x,y,z])=>[w*.46+(x*c-z*s)*size,h*.89-(y-.115*(x*s+z*c))*size];
+ for(let x=-150;x<=150;x+=25){
+  line(project([-120,0,x]),project([120,0,x]),'#e4ebe7',1);line(project([x,0,-120]),project([x,0,120]),'#e4ebe7',1)
+ }
+ for(const [foot,bit] of [[15,1],[19,2]]){
+  const [x,y,z]=body[foot];const [u,v]=project([x,0,z]);
+  ctx.beginPath();ctx.ellipse(u,v,15*size,4*size,0,0,Math.PI*2);ctx.fillStyle=a.feet&bit?'#e6ac42':'#d9e0dd';ctx.fill()
+ }
+ const points=body.map(project);
+ const ink='#203e39', left='#147867',right='#b55a32';
+ const chains=[[[0,1,2,3,4],ink],[[2,5,6,7,8],left],[[2,9,10,11,12],right],[[0,13,14,15,16],left],[[0,17,18,19,20],right]];
+ for(const [ids,col] of chains){
+  for(let j=1;j<ids.length;j++){
+   const v=points[ids[j-1]],u=points[ids[j]];
+   line(v,u,col,size*4.9);dot(u,size*3.5,col)
+  }
+ }
+ dot(points[0],5*size,ink);dot(points[4],9.6*size,ink);
+ const side=Math.min(104,w*.27), ox=w-side-14, oy=14;
+ ctx.fillStyle='#f5f8f4';ctx.fillRect(ox,oy,side,side);
+ const xs=samples.map(s=>s.x),zs=samples.map(s=>s.z);
+ const minX=Math.min(...xs),minZ=Math.min(...zs),maxX=Math.max(...xs),maxZ=Math.max(...zs);
+ const k=(side-25)/Math.max(maxX-minX,maxZ-minZ,65);
+ const map=q=>[ox+side*.5+(q.x-(minX+maxX)/2)*k,oy+side*.5+(q.z-(minZ+maxZ)/2)*k];
+ for(let j=1;j<samples.length;j++)line(map(samples[j-1]),map(samples[j]),j<=i?left:'#afc2bc',2);
+ dot(map(samples[0]),4,left);dot(map(samples[0]),2.5,'white');
+ const [u,v]=map(a);dot([u,v],4,right);line([u,v],[u-Math.sin(a.yaw)*10,v-Math.cos(a.yaw)*10],right,2.5);
+ $('clock').textContent=now.toFixed(1)+' / '+current.seconds.toFixed(1)+' s';$('scrub').value=now
+}
+function frame(time){
+ if(playing){now=(now+Math.min(.09,(time-last)/1000)*Number($('rate').value))%(current.count/30);draw()}
+ last=time;requestAnimationFrame(frame)
+}
+function controls(){ $('toggle').textContent=playing?'暂停':'播放' }
+filters.forEach(k=>$(k).onchange=refresh);$('query').oninput=refresh;
+$('clear').onclick=()=>{for(const id of [...filters,'query'])$(id).value='';refresh()};
+$('prev').onclick=()=>{page--;choose(filtered[page*size])};
+$('next').onclick=()=>{page++;choose(filtered[page*size])};
+$('reset').onclick=resetView;$('toggle').onclick=()=>{playing=!playing;controls()};
+$('scrub').oninput=e=>{playing=false;controls();now=+e.target.value;draw()};
+stage.onpointerdown=e=>{drag=[theta,e.clientX];stage.setPointerCapture(e.pointerId)};
+stage.onpointermove=e=>{if(drag){theta=drag[0]-(e.clientX-drag[1])*.013;draw()}};
+stage.onlostpointercapture=()=>drag=null;window.addEventListener('resize',draw);
+controls();refresh();
+const first=filtered.find(r=>r.name==='dataset-2_walk-turn-left_feminine_010');
+page=Math.floor(filtered.indexOf(first)/size);choose(first);
+requestAnimationFrame(frame);
+</script></html>

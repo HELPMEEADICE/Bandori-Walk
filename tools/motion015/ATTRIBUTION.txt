@@ -1,0 +1,21 @@
+Bandai-Namco-Research-Motiondataset-1 and Bandai-Namco-Research-Motiondataset-2
+© 2022 Bandai Namco Research Inc. All Rights Reserved.
+https://github.com/BandaiNamcoResearchInc/Bandai-Namco-Research-Motiondataset
+
+Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+https://creativecommons.org/licenses/by-nc/4.0/
+The license text is included in LICENSE.txt. For noncommercial use only.
+
+Adaptation for 漫步邦多利 0.1.5. The source takes were checked against
+the supplied JSON annotations and cfg labels. The viewer uses downsampled
+joint positions and derived statistics. The runtime database selects
+feminine locomotion clips, converts centimetres to metres and transforms
+the original skeleton to human T-pose rotation deltas. It adds a smoothed
+root path, contact estimates, joint velocities and future trajectory
+features. Playback, retargeting, transitions and IK are game-side changes.
+The adaptation of the motion data is distributed under CC BY-NC 4.0.
+Bandai Namco Research Inc. has not endorsed this project.
+
+Kobayashi, Liao, Inoue, Yojima and Takahashi (2023).
+Motion Capture Dataset for Practical Use of AI-based Motion Editing and Stylization.
+https://arxiv.org/abs/2306.08861

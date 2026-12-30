@@ -262,7 +262,18 @@ func local_action(action:String) -> void:
 		else:set_target(key,float(g.initial))
 
 func cast(eye:Vector3,dir:Vector3) -> Dictionary:
-	var ray:=PhysicsRayQueryParameters3D.create(eye,eye+dir.normalized()*3.25,MASK,[player.get_rid()])
+	var projected:bool=player.avatar!=null and player.avatar.blend>.01 and eye.distance_to(player.camera.global_position)<.5
+	var end:=eye+dir.normalized()*(10. if projected else 3.25)
+	if projected:
+		# Keep the reticle on the visible surface. Recast from the body to enforce
+		# the original reach and prevent using things through a corner.
+		var view_ray:=PhysicsRayQueryParameters3D.create(eye,end,MASK,[player.get_rid()])
+		var visible_hit:=get_world_3d().direct_space_state.intersect_ray(view_ray)
+		if visible_hit.is_empty():return {}
+		eye=player.avatar.eye()
+		dir=(visible_hit.position-eye).normalized()
+		end=visible_hit.position+dir*.018
+	var ray:=PhysicsRayQueryParameters3D.create(eye,end,MASK,[player.get_rid()])
 	var result:=get_world_3d().direct_space_state.intersect_ray(ray)
 	if result.is_empty():return {}
 	var distance:=eye.distance_to(result.position)
@@ -272,6 +283,7 @@ func cast(eye:Vector3,dir:Vector3) -> Dictionary:
 			if not elevator.is_empty():
 				elevator.collider=result.collider
 				elevator.distance=distance
+				elevator.hit=result.position
 				return elevator
 		# Hanasakigawa has one thin fixed safety pane for a multi-sash unit.
 		# Permit picking a moving sash directly on the other face of that same unit only.
@@ -294,8 +306,9 @@ func use() -> bool:
 	var aim:Transform3D=_aim if _use_requested else player.camera.global_transform
 	var hit:=cast(aim.origin,-aim.basis.z)
 	if hit.is_empty():return false
-	if hit.has("collider"):return campus.lifts.interact(hit.collider)
-	return toggle(hit.id)
+	var used:bool=campus.lifts.interact(hit.collider) if hit.has("collider") else toggle(hit.id)
+	if used and player.avatar and player.avatar.rig:player.avatar.rig.reach(hit.hit)
+	return used
 
 func request_use() -> void:
 	# Store the visible, interpolated crosshair ray before the next physics tick.

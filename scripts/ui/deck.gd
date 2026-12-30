@@ -2,8 +2,10 @@ extends "res://scripts/ui/pages.gd"
 ## Non-modal inspector and the pause stack use the same native controls.
 ## Search navigates to the real control, including inside a folded group.
 
-const TABS := ["overview", "school", "teleport", "time", "weather", "lighting", "player", "motion", "rendering", "audio", "interaction", "inspector", "photo"]
+const TABS := ["overview", "school", "teleport", "time", "weather", "lighting", "player", "avatar", "matching", "motion", "rendering", "audio", "interaction", "inspector", "photo"]
 const LOOKUP := {
+	"avatar": ["!vrm_open","!vrm_remove","third_person","left_shoulder","orbit_distance","orbit_spring","orbit_shoulder","vrm_spring","vrm_smile"],
+	"matching": ["mm_strafe","mm_debug","mm_pose","mm_path","mm_feet","mm_inertia","mm_ik","mm_stride"],
 	"overview": ["debug_simulation", "@performance", "@location", "@resources"],
 	"school": ["!gate", "!reload"],
 	"teleport": ["@bookmarks", "@coordinates", "@waypoints"],

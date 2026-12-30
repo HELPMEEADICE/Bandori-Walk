@@ -16,6 +16,7 @@ const SETTINGS_LIGHT:=["ibl","ibl_weight","sdfgi","bounce","shadow_softness","co
 var audio_mix=preload("res://scripts/audio/mixer.gd").new()
 var preferences:=Preferences.new()
 var player:=Walker.new()
+var avatar:=preload("res://scripts/avatar/director.gd").new()
 var photo:=Photography.new()
 var display:=Display.new()
 var atmosphere:=Atmosphere.new()
@@ -36,7 +37,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.4 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.5 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -64,6 +65,8 @@ func _ready() -> void:
 	manager.name="SchoolManager"
 	add_child(manager)
 	manager.setup(self,player,atmosphere)
+	add_child(avatar)
+	avatar.setup(self)
 	add_child(audio_mix)
 	audio_mix.setup(self)
 	manager.progress.connect(overlay.show_loading)
@@ -223,6 +226,10 @@ func _input(event:InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and (photo.enabled or player.mode!=0):
 		set_value("fly_speed",settings.fly_speed*(1.16 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .86207))
 	elif not player.input_enabled:return
+	elif event.is_action_pressed("perspective"):set_value("third_person",not settings.third_person)
+	elif event.is_action_pressed("shoulder"):set_value("left_shoulder",not settings.left_shoulder)
+	elif settings.third_person and event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		set_value("orbit_distance",settings.orbit_distance+(-.24 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .24))
 	elif event.is_action_pressed("flashlight"):player.torch.visible=not player.torch.visible
 	elif event.is_action_pressed("interact") or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
 		manager.current.motion.request_use()
@@ -264,6 +271,9 @@ func set_value(key:String,value:Variant) -> void:
 		return
 	var clean=preferences.validated(key,value)
 	if clean==null:return
+	if key=="third_person" and clean and not avatar.model:
+		avatar.command("vrm_open")
+		return
 	if key=="motion_preset":
 		for field in Preferences.MOTION:settings[field]=Preferences.MOTION[field][clean]
 		player.reset_view()
@@ -314,6 +324,8 @@ func set_value(key:String,value:Variant) -> void:
 func _reset(group:String) -> void:
 	match group:
 		"reset_all":
+			avatar.remove()
+			if avatar.model:return
 			preferences.reset_keys()
 			set_value("free_camera",false)
 			set_value("player_mode",0)
@@ -340,6 +352,7 @@ func _reset(group:String) -> void:
 
 func perform(command:String,arg:Variant=null) -> void:
 	match command:
+		"vrm_open","vrm_remove":avatar.command(command)
 		"ui_mode":
 			if not rebinding.is_empty():
 				rebinding=""
@@ -369,7 +382,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.4","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.5","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
@@ -377,6 +390,7 @@ func overview() -> Dictionary:
 	info.focus_m=photo.focus_m if photo.enabled else settings.focus_distance
 	info.actual_scale=get_window().scaling_3d_scale
 	display.add_metrics(info)
+	info.merge(avatar.metrics())
 	if info.ram_mb<=0:info.erase("ram_mb")
 	var campus:=manager.current
 	if not is_instance_valid(campus) or manager.loading:return info
