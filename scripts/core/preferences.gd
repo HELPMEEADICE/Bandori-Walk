@@ -1,5 +1,5 @@
 extends RefCounted
-## Persistence deliberately excludes player position, door states and diagnostic overlays.
+## Persistence excludes player position, door states and transient diagnostic overlays.
 const FILE:="user://preferences.cfg"
 const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa","fxaa","render_scale","fsr","anisotropy","shadow_quality","lod_bias","occlusion","view_distance","vegetation"]
 const TRANSIENT:=["player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
@@ -25,6 +25,9 @@ const MOTION:={
 	"stairs":[.85,.76,.65,0.]
 }
 const RANGES:={
+	"audio_master":[0,100],"audio_bgm":[0,100],"audio_ambience":[0,100],"audio_weather":[0,100],
+	"audio_footsteps":[0,100],"audio_interaction":[0,100],"audio_ui":[0,100],
+	"audio_track":[0,3],"audio_mode":[0,4],
 	"motion_preset":[0,3],"acceleration":[2.,35.],"braking":[3.,42.],"air_control":[0.,10.],
 	"cadence":[.5,1.6],"bob_x":[0.,30.],"bob_y":[0.,40.],"bob_z":[0.,20.],
 	"bob_roll":[0.,1.],"bob_pitch":[0.,1.],
@@ -49,6 +52,9 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 	nodisk=testing
 	var lang:=OS.get_locale_language()
 	defaults={
+		"audio_master":80,"audio_bgm":80,"audio_ambience":80,"audio_weather":80,
+		"audio_footsteps":80,"audio_interaction":80,"audio_ui":80,
+		"audio_track":0,"audio_mode":0,"audio_reverb":true,"audio_debug":false,
 		"language":lang if lang in ["ja","en","ko"] else "zh_CN","ui_scale":1.,"hud":true,"prompts":true,
 		"debug_page":"overview","debug_simulation":true,"inspector":0,"show_collisions":false,"show_interactions":false,
 		"grid":false,"dof":false,"focus_distance":4.5,"free_camera":false,
@@ -174,4 +180,3 @@ func set_quality(index:int) -> void:
 	values.quality=index
 	if index>=4:return
 	for field in PRESETS:values[field]=PRESETS[field][index]
-

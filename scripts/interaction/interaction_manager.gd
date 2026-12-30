@@ -6,6 +6,7 @@ const Kinematics=preload("res://scripts/interaction/mechanism.gd")
 const MASK:=1|4|8|16|64
 const DOORS:=["door","gate","cubicle"]
 const NAMES:={"door":"DOOR","gate":"DOOR","cubicle":"DOOR","curtain":"CURTAIN","drawer":"DRAWER","cabinet":"CABINET","window":"WINDOW"}
+signal sound(key:String,device:Dictionary,end:bool)
 var campus:Node3D
 var player:CharacterBody3D
 var atmosphere:Node
@@ -174,6 +175,7 @@ func set_target(key:String,q:float,immediate:bool=false,guard:bool=true) -> bool
 				Geo.instance_pose(p.handle,press)
 				_active_marks[p.name]=[p,.14]
 		modified[key]=q
+		if not immediate:sound.emit(key,g,false)
 		return true
 	g.target=q
 	if immediate:
@@ -190,6 +192,7 @@ func set_target(key:String,q:float,immediate:bool=false,guard:bool=true) -> bool
 		g.elapsed=0.
 		g.duration=maxf(.07,duration*absf(g.target-g.start))
 		moving[key]=g
+		if not is_equal_approx(g.start,g.target):sound.emit(key,g,false)
 	modified[key]=g.target
 	return true
 
@@ -220,10 +223,12 @@ func _tick_motion(delta:float) -> void:
 			g.cooldown=_ticks+.05
 			modified[key]=g.value
 			moving.erase(key)
+			sound.emit(key,g,true)
 			last_blocked=key
 			blocked_count+=1
 			if host.has_method("notify_blocked"):host.notify_blocked()
 		elif f>=1.0:
+			sound.emit(key,g,true)
 			moving.erase(key)
 			if is_equal_approx(g.value,g.initial):modified.erase(key)
 	for key in _active_marks.keys():
@@ -339,5 +344,3 @@ func _exit_tree() -> void:
 	bodies.clear()
 	moving.clear()
 	nearby.clear()
-
-

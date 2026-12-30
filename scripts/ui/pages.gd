@@ -1,6 +1,9 @@
 extends "res://scripts/ui/controls.gd"
-## Contents shared by the pause pages and the twelve live debug tabs.
+## Contents shared by the pause pages and the live debug tabs.
 
+# Original titles in the same order as the runtime music manifest.
+const TRACK_TITLES := ["いつもの日常", "おつかれさま!", "デイタイム♪", "ライブしよう!"]
+var _now_playing: Label
 var _clock_inputs: Array[LineEdit] = []
 var _clock_dirty := false
 
@@ -24,6 +27,8 @@ func populate() -> void:
 			_lighting_page()
 		"player":
 			_player_page()
+		"audio":
+			_audio_page()
 		"motion":
 			_motion_page()
 		"rendering":
@@ -234,6 +239,14 @@ func _time_page() -> void:
 
 func poll() -> void:
 	super()
+	if is_instance_valid(_now_playing):
+		var playing := int(read("audio_now", -1))
+		_now_playing.text = TRACK_TITLES[playing] if playing >= 0 and playing < TRACK_TITLES.size() else tr("MENU_OFF")
+		for key in ["audio_mode", "audio_track"]:
+			var menu: OptionButton = elements[key]
+			var value := int(read(key))
+			if menu.selected != value and not menu.get_popup().visible:
+				menu.select(value)
 	if _clock_inputs.size() == 2 and not _clock_dirty and not (_clock_inputs[0].has_focus() or _clock_inputs[1].has_focus()):
 		var minutes := posmod(roundi(float(read("hour")) * 60.0), 1440)
 		_clock_inputs[0].text = "%02d" % floori(minutes / 60.0)
@@ -306,6 +319,34 @@ func _lighting_page() -> void:
 		toggle(key)
 	indexed("tonemap", "TONEMAP_", 6)
 	action("reset_lighting", "RESET_LIGHTING", "reset")
+
+
+func _audio_page() -> void:
+	fold("audio_music")
+	var status := _row(29)
+	status.add_child(skin.glyph("audio", Ink.MINT, 18))
+	_row_title(status, tr("AUDIO_NOW"), Ink.SOFT)
+	_now_playing = skin.label("", 14, Ink.MINT, true)
+	status.add_child(_now_playing)
+	indexed("audio_mode", "AUDIO_MODE_", 5)
+	choices("audio_track", TRACK_TITLES)
+	var track: OptionButton = elements.audio_track
+	# The selected request may differ from the song currently playing in shuffle.
+	track.allow_reselect = true
+	track.item_selected.connect(_track_requested)
+	fold("audio_volume")
+	for channel in ["master", "bgm", "ambience", "weather", "footsteps", "interaction", "ui"]:
+		slider("audio_" + channel, 0, 100, 1, "percent_points", 0)
+	fold("audio_space")
+	indexed("season", "SEASON_", 4)
+	toggle("audio_reverb")
+	toggle("audio_debug")
+
+
+func _track_requested(_index: int) -> void:
+	if int(read("audio_mode")) == 4:
+		write("audio_mode", 3)
+		elements.audio_mode.select(3)
 
 
 func _motion_page() -> void:

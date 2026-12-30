@@ -10,9 +10,9 @@ const SIZES := [
 	Vector2i(1280,720), Vector2i(1366,768), Vector2i(1920,1080), Vector2i(2560,1440),
 	Vector2i(3840,2160), Vector2i(3440,1440), Vector2i(1024,700), Vector2i(1280,1024)
 ]
-const REPORT := "res://reports/movement/ui_actual"
-const IMAGES := "res://screenshots/movement/ui/"
-const FEATURED := {"zh_CN":"motion", "ja":"motion", "en":"motion", "ko":"motion"}
+const REPORT := "res://reports/audio/ui_actual"
+const IMAGES := "res://screenshots/audio/ui/"
+const FEATURED := {"zh_CN":"audio", "ja":"audio", "en":"audio", "ko":"audio"}
 
 var host: Node
 var ui: Overlay
@@ -51,7 +51,7 @@ func start(game: Node) -> void:
 	report_path = REPORT + ("_smoke" if short_run else "") + ".json"
 	folder = IMAGES + ("smoke/" if short_run else "")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://reports"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(report_path.get_base_dir()))
 	print("REAL_UI_BEGIN short=",short_run," capture=",enable_capture," driver=",DisplayServer.get_name())
 	if not host.testing or not host.preferences.nodisk:
 		_fail("This suite requires disposable --qa preferences")
@@ -61,6 +61,7 @@ func start(game: Node) -> void:
 		_fail("A graphics device and a live window are required")
 		_finish(2)
 		return
+	_check_audio_preferences()
 	original_size = get_window().size
 	host.manager.failed.connect(_load_error)
 	host.manager.progress.connect(_progress)
@@ -323,6 +324,9 @@ func _locale_audit() -> void:
 		_check(not expected.is_empty() and expected != key and tr(key) == expected,"untranslated message " + key)
 		for symbol in expected:
 			symbols[symbol.unicode_at(0)] = true
+	for title in Deck.TRACK_TITLES:
+		for symbol in title:
+			symbols[symbol.unicode_at(0)] = true
 	for font in [ui.skin.text_font,ui.skin.title_font]:
 		var rids: Array[RID] = font.get_rids()
 		for cp in symbols:
@@ -347,7 +351,7 @@ func _bounds(node: Node) -> void:
 		_check(rect.size.x >= min_size.x - 2.0 and rect.size.y >= min_size.y - 2.0, "below minimum " + content)
 		if not content.is_empty() and "_" in content:
 			var prefix := content.get_slice("_",0)
-			if prefix in ["APP","SCHOOL","ACTION","MENU","CMD","STAT","SET","TIME","WEATHER","DEBUG","PLACE","GROUP","INSPECT","QUALITY","MSG","BOOKMARK","SEASON"]:
+			if prefix in ["APP","AUDIO","SCHOOL","ACTION","MENU","CMD","STAT","SET","TIME","WEATHER","DEBUG","PLACE","GROUP","INSPECT","QUALITY","MSG","BOOKMARK","SEASON"]:
 				_check(tr(content) == content and not content.is_valid_identifier(), "untranslated UI label " + content)
 		if node is Button and not node.accessibility_name.is_empty():
 			_check(tr(node.accessibility_name) == node.accessibility_name,"untranslated accessibility label")
@@ -392,6 +396,43 @@ func _audit(route: String, save := false) -> void:
 		await _take(route)
 
 
+func _check_audio_preferences() -> void:
+	# Use an isolated configuration file. Never replace the player's preferences.
+	var path := report_path.get_base_dir() + "/ui_audio_test.cfg"
+	var prefs = host.Preferences.new()
+	prefs.setup({}, true, path)
+	prefs.nodisk = false
+	var fixture := {
+		"audio_master": 93, "audio_ambience": 74, "audio_bgm": 0, "audio_weather": 100,
+		"audio_footsteps": 44, "audio_interaction": 62, "audio_ui": 15,
+		"audio_mode": 2, "audio_track": 3, "audio_reverb": false, "audio_debug": true,
+	}
+	prefs.values.merge(fixture, true)
+	prefs.mark()
+	prefs.flush()
+	var reloaded = host.Preferences.new()
+	reloaded.setup({}, false, path)
+	for key in fixture:
+		_check(reloaded.values[key] == fixture[key], "audio persistence " + key)
+	_check(reloaded.validated("audio_bgm", NAN) == 80, "audio nonfinite input")
+	_check(reloaded.validated("audio_master", -10) == 0 and reloaded.validated("audio_ui", 101) == 100, "audio volume range")
+	_check(reloaded.validated("audio_mode", 99) == 4 and reloaded.validated("audio_track", 4) == 3, "audio playlist range")
+	host.preferences.apply_keys()
+
+
+func _audio_controls() -> void:
+	for id in ["audio_mode", "audio_track", "audio_master", "audio_bgm", "audio_ambience", "audio_weather", "audio_footsteps", "audio_interaction", "audio_ui", "audio_reverb", "audio_debug", "season"]:
+		if not _check(ui.deck.elements.has(id), "missing audio control " + id):
+			return
+	_check(ui.deck.elements.audio_mode.item_count == 5 and ui.deck.elements.audio_track.item_count == 4, "audio choices")
+	for id in ["audio_reverb", "audio_debug"]:
+		var original: bool = host.settings[id]
+		await _field(id)
+		_check(host.settings[id] != original, "audio toggle " + id)
+		await _field(id)
+		_check(host.settings[id] == original, "audio restore " + id)
+
+
 func _menus() -> void:
 	scenario = "language_switch"
 	await _key(KEY_ESCAPE)
@@ -409,7 +450,7 @@ func _menus() -> void:
 	await _audit("pause_language")
 	await _key(KEY_ESCAPE)
 	await _audit("pause_home",true)
-	for page in ["school","rendering","controls","about"]:
+	for page in ["school","rendering","audio","controls","about"]:
 		if not await _field("menu_" + page):
 			_finish(2)
 			return
@@ -417,7 +458,9 @@ func _menus() -> void:
 			await _take("wrong_page_" + page)
 			_finish(2)
 			return
-		await _audit("pause_" + page)
+		await _audit("pause_" + page, page == "audio")
+		if page == "audio":
+			await _audio_controls()
 		if page == "controls":
 			await _rebind()
 		await _key(KEY_ESCAPE)
@@ -451,6 +494,8 @@ func _menus() -> void:
 			return
 		await _audit("debug_" + tab,tab == FEATURED[locale])
 		match tab:
+			"audio":
+				await _audio_controls()
 			"overview":
 				var initial: bool = host.settings.debug_simulation
 				await _field("debug_simulation")
@@ -632,9 +677,10 @@ func _profile(dim: Vector2i, scale_factor: float) -> void:
 	else:
 		_fail("no pause menu while resizing")
 	await _key(KEY_DELETE)
+	if await _tab("audio"):
+		await _audit(tag + "_audio")
 	if await _tab("rendering"):
 		await _audit(tag + "_rendering",true)
 		await _scroll()
 	await _key(KEY_DELETE)
 	_check(ui.mode.is_empty(),"resize close")
-

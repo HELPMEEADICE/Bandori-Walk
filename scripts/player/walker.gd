@@ -14,6 +14,7 @@ var torch:=SpotLight3D.new()
 var volume:=CapsuleShape3D.new()
 var collider:=CollisionShape3D.new()
 var _clear:=CapsuleShape3D.new()
+signal contact_sound(kind:String,side:float,run:float,duck:float,grade:float,impact:float)
 var settings:Dictionary
 var active:=false
 var input_enabled:=true
@@ -362,7 +363,14 @@ func _physics_process(delta:float) -> void:
 			_air_time=0.
 		else:_air_time+=delta
 		var relative:=position-old-support*delta
+		var old_phase:float=view.phase
 		view.tick(delta,relative,_on_surface,grounded and _on_surface and not jumping,platform,_duck_amount,jumping,impact)
+		var footfall:bool=(old_phase<PI)!=(view.phase<PI)
+		if not platform and (jumping or impact>0. or (footfall and grounded and _on_surface)):
+			var pace:=Vector2(relative.x,relative.z).length()/delta
+			var run:=smoothstep(settings.walk_speed,maxf(settings.sprint_speed,settings.walk_speed+.1),pace)
+			var kind:="jump" if jumping else ("land" if impact>0. else ("crouch" if _duck_amount>.5 else ("run" if run>.5 else "walk")))
+			contact_sound.emit(kind,1. if view.phase<PI else -1.,run,_duck_amount,relative.y,impact)
 		_timer+=delta
 		if _timer>=.33:
 			_timer=0.

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.1\n"
+"Project-Id-Version: Bandori Walk 0.1.2\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1456,3 +1456,216 @@ msgstr "Dynamic FOV"
 
 msgid "SET_FOV_GAIN"
 msgstr "Sprint FOV boost"
+
+msgid "MENU_AUDIO"
+msgstr "Audio"
+
+msgid "DEBUG_AUDIO"
+msgstr "Audio"
+
+msgid "GROUP_AUDIO_MUSIC"
+msgstr "Background music"
+
+msgid "AUDIO_NOW"
+msgstr "Now playing"
+
+msgid "SET_AUDIO_MODE"
+msgstr "Playback mode"
+
+msgid "AUDIO_MODE_0"
+msgstr "Shuffle"
+
+msgid "AUDIO_MODE_1"
+msgstr "In order"
+
+msgid "AUDIO_MODE_2"
+msgstr "Repeat one"
+
+msgid "AUDIO_MODE_3"
+msgstr "Play then continue"
+
+msgid "AUDIO_MODE_4"
+msgstr "Music off"
+
+msgid "SET_AUDIO_TRACK"
+msgstr "Choose track"
+
+msgid "GROUP_AUDIO_VOLUME"
+msgstr "Volume"
+
+msgid "SET_AUDIO_MASTER"
+msgstr "Master"
+
+msgid "SET_AUDIO_BGM"
+msgstr "Music"
+
+msgid "SET_AUDIO_AMBIENCE"
+msgstr "Ambience"
+
+msgid "SET_AUDIO_WEATHER"
+msgstr "Weather"
+
+msgid "SET_AUDIO_FOOTSTEPS"
+msgstr "Footsteps"
+
+msgid "SET_AUDIO_INTERACTION"
+msgstr "Interactions"
+
+msgid "SET_AUDIO_UI"
+msgstr "Interface"
+
+msgid "GROUP_AUDIO_SPACE"
+msgstr "Space and ambience"
+
+msgid "SET_AUDIO_REVERB"
+msgstr "Reverb"
+
+msgid "SET_AUDIO_DEBUG"
+msgstr "Show sound sources"
+
+msgid "SND_OUTSIDE"
+msgstr "Outdoors"
+
+msgid "SND_COURT"
+msgstr "Courtyard"
+
+msgid "SND_FIELD"
+msgstr "Field"
+
+msgid "SND_CLASS"
+msgstr "Classroom"
+
+msgid "SND_MUSIC"
+msgstr "Music room"
+
+msgid "SND_HALL"
+msgstr "Auditorium"
+
+msgid "SND_GYM"
+msgstr "Gym"
+
+msgid "SND_CORRIDOR"
+msgstr "Corridor"
+
+msgid "SND_STAIRS"
+msgstr "Stairwell"
+
+msgid "SND_LIFT"
+msgstr "Elevator"
+
+msgid "SND_EAVES"
+msgstr "Eaves"
+
+msgid "SND_ASPHALT"
+msgstr "Asphalt"
+
+msgid "SND_CONCRETE"
+msgstr "Concrete"
+
+msgid "SND_STONE"
+msgstr "Paving stone"
+
+msgid "SND_TILE"
+msgstr "Tile"
+
+msgid "SND_WOOD"
+msgstr "Wood"
+
+msgid "SND_RUBBER"
+msgstr "Resilient floor"
+
+msgid "SND_METAL"
+msgstr "Metal"
+
+msgid "SND_SOIL"
+msgstr "Soil"
+
+msgid "SND_GRASS"
+msgstr "Grass"
+
+msgid "SND_GRAVEL"
+msgstr "Gravel"
+
+msgid "SND_WET"
+msgstr "Wet ground"
+
+msgid "SND_PUDDLE"
+msgstr "Puddle"
+
+msgid "SND_LEAVES"
+msgstr "Leaves"
+
+msgid "SND_NIGHT"
+msgstr "Crickets"
+
+msgid "SND_CICADA"
+msgstr "Cicadas"
+
+msgid "SND_BIRDS"
+msgstr "Birds"
+
+msgid "SND_VENT"
+msgstr "Ventilation"
+
+msgid "SND_DRIP"
+msgstr "Drips"
+
+msgid "SND_RUNOFF"
+msgstr "Runoff"
+
+msgid "SND_WOOD_DOOR"
+msgstr "Wooden door"
+
+msgid "SND_METAL_DOOR"
+msgstr "Metal door"
+
+msgid "SND_GLASS_DOOR"
+msgstr "Glass door"
+
+msgid "SND_SLIDE"
+msgstr "Door track"
+
+msgid "SND_GATE"
+msgstr "Gate"
+
+msgid "SND_CURTAIN"
+msgstr "Curtain"
+
+msgid "SND_HANDLE"
+msgstr "Handle"
+
+msgid "SND_LOCK"
+msgstr "Lock"
+
+msgid "SND_WINDOW_OPEN"
+msgstr "Window open"
+
+msgid "SND_WINDOW_CLOSE"
+msgstr "Window close"
+
+msgid "SND_SWITCH"
+msgstr "Switch"
+
+msgid "SND_BUTTON"
+msgstr "Button"
+
+msgid "SND_DING"
+msgstr "Arrival"
+
+msgid "SND_LIFT_OPEN"
+msgstr "Elevator open"
+
+msgid "SND_LIFT_CLOSE"
+msgstr "Elevator close"
+
+msgid "SND_MOTOR"
+msgstr "Motor"
+
+msgid "SND_CLOTH"
+msgstr "Cloth"
+
+msgid "SND_JUMP"
+msgstr "Jump"
+
+msgid "SND_LAND"
+msgstr "Landing"

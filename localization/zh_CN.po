@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.1\n"
+"Project-Id-Version: Bandori Walk 0.1.2\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1456,3 +1456,216 @@ msgstr "动态视野"
 
 msgid "SET_FOV_GAIN"
 msgstr "奔跑视野增量"
+
+msgid "MENU_AUDIO"
+msgstr "音频"
+
+msgid "DEBUG_AUDIO"
+msgstr "音频"
+
+msgid "GROUP_AUDIO_MUSIC"
+msgstr "背景音乐"
+
+msgid "AUDIO_NOW"
+msgstr "正在播放"
+
+msgid "SET_AUDIO_MODE"
+msgstr "播放模式"
+
+msgid "AUDIO_MODE_0"
+msgstr "随机播放"
+
+msgid "AUDIO_MODE_1"
+msgstr "顺序播放"
+
+msgid "AUDIO_MODE_2"
+msgstr "单曲循环"
+
+msgid "AUDIO_MODE_3"
+msgstr "指定曲目后顺播"
+
+msgid "AUDIO_MODE_4"
+msgstr "关闭音乐"
+
+msgid "SET_AUDIO_TRACK"
+msgstr "点播曲目"
+
+msgid "GROUP_AUDIO_VOLUME"
+msgstr "音量"
+
+msgid "SET_AUDIO_MASTER"
+msgstr "总音量"
+
+msgid "SET_AUDIO_BGM"
+msgstr "背景音乐"
+
+msgid "SET_AUDIO_AMBIENCE"
+msgstr "环境声"
+
+msgid "SET_AUDIO_WEATHER"
+msgstr "天气"
+
+msgid "SET_AUDIO_FOOTSTEPS"
+msgstr "脚步声"
+
+msgid "SET_AUDIO_INTERACTION"
+msgstr "交互音效"
+
+msgid "SET_AUDIO_UI"
+msgstr "界面音效"
+
+msgid "GROUP_AUDIO_SPACE"
+msgstr "空间与环境"
+
+msgid "SET_AUDIO_REVERB"
+msgstr "空间混响"
+
+msgid "SET_AUDIO_DEBUG"
+msgstr "显示音源位置"
+
+msgid "SND_OUTSIDE"
+msgstr "室外"
+
+msgid "SND_COURT"
+msgstr "庭院"
+
+msgid "SND_FIELD"
+msgstr "操场"
+
+msgid "SND_CLASS"
+msgstr "教室"
+
+msgid "SND_MUSIC"
+msgstr "音乐教室"
+
+msgid "SND_HALL"
+msgstr "礼堂"
+
+msgid "SND_GYM"
+msgstr "体育馆"
+
+msgid "SND_CORRIDOR"
+msgstr "走廊"
+
+msgid "SND_STAIRS"
+msgstr "楼梯间"
+
+msgid "SND_LIFT"
+msgstr "电梯"
+
+msgid "SND_EAVES"
+msgstr "屋檐"
+
+msgid "SND_ASPHALT"
+msgstr "沥青"
+
+msgid "SND_CONCRETE"
+msgstr "水泥"
+
+msgid "SND_STONE"
+msgstr "石砖"
+
+msgid "SND_TILE"
+msgstr "瓷砖"
+
+msgid "SND_WOOD"
+msgstr "木地板"
+
+msgid "SND_RUBBER"
+msgstr "弹性地板"
+
+msgid "SND_METAL"
+msgstr "金属"
+
+msgid "SND_SOIL"
+msgstr "泥土"
+
+msgid "SND_GRASS"
+msgstr "草地"
+
+msgid "SND_GRAVEL"
+msgstr "砂石"
+
+msgid "SND_WET"
+msgstr "潮湿地面"
+
+msgid "SND_PUDDLE"
+msgstr "水坑"
+
+msgid "SND_LEAVES"
+msgstr "树叶"
+
+msgid "SND_NIGHT"
+msgstr "夜虫"
+
+msgid "SND_CICADA"
+msgstr "蝉鸣"
+
+msgid "SND_BIRDS"
+msgstr "鸟鸣"
+
+msgid "SND_VENT"
+msgstr "通风"
+
+msgid "SND_DRIP"
+msgstr "滴水"
+
+msgid "SND_RUNOFF"
+msgstr "积水"
+
+msgid "SND_WOOD_DOOR"
+msgstr "木门"
+
+msgid "SND_METAL_DOOR"
+msgstr "金属门"
+
+msgid "SND_GLASS_DOOR"
+msgstr "玻璃门"
+
+msgid "SND_SLIDE"
+msgstr "滑轨"
+
+msgid "SND_GATE"
+msgstr "校门"
+
+msgid "SND_CURTAIN"
+msgstr "窗帘"
+
+msgid "SND_HANDLE"
+msgstr "门把手"
+
+msgid "SND_LOCK"
+msgstr "门锁"
+
+msgid "SND_WINDOW_OPEN"
+msgstr "开窗"
+
+msgid "SND_WINDOW_CLOSE"
+msgstr "关窗"
+
+msgid "SND_SWITCH"
+msgstr "开关"
+
+msgid "SND_BUTTON"
+msgstr "按钮"
+
+msgid "SND_DING"
+msgstr "到达"
+
+msgid "SND_LIFT_OPEN"
+msgstr "电梯开门"
+
+msgid "SND_LIFT_CLOSE"
+msgstr "电梯关门"
+
+msgid "SND_MOTOR"
+msgstr "电梯电机"
+
+msgid "SND_CLOTH"
+msgstr "衣物"
+
+msgid "SND_JUMP"
+msgstr "起跳"
+
+msgid "SND_LAND"
+msgstr "落地"

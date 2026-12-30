@@ -15,6 +15,7 @@ parser.add_argument('--options',nargs='*',default=[])
 parser.add_argument('--debug',action='store_true')
 parser.add_argument('--quiet',action='store_true')
 parser.add_argument('--headless',action='store_true')
+parser.add_argument('--live-audio',action='store_true')
 args,other=parser.parse_known_args()
 assert args.tag.isidentifier()
 tag=args.tag
@@ -32,7 +33,8 @@ if args.binary and '--portable-qa' in other:
 cli=[str(binary)]
 if not args.binary:cli+=['--path',str(P)]
 if args.debug:cli+=['--debug']
-cli+=['--log-file',str(work/(tag+'_godot.log')),'--audio-driver','Dummy','--resolution',args.resolution,'--disable-vsync']
+cli+=['--log-file',str(work/(tag+'_godot.log')),'--resolution',args.resolution,'--disable-vsync']
+if not args.live_audio:cli+=['--audio-driver','Dummy']
 if args.headless:cli+=['--headless']
 else:cli+=['--rendering-driver','vulkan']
 cli+=['--','--smoke' if args.suite=='smoke' else '--qa','--tag='+tag,'--cycles='+str(args.cycles),'--suite='+args.suite]+other

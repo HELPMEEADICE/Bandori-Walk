@@ -12,7 +12,7 @@ def package(platform):
     for p in [P/'README.md',B/'Godot-LICENSES.txt',*(P/'assets/fonts').glob('OFL*.txt')]:
         shutil.copyfile(p,d/p.name)
     files=[d/('BandoriWalk.exe' if win else 'BandoriWalk.x86_64'),d/'BandoriWalk.pck',d/'README.md',d/'Godot-LICENSES.txt',d/'OFL.txt',d/'OFL-Manrope.txt']
-    outfile=B/('BandoriWalk-v0.1.1-'+platform+'-x86_64'+('.zip' if win else '.tar.zst'))
+    outfile=B/('BandoriWalk-v0.1.2-'+platform+'-x86_64'+('.zip' if win else '.tar.zst'))
     destination=P/'.work/verify'/d.name
     destination.mkdir(parents=True,exist_ok=True)
     if win:
@@ -41,4 +41,4 @@ def package(platform):
 if __name__=='__main__':
     with concurrent.futures.ThreadPoolExecutor(2) as pool:records=list(pool.map(package,['Windows','Linux']))
     (B/'SHA256SUMS.txt').write_text(''.join(r['sha256']+'  '+r['name']+'\n' for r in records),encoding='ascii')
-    (P/'reports/runtime/packages_011.json').write_text(json.dumps(records,indent=2),encoding='utf8')
+    (P/'reports/runtime/packages_012.json').write_text(json.dumps(records,indent=2),encoding='utf8')

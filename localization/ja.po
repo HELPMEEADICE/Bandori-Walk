@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.1\n"
+"Project-Id-Version: Bandori Walk 0.1.2\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1456,3 +1456,216 @@ msgstr "動的な視野角"
 
 msgid "SET_FOV_GAIN"
 msgstr "走行時の拡張幅"
+
+msgid "MENU_AUDIO"
+msgstr "オーディオ"
+
+msgid "DEBUG_AUDIO"
+msgstr "オーディオ"
+
+msgid "GROUP_AUDIO_MUSIC"
+msgstr "BGM"
+
+msgid "AUDIO_NOW"
+msgstr "再生中"
+
+msgid "SET_AUDIO_MODE"
+msgstr "再生モード"
+
+msgid "AUDIO_MODE_0"
+msgstr "シャッフル"
+
+msgid "AUDIO_MODE_1"
+msgstr "順番に再生"
+
+msgid "AUDIO_MODE_2"
+msgstr "1曲リピート"
+
+msgid "AUDIO_MODE_3"
+msgstr "選曲後は順番に再生"
+
+msgid "AUDIO_MODE_4"
+msgstr "BGM オフ"
+
+msgid "SET_AUDIO_TRACK"
+msgstr "曲を選ぶ"
+
+msgid "GROUP_AUDIO_VOLUME"
+msgstr "音量"
+
+msgid "SET_AUDIO_MASTER"
+msgstr "マスター"
+
+msgid "SET_AUDIO_BGM"
+msgstr "BGM"
+
+msgid "SET_AUDIO_AMBIENCE"
+msgstr "環境音"
+
+msgid "SET_AUDIO_WEATHER"
+msgstr "天候音"
+
+msgid "SET_AUDIO_FOOTSTEPS"
+msgstr "足音"
+
+msgid "SET_AUDIO_INTERACTION"
+msgstr "操作音"
+
+msgid "SET_AUDIO_UI"
+msgstr "メニュー音"
+
+msgid "GROUP_AUDIO_SPACE"
+msgstr "空間と環境"
+
+msgid "SET_AUDIO_REVERB"
+msgstr "残響"
+
+msgid "SET_AUDIO_DEBUG"
+msgstr "音源の位置を表示"
+
+msgid "SND_OUTSIDE"
+msgstr "屋外"
+
+msgid "SND_COURT"
+msgstr "中庭"
+
+msgid "SND_FIELD"
+msgstr "校庭"
+
+msgid "SND_CLASS"
+msgstr "教室"
+
+msgid "SND_MUSIC"
+msgstr "音楽室"
+
+msgid "SND_HALL"
+msgstr "講堂"
+
+msgid "SND_GYM"
+msgstr "体育館"
+
+msgid "SND_CORRIDOR"
+msgstr "廊下"
+
+msgid "SND_STAIRS"
+msgstr "階段室"
+
+msgid "SND_LIFT"
+msgstr "エレベーター"
+
+msgid "SND_EAVES"
+msgstr "軒下"
+
+msgid "SND_ASPHALT"
+msgstr "アスファルト"
+
+msgid "SND_CONCRETE"
+msgstr "コンクリート"
+
+msgid "SND_STONE"
+msgstr "石畳"
+
+msgid "SND_TILE"
+msgstr "タイル"
+
+msgid "SND_WOOD"
+msgstr "木の床"
+
+msgid "SND_RUBBER"
+msgstr "弾性床"
+
+msgid "SND_METAL"
+msgstr "金属"
+
+msgid "SND_SOIL"
+msgstr "土"
+
+msgid "SND_GRASS"
+msgstr "芝生"
+
+msgid "SND_GRAVEL"
+msgstr "砂利"
+
+msgid "SND_WET"
+msgstr "濡れた地面"
+
+msgid "SND_PUDDLE"
+msgstr "水たまり"
+
+msgid "SND_LEAVES"
+msgstr "木の葉"
+
+msgid "SND_NIGHT"
+msgstr "虫の声"
+
+msgid "SND_CICADA"
+msgstr "蝉の声"
+
+msgid "SND_BIRDS"
+msgstr "鳥の声"
+
+msgid "SND_VENT"
+msgstr "換気"
+
+msgid "SND_DRIP"
+msgstr "雨だれ"
+
+msgid "SND_RUNOFF"
+msgstr "排水"
+
+msgid "SND_WOOD_DOOR"
+msgstr "木の扉"
+
+msgid "SND_METAL_DOOR"
+msgstr "金属扉"
+
+msgid "SND_GLASS_DOOR"
+msgstr "ガラス扉"
+
+msgid "SND_SLIDE"
+msgstr "レール"
+
+msgid "SND_GATE"
+msgstr "校門"
+
+msgid "SND_CURTAIN"
+msgstr "カーテン"
+
+msgid "SND_HANDLE"
+msgstr "ドアノブ"
+
+msgid "SND_LOCK"
+msgstr "錠"
+
+msgid "SND_WINDOW_OPEN"
+msgstr "窓を開く"
+
+msgid "SND_WINDOW_CLOSE"
+msgstr "窓を閉じる"
+
+msgid "SND_SWITCH"
+msgstr "スイッチ"
+
+msgid "SND_BUTTON"
+msgstr "ボタン"
+
+msgid "SND_DING"
+msgstr "到着"
+
+msgid "SND_LIFT_OPEN"
+msgstr "ドア開"
+
+msgid "SND_LIFT_CLOSE"
+msgstr "ドア閉"
+
+msgid "SND_MOTOR"
+msgstr "モーター"
+
+msgid "SND_CLOTH"
+msgstr "衣擦れ"
+
+msgid "SND_JUMP"
+msgstr "ジャンプ"
+
+msgid "SND_LAND"
+msgstr "着地"

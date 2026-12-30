@@ -12,6 +12,7 @@ const PROMPTS := {
 	"close": "ACTION_CLOSE_ELEVATOR",
 }
 
+signal pressed(point:Vector3)
 var cars: Dictionary = {}
 var panels := Panels.new()
 var player: CharacterBody3D
@@ -115,6 +116,7 @@ func interact(collider: Object) -> bool:
 			return false
 	# The cap springs back even if an interlock rejected the requested action.
 	panels.trigger(entry, car.id)
+	pressed.emit(entry.body.global_position)
 	return true
 
 
@@ -141,4 +143,3 @@ func debug_info(position_world: Vector3) -> Dictionary:
 		"passenger": nearest.passenger(position_world),
 		"speed": nearest.speed * nearest.direction(),
 	}
-

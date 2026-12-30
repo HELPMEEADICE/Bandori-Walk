@@ -53,6 +53,7 @@ func configure(which: String, source: Dictionary, roof: PackedByteArray) -> void
 	add_child(gate)
 	if not roof.is_empty():
 		var map:=Image.create_from_data(int(data.roof.width),int(data.roof.height),false,Image.FORMAT_RH,roof)
+		set_meta("audio_roof",map)
 		roof_map={"texture":ImageTexture.create_from_image(map),"rect":data.roof.rect}
 
 func bind_materials(atmosphere: Node) -> bool:
@@ -261,4 +262,3 @@ func _exit_tree() -> void:
 	shapes_per_body.clear()
 	handles.clear()
 	shape_cache.clear()
-

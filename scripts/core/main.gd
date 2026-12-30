@@ -13,6 +13,7 @@ const SCHOOL_KEYS:={KEY_1:0,KEY_2:1,KEY_3:2,KEY_KP_1:0,KEY_KP_2:1,KEY_KP_3:2}
 const SETTINGS_TIME:=["hour","auto_time","time_scale","sun_manual","sun_azimuth","sun_elevation","sun_energy","season","freeze_time"]
 const SETTINGS_WEATHER:=["weather","rain","rain_speed","wind_direction","wind_speed","cloud","fog_density","wetness","puddles","rain_glass","transition","freeze_weather"]
 const SETTINGS_LIGHT:=["sun_enabled","sun_color","sun_energy","ambient_color","ambient_energy","exposure","temperature","indoor_lights","street_lights","windows_glow","shadows","shadow_distance","shadow_bias","indirect","reflection_probe","ssao","ssil","ssr","fog","glow","tonemap","sky_brightness"]
+var audio_mix=preload("res://scripts/audio/mixer.gd").new()
 var preferences:=Preferences.new()
 var player:=Walker.new()
 var photo:=Photography.new()
@@ -33,7 +34,7 @@ var _closing:=false
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.1 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.2 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -60,6 +61,8 @@ func _ready() -> void:
 	manager.name="SchoolManager"
 	add_child(manager)
 	manager.setup(self,player,atmosphere)
+	add_child(audio_mix)
+	audio_mix.setup(self)
 	manager.progress.connect(overlay.show_loading)
 	manager.finished.connect(_arrived)
 	manager.failed.connect(_load_failed)
@@ -96,6 +99,7 @@ func begin_trip(key:String) -> void:
 	_input_mode()
 
 func before_unload(campus:Node3D) -> void:
+	audio_mix.unmount()
 	if is_instance_valid(campus.motion):
 		manager.flags[campus.school]=campus.motion.modified.duplicate(true)
 	if is_instance_valid(inspector):
@@ -111,6 +115,7 @@ func mount_interactions(campus:Node3D,flags:Dictionary) -> void:
 func commit_trip(campus:Node3D) -> bool:
 	campus.apply_distance(settings.view_distance,settings.vegetation,settings.occlusion,settings.lod_bias)
 	if not travel.prepare(campus):return false
+	audio_mix.mount(campus)
 	get_viewport().disable_3d=false
 	player.active=true
 	return true
@@ -228,6 +233,7 @@ func get_value(key:String) -> Variant:
 	match key:
 		"school":return travel.school if not travel.school.is_empty() else "HANASAKIGAWA"
 		"places":return travel.places
+		"audio_now":return audio_mix.score.current
 		"bookmarks":return travel.bookmarks()
 		"bindings":return preferences.key_labels()
 		"disabled_actions":return [] if is_instance_valid(manager.current) else ["reload","gate"]
@@ -250,8 +256,10 @@ func set_value(key:String,value:Variant) -> void:
 	if key=="motion_preset":
 		for field in Preferences.MOTION:settings[field]=Preferences.MOTION[field][clean]
 		player.reset_view()
-	elif clean==settings[key]:return
+	elif clean==settings[key] and key!="audio_track":return
 	settings[key]=clean
+	if key in ["audio_mode","audio_track"]:audio_mix.score.change(key)
+	if key.begins_with("audio_") and overlay.is_open() and not audio_mix._ui.playing:audio_mix._ui.play()
 	if key=="quality":preferences.set_quality(clean)
 	elif Preferences.PRESETS.has(key):settings.quality=4
 	if key in Preferences.DISPLAY_KEYS or key=="quality":
@@ -282,6 +290,7 @@ func _reset(group:String) -> void:
 			set_value("free_camera",false)
 			set_value("player_mode",0)
 			for key in preferences.defaults:settings[key]=preferences.defaults[key]
+			audio_mix.score.change("audio_mode")
 			player.apply_settings()
 			display.apply()
 			display.depth()
@@ -331,7 +340,7 @@ func perform(command:String,arg:Variant=null) -> void:
 
 func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
-	var info:={"version":"0.1.1","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"version":"0.1.2","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,

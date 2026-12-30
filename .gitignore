@@ -2,7 +2,11 @@
 .work/
 builds/*
 !builds/.gdignore
-contrib/
+/contrib/*
+!/contrib/music/
+!/contrib/foley/
+/contrib/*/*
+!/contrib/*/*.py
 __pycache__/
 *.tmp
 *.bak
@@ -45,3 +49,10 @@ reports/interaction/*.json
 /reports/
 /screenshots/
 /builds/
+
+/music/
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.dat

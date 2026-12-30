@@ -148,6 +148,8 @@ func toggle(id: String, title := "") -> void:
 
 
 func _format_scalar(value: float, unit: String, digits: int) -> String:
+	if unit == "percent_points":
+		return "%d%%" % roundi(value)
 	if unit == "%":
 		return "%d%%" % roundi(value * 100)
 	if unit == "clock":

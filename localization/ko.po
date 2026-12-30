@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.1\n"
+"Project-Id-Version: Bandori Walk 0.1.2\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1456,3 +1456,216 @@ msgstr "동적 시야각"
 
 msgid "SET_FOV_GAIN"
 msgstr "달리기 시야각 증가량"
+
+msgid "MENU_AUDIO"
+msgstr "오디오"
+
+msgid "DEBUG_AUDIO"
+msgstr "오디오"
+
+msgid "GROUP_AUDIO_MUSIC"
+msgstr "배경 음악"
+
+msgid "AUDIO_NOW"
+msgstr "재생 중"
+
+msgid "SET_AUDIO_MODE"
+msgstr "재생 방식"
+
+msgid "AUDIO_MODE_0"
+msgstr "무작위 재생"
+
+msgid "AUDIO_MODE_1"
+msgstr "순서대로 재생"
+
+msgid "AUDIO_MODE_2"
+msgstr "한 곡 반복"
+
+msgid "AUDIO_MODE_3"
+msgstr "선택 후 순서대로"
+
+msgid "AUDIO_MODE_4"
+msgstr "음악 끄기"
+
+msgid "SET_AUDIO_TRACK"
+msgstr "곡 선택"
+
+msgid "GROUP_AUDIO_VOLUME"
+msgstr "음량"
+
+msgid "SET_AUDIO_MASTER"
+msgstr "전체"
+
+msgid "SET_AUDIO_BGM"
+msgstr "배경 음악"
+
+msgid "SET_AUDIO_AMBIENCE"
+msgstr "환경음"
+
+msgid "SET_AUDIO_WEATHER"
+msgstr "날씨"
+
+msgid "SET_AUDIO_FOOTSTEPS"
+msgstr "발소리"
+
+msgid "SET_AUDIO_INTERACTION"
+msgstr "상호작용"
+
+msgid "SET_AUDIO_UI"
+msgstr "인터페이스"
+
+msgid "GROUP_AUDIO_SPACE"
+msgstr "공간 및 환경"
+
+msgid "SET_AUDIO_REVERB"
+msgstr "잔향"
+
+msgid "SET_AUDIO_DEBUG"
+msgstr "음원 위치 표시"
+
+msgid "SND_OUTSIDE"
+msgstr "야외"
+
+msgid "SND_COURT"
+msgstr "안뜰"
+
+msgid "SND_FIELD"
+msgstr "운동장"
+
+msgid "SND_CLASS"
+msgstr "교실"
+
+msgid "SND_MUSIC"
+msgstr "음악실"
+
+msgid "SND_HALL"
+msgstr "강당"
+
+msgid "SND_GYM"
+msgstr "체육관"
+
+msgid "SND_CORRIDOR"
+msgstr "복도"
+
+msgid "SND_STAIRS"
+msgstr "계단실"
+
+msgid "SND_LIFT"
+msgstr "엘리베이터"
+
+msgid "SND_EAVES"
+msgstr "처마"
+
+msgid "SND_ASPHALT"
+msgstr "아스팔트"
+
+msgid "SND_CONCRETE"
+msgstr "콘크리트"
+
+msgid "SND_STONE"
+msgstr "석재"
+
+msgid "SND_TILE"
+msgstr "타일"
+
+msgid "SND_WOOD"
+msgstr "나무"
+
+msgid "SND_RUBBER"
+msgstr "탄성 바닥"
+
+msgid "SND_METAL"
+msgstr "금속"
+
+msgid "SND_SOIL"
+msgstr "흙"
+
+msgid "SND_GRASS"
+msgstr "잔디"
+
+msgid "SND_GRAVEL"
+msgstr "자갈"
+
+msgid "SND_WET"
+msgstr "젖은 바닥"
+
+msgid "SND_PUDDLE"
+msgstr "물웅덩이"
+
+msgid "SND_LEAVES"
+msgstr "나뭇잎"
+
+msgid "SND_NIGHT"
+msgstr "풀벌레"
+
+msgid "SND_CICADA"
+msgstr "매미"
+
+msgid "SND_BIRDS"
+msgstr "새소리"
+
+msgid "SND_VENT"
+msgstr "환기"
+
+msgid "SND_DRIP"
+msgstr "물방울"
+
+msgid "SND_RUNOFF"
+msgstr "빗물"
+
+msgid "SND_WOOD_DOOR"
+msgstr "나무문"
+
+msgid "SND_METAL_DOOR"
+msgstr "금속문"
+
+msgid "SND_GLASS_DOOR"
+msgstr "유리문"
+
+msgid "SND_SLIDE"
+msgstr "문틀"
+
+msgid "SND_GATE"
+msgstr "교문"
+
+msgid "SND_CURTAIN"
+msgstr "커튼"
+
+msgid "SND_HANDLE"
+msgstr "문손잡이"
+
+msgid "SND_LOCK"
+msgstr "자물쇠"
+
+msgid "SND_WINDOW_OPEN"
+msgstr "창문 열기"
+
+msgid "SND_WINDOW_CLOSE"
+msgstr "창문 닫기"
+
+msgid "SND_SWITCH"
+msgstr "스위치"
+
+msgid "SND_BUTTON"
+msgstr "버튼"
+
+msgid "SND_DING"
+msgstr "도착"
+
+msgid "SND_LIFT_OPEN"
+msgstr "승강기 열림"
+
+msgid "SND_LIFT_CLOSE"
+msgstr "승강기 닫힘"
+
+msgid "SND_MOTOR"
+msgstr "모터"
+
+msgid "SND_CLOTH"
+msgstr "옷깃"
+
+msgid "SND_JUMP"
+msgstr "점프"
+
+msgid "SND_LAND"
+msgstr "착지"
