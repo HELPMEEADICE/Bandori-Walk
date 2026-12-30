@@ -1,5 +1,5 @@
 extends "res://tools/validation/avatar015.gd"
-## Isolated file callback and save/reload test. Does not show a file dialog.
+## File callback and save/reload regression. Optionally pass --qa-vrm=<absolute path>.
 const TEST_SAVE := "res://.work/motion015/test_preferences.cfg"
 var tests:Dictionary={}
 
@@ -25,8 +25,27 @@ func start(game:Node)->void:
 	av=host.avatar
 	await host.manager.finished
 	expect(av.model==null and not host.settings.third_person and host.settings.avatar_path=="","empty_on_start")
-	expect(av.picker.use_native_dialog and av.picker.file_selected.is_connected(av._choose),"native_requested_and_connected")
+	expect(av.picker.use_native_dialog == (OS.get_name() != "Windows") and av.picker.file_selected.is_connected(av._choose),"platform_picker_connected")
 	var selected:=ProjectSettings.globalize_path(SRC+"HairSample_Female.vrm")
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--qa-vrm="):
+			selected=arg.trim_prefix("--qa-vrm=")
+			break
+	var doc:=preload("res://scripts/vrm/vrm_document.gd").new()
+	var worker:=Thread.new()
+	if worker.start(doc.prepare.bind(selected))==OK:
+		while worker.is_alive():await get_tree().process_frame
+		expect(worker.wait_to_finish()=="" and doc.state==null and doc.model==null,"worker_only_prepares_bytes")
+	else:
+		expect(false,"worker_start")
+	doc=null
+	if OS.get_name()=="Windows" and DisplayServer.get_name()!="headless":
+		key(KEY_V)
+		await get_tree().process_frame
+		expect(av.picker.visible and av.picker.exclusive and not a.input_enabled,"embedded_picker")
+		av.picker.hide()
+		av.picker.canceled.emit()
+		expect(a.input_enabled and not av.model,"cancel_restores_input")
 	av.picker.file_selected.emit(selected)
 	while av.importer:await get_tree().process_frame
 	expect(av.model!=null and av.visible_path==selected and host.settings.third_person,"file_signal")
@@ -52,4 +71,7 @@ func start(game:Node)->void:
 	out.store_string(JSON.stringify(record,"  "))
 	out.close()
 	print("REMEMBER_END ",record)
-	close_suite()
+	if failures.is_empty():
+		close_suite()
+	else:
+		get_tree().quit(1)

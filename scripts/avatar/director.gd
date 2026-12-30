@@ -36,7 +36,16 @@ func setup(game:Node)->void:
 	picker.process_mode=Node.PROCESS_MODE_ALWAYS
 	picker.access=FileDialog.ACCESS_FILESYSTEM
 	picker.file_mode=FileDialog.FILE_MODE_OPEN_FILE
-	picker.use_native_dialog=true
+	# Keep Windows shell extensions out of the rendering process. A native
+	# file dialog can change the CRT locale while shaders compile on workers.
+	picker.use_native_dialog=OS.get_name()!="Windows"
+	if not picker.use_native_dialog:
+		var folder:=String(cfg.avatar_path).get_base_dir()
+		if folder.is_empty() or not DirAccess.dir_exists_absolute(folder):
+			folder=OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+		if not folder.is_empty() and DirAccess.dir_exists_absolute(folder):
+			picker.current_dir=folder
+		picker.exclusive=true
 	picker.filters=PackedStringArray(["*.vrm ; VRM 0.x / 1.0"])
 	picker.file_selected.connect(_choose)
 	picker.canceled.connect(_dismiss)
@@ -135,7 +144,7 @@ func _exit_tree()->void:
 func command(action:String)->void:
 	match action:
 		"vrm_open":
-			if importer:return
+			if importer or picker.visible:return
 			body.pause_input()
 			body.input_enabled=false
 			if not host.testing:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE

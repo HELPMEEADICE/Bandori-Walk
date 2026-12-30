@@ -15,7 +15,8 @@ var source: Dictionary
 var vrm: Dictionary
 var legacy := false
 var roles := {}
-var state := GLTFState.new()
+var state: GLTFState
+var _glb: PackedByteArray
 var model: Node3D
 
 static func dict(v: Variant) -> Dictionary:
@@ -259,8 +260,7 @@ func read(path: String) -> String:
 	var result:=prepare(path)
 	return instantiate_model() if result.is_empty() else result
 
-# A worker owns this state until joined. SceneTree access stays on the main thread.
-var document:GLTFDocument
+# The worker only validates and repacks data. It never creates render resources.
 func prepare(path: String) -> String:
 	var f := FileAccess.open(path,FileAccess.READ)
 	if not f:
@@ -315,14 +315,22 @@ func prepare(path: String) -> String:
 	bytes.append_array(packed)
 	bytes.append_array(data.slice(start-8))
 	bytes.encode_u32(8,bytes.size())
-	state.handle_binary_image_mode = GLTFState.HANDLE_BINARY_IMAGE_MODE_EMBED_AS_UNCOMPRESSED
-	state.create_animations = false
-	document = GLTFDocument.new()
-	if document.append_from_buffer(bytes,"",state) != OK:
-		return "GEOMETRY"
+	_glb = bytes
 	return ""
 
-func instantiate_model()->String:
+func instantiate_model() -> String:
+	# append_from_buffer already creates textures and materials, before
+	# generate_scene. Run both after the import thread has been joined.
+	if _glb.is_empty() or not Thread.is_main_thread():
+		return "GEOMETRY"
+	state = GLTFState.new()
+	state.handle_binary_image_mode = GLTFState.HANDLE_BINARY_IMAGE_MODE_EMBED_AS_UNCOMPRESSED
+	state.create_animations = false
+	var document := GLTFDocument.new()
+	var result := document.append_from_buffer(_glb,"",state)
+	_glb = PackedByteArray()
+	if result != OK:
+		return "GEOMETRY"
 	model = document.generate_scene(state) as Node3D
 	if not model:
 		return "GEOMETRY"
