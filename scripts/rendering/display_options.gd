@@ -112,8 +112,9 @@ func add_metrics(info:Dictionary) -> void:
 	if gpu>0:info.gpu_ms=gpu
 	var mem:=Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
 	if mem>0:info.vram_mb=mem/1048576.
+	info.passes="%d  /  %d"%[window.get_render_info(0,2),window.get_render_info(1,2)]
+	info.compiles="%d · %d · %d"%[Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE),Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW),Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION)]
+	info.physics_ms=Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.
 	info.triangles=Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 	info.objects=Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 	info.draw_calls=Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-
-

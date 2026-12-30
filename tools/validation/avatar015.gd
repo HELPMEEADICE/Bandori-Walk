@@ -1,5 +1,5 @@
 extends Node
-const OUT:="res://reports/motion015/"
+var OUT:="res://reports/perf016/tour/" if "--p16" in OS.get_cmdline_user_args() else "res://reports/motion015/"
 const SRC:="res://.work/motion015/cc/"
 var host:Node
 var a:CharacterBody3D
@@ -33,7 +33,7 @@ func key(code:Key,down:=true)->void:
 
 func read_avatar(path:String)->bool:
 	var full:=ProjectSettings.globalize_path(path)
-	av._choose(full)
+	if av.load_avatar(full):host.set_value("third_person",true)
 	var ok:bool=av.model!=null and av.visible_path==full
 	check(ok,"load "+path+" "+av.last_error)
 	if not ok:return false

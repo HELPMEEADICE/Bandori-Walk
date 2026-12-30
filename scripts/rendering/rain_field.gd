@@ -7,6 +7,19 @@ var edges:Dictionary={}
 var rivulets:MultiMeshInstance3D
 var origin:=Vector3.INF
 var _has_roof := false
+var _preparing:=false
+var _prepared:=false
+var _spray:SphereMesh
+var _motion:ParticleProcessMaterial
+
+func warm_up()->void:
+	if _prepared or not _has_roof:return
+	_preparing=true
+	_prepare_spray()
+	# One tiny batch while the loading cover is still up. Dry-weather opacity is zero.
+	await RenderingServer.frame_post_draw
+	_preparing=false
+	_prepared=true
 
 func _batch(shader: Shader, is_splash: bool, count: int) -> MultiMeshInstance3D:
 	var mesh:=QuadMesh.new()
@@ -42,13 +55,8 @@ func setup(shader: Shader) -> void:
 	_streaks=_batch(shader,false,51000)
 	_impacts=_batch(shader,true,2600)
 
-func splash(at:Vector3)->void:
-	var drops:=GPUParticles3D.new()
-	drops.amount=19
-	drops.one_shot=true
-	drops.explosiveness=.91
-	drops.lifetime=.38
-	drops.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _prepare_spray()->void:
+	if _spray:return
 	var bead:=SphereMesh.new()
 	bead.radius=.009
 	bead.height=.03
@@ -59,7 +67,7 @@ func splash(at:Vector3)->void:
 	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.roughness=.09
 	bead.material=mat
-	drops.draw_pass_1=bead
+	_spray=bead
 	var motion:=ParticleProcessMaterial.new()
 	motion.direction=Vector3.UP
 	motion.spread=61.
@@ -67,7 +75,18 @@ func splash(at:Vector3)->void:
 	motion.initial_velocity_max=2.1
 	motion.gravity=Vector3.DOWN*9.81
 	motion.scale_min=.4
-	drops.process_material=motion
+	_motion=motion
+
+func splash(at:Vector3)->void:
+	_prepare_spray()
+	var drops:=GPUParticles3D.new()
+	drops.amount=19
+	drops.one_shot=true
+	drops.explosiveness=.91
+	drops.lifetime=.38
+	drops.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	drops.draw_pass_1=_spray
+	drops.process_material=_motion
 	drops.local_coords=false
 	drops.emitting=false
 	add_child(drops)
@@ -87,6 +106,12 @@ func set_roof(tex: Texture2D) -> void:
 		node.visible=false
 
 func tick(camera: Vector3, amount: float, quality: int, diagnostic: int) -> void:
+	if _preparing:
+		global_position=camera
+		for item in [_streaks,_impacts]:
+			item.multimesh.visible_instance_count=1
+			item.visible=true
+		return
 	var show_rain:=_has_roof and amount>.002 and diagnostic==0
 	_streaks.visible=show_rain
 	_impacts.visible=show_rain and quality>0

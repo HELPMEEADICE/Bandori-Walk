@@ -30,6 +30,8 @@ var rebinding:=""
 var inspector:Node3D
 var _frame_ms:=16.667
 var _last_usec:=0
+var intervals:=PackedFloat32Array()
+var cursor:=0
 var _args:=OS.get_cmdline_user_args()
 var _closing:=false
 var _walk_dof:=false
@@ -37,7 +39,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.5 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.6 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -96,6 +98,8 @@ func _run_tests() -> void:
 
 func begin_trip(key:String) -> void:
 	get_viewport().disable_3d=true
+	intervals.clear()
+	cursor=0
 	rebinding=""
 	player.active=false
 	player.pause_input()
@@ -120,6 +124,7 @@ func mount_interactions(campus:Node3D,flags:Dictionary) -> void:
 
 func commit_trip(campus:Node3D) -> bool:
 	campus.apply_distance(settings.view_distance,settings.vegetation,settings.occlusion,settings.lod_bias)
+	if settings.inspector==9:campus.preview_occlusion(true)
 	if not travel.prepare(campus):return false
 	audio_mix.mount(campus)
 	get_viewport().disable_3d=false
@@ -139,7 +144,8 @@ func _load_failed(key:String) -> void:
 
 func return_gate() -> void:
 	if manager.loading or not is_instance_valid(manager.current):return
-	if travel.move({"p":player.gate,"yaw":0.,"pitch":manager.current.gate.rotation.x}):
+	var dest:={"p":player.gate,"yaw":0.,"pitch":manager.current.gate.rotation.x}
+	if await travel.ready_to_move(dest) and travel.move(dest):
 		overlay.close()
 		_input_mode()
 	else:overlay.toast("MSG_UNSAFE")
@@ -182,7 +188,14 @@ func _process(delta:float) -> void:
 	preferences.tick(delta)
 	if not manager.loading and not photo.busy:display.adapt(delta)
 	var t:=Time.get_ticks_usec()
-	if _last_usec>0:_frame_ms=lerpf(_frame_ms,float(t-_last_usec)/1000.,.12)
+	if _last_usec>0:
+		var ms:=(t-_last_usec)*.001
+		_frame_ms=lerpf(_frame_ms,ms,.12)
+		if not manager.loading:
+			if intervals.size()<240:intervals.append(ms)
+			else:
+				intervals[cursor]=ms
+				cursor=(cursor+1)%240
 	_last_usec=t
 
 func prompt(key:String,params:Dictionary={}) -> void:overlay.prompt(key,params)
@@ -255,7 +268,7 @@ func get_value(key:String) -> Variant:
 		"bookmarks":return travel.bookmarks()
 		"bindings":return preferences.key_labels()
 		"disabled_actions":return [] if is_instance_valid(manager.current) else ["reload","gate"]
-		"inspector_modes":return [0,2,3,4,5,6,12]
+		"inspector_modes":return [0,2,3,4,5,6,9,11,12]
 		"room_lights","building_lights":
 			var ids:=_indoor(key)
 			if ids.is_empty():return null
@@ -382,7 +395,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.5","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.6","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
@@ -394,6 +407,11 @@ func overview() -> Dictionary:
 	if info.ram_mb<=0:info.erase("ram_mb")
 	var campus:=manager.current
 	if not is_instance_valid(campus) or manager.loading:return info
+	if campus.stream:
+		var s=campus.stream
+		info.pages="%d / %d · %d → %d"%[s.active.size(),s.pages.size(),s.pending.size(),s.building.size()]
+		info.cache_detail="%d MiB · %d · %d"%[s.used/1048576,s.evicted,s.failures]
+		info.proxies="%d · %.2f px"%[campus.data.stats.proxies,get_window().mesh_lod_threshold]
 	var where:Array=campus.location(player.position)
 	info.building=where[0]
 	info.floor=where[1]

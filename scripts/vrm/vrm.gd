@@ -22,11 +22,11 @@ var _physics := Springs.new()
 var _node_bones := {}
 var _fade := 1.
 
-func load_vrm(path: String) -> String:
+func load_vrm(path: String, prepared:Doc=null) -> String:
 	if _pivot != null or not is_inside_tree():
 		return "OPEN"
-	var doc := Doc.new()
-	var error := doc.read(path)
+	var doc := prepared if prepared else Doc.new()
+	var error := doc.instantiate_model() if prepared else doc.read(path)
 	if not error.is_empty():
 		return error
 	_pivot = Node3D.new()

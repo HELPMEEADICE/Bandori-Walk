@@ -1266,13 +1266,13 @@ msgid "INSPECT_8"
 msgstr "交互对象"
 
 msgid "INSPECT_9"
-msgstr "建筑分区"
+msgstr "遮挡体"
 
 msgid "INSPECT_10"
 msgstr "包围盒"
 
 msgid "INSPECT_11"
-msgstr "细节层级"
+msgstr "强制 LOD0 对照"
 
 msgid "INSPECT_12"
 msgstr "透明物体"
@@ -2002,3 +2002,24 @@ msgstr "腾空"
 
 msgid "SET_VRM_FACE"
 msgstr "表情"
+
+msgid "STREAM_KEY"
+msgstr "黄线 16.7 ms    绿 · 驻留    蓝 · 缓存    黄 · 载入    灰 · 卸载"
+
+msgid "STAT_PHYSICS_MS"
+msgstr "物理帧"
+
+msgid "STAT_PASSES"
+msgstr "主画面 / 阴影调用"
+
+msgid "STAT_COMPILES"
+msgstr "表面 / 绘制 / 特化编译"
+
+msgid "STAT_PROXIES"
+msgstr "阴影代理 / LOD 阈值"
+
+msgid "STAT_PAGES"
+msgstr "驻留 / 总数 · 读取 → 构建"
+
+msgid "STAT_CACHE_DETAIL"
+msgstr "源大小 / 淘汰 / 失败"

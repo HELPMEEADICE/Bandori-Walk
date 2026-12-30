@@ -72,6 +72,13 @@ func move(entry:Dictionary) -> bool:
 	previous=old
 	return true
 
+func ready_to_move(entry:Dictionary)->bool:
+	if entry.is_empty():return false
+	var campus:Node3D=host.manager.current
+	if not is_instance_valid(campus) or host.manager.loading:return false
+	if campus.stream and not await campus.stream.reserve(entry.p):return false
+	return is_instance_valid(campus) and campus==host.manager.current and not host.manager.loading
+
 func command(id:String,arg:Variant) -> void:
 	var marks:=bookmarks()
 	if id=="save_bookmark":
@@ -101,5 +108,6 @@ func command(id:String,arg:Variant) -> void:
 				if place.id==arg:
 					entry=place
 					break
-	var ok:=move(entry)
+	var ok:bool=await ready_to_move(entry)
+	if ok:ok=move(entry)
 	host.overlay.toast("MSG_TELEPORTED" if ok else "MSG_UNSAFE")

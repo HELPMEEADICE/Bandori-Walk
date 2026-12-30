@@ -28,6 +28,7 @@ func start(game:Node)->void:
 	expect(av.picker.use_native_dialog and av.picker.file_selected.is_connected(av._choose),"native_requested_and_connected")
 	var selected:=ProjectSettings.globalize_path(SRC+"HairSample_Female.vrm")
 	av.picker.file_selected.emit(selected)
+	while av.importer:await get_tree().process_frame
 	expect(av.model!=null and av.visible_path==selected and host.settings.third_person,"file_signal")
 	if av.model!=null:
 		host.set_value("mm_pose",1.43)
@@ -37,6 +38,7 @@ func start(game:Node)->void:
 		expect(is_equal_approx(restored.mm_pose,1.43) and restored.left_shoulder,"controls_roundtrip")
 		var original:Node=av.model
 		av.picker.file_selected.emit(ProjectSettings.globalize_path(SRC+"nonexistent.vrm"))
+		while av.importer:await get_tree().process_frame
 		expect(av.model==original and host.settings.avatar_path==selected,"invalid_keeps_previous")
 		av.picker.canceled.emit()
 		expect(av.model==original and a.input_enabled,"cancel_keeps_previous")

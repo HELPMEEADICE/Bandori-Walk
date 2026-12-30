@@ -30,6 +30,7 @@ var riding:=false
 var span:=0.
 var ambience:=1.
 var areas=[]
+var _vents:Dictionary={}
 var ground:=""
 var softness:=0.
 
@@ -37,6 +38,7 @@ func setup(parent):mix=parent
 
 func reset():
 	areas.clear()
+	_vents.clear()
 	layers.clear()
 	target.clear()
 	cars.clear()
@@ -48,6 +50,12 @@ func reset():
 	draft=Vector4.ZERO
 
 func mount():
+	for lamp in mix.campus.data.lights:
+		if lamp.outdoor:continue
+		var pos:=Geo.v(lamp.pos)
+		var floor_id:=floori(pos.y/6.)
+		if not _vents.has(floor_id):_vents[floor_id]=[]
+		_vents[floor_id].append([pos,lamp.room])
 	eye=mix.player.camera.global_position
 	for k in ["wind","rain","traffic","room","leaves","grass","cicada","night","vent","drip","runoff"]:
 		var bus="Outside"
@@ -213,16 +221,16 @@ func probe():
 	for k in ["leaves","night","cicada"]:
 		layers[k].position=tree
 	var near_lamp=INF
-	for lamp in c.data.lights:
-		if lamp.outdoor:continue
-		var point=Geo.v(lamp.pos)
-		var diff=point.y-eye.y
-		if diff<.35 or diff>6.:continue
-		var d=point.distance_squared_to(eye)
-		if d<near_lamp:
-			near_lamp=d
-			layers.vent.position=point
-			if where[2]=="Global" and lamp.room=="E2-C" and d<25:zone="music"
+	for band in range(floori((eye.y+.35)/6.),floori((eye.y+6.)/6.)+1):
+		for lamp in _vents.get(band,[]):
+			var point:Vector3=lamp[0]
+			var diff:=point.y-eye.y
+			if diff<.35 or diff>6.:continue
+			var d:=point.distance_squared_to(eye)
+			if d<near_lamp:
+				near_lamp=d
+				layers.vent.position=point
+				if where[2]=="Global" and lamp[1]=="E2-C" and d<25:zone="music"
 	var shield=not mix.cast(eye,tree,1|16|64).is_empty()
 	ambience=(.29+.67*opening if interior else 1.)*(.72 if shield and opening<.05 else 1.)
 	if riding:ambience=.055

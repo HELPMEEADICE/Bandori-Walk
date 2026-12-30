@@ -22,6 +22,20 @@ var _cache: Dictionary = {}
 var _textures: Dictionary = {}
 var _programs: Dictionary = {}
 var _table: ImageTexture
+var _leaves: ImageTexture
+
+func leaf_table(materials:Array,ids:Array)->void:
+	var buf:=PackedFloat32Array()
+	buf.resize(TABLE_WIDTH*20)
+	for slot in ids:
+		var r:Dictionary=recipes[materials[int(slot)][0]]
+		var row:=0
+		for key in ["base","base_mul","fill","fill_mul","id_color"]:
+			var rgb:Array=r.get(key,[0.,0.,0.])
+			var idx:=(row*TABLE_WIDTH+int(slot)+1)*4
+			for k in 3:buf[idx+k]=rgb[k]
+			row+=1
+	_leaves=ImageTexture.create_from_image(Image.create_from_data(TABLE_WIDTH,5,false,Image.FORMAT_RGBAF,buf.to_byte_array()))
 var _roof: Texture2D
 var room_transfer: Texture3D
 var _probe_origin:=Vector3.ZERO
@@ -115,6 +129,7 @@ func clear_campus() -> void:
 	_cache.clear()
 	lamp_materials.clear()
 	_table = null
+	_leaves=null
 	_roof = null
 	basins=null
 	room_transfer=null
@@ -344,6 +359,7 @@ func get_material(blender_name: String, variant: Dictionary = {}) -> Material:
 			mat.set_shader_parameter("detail_kind",int(r.special))
 		"foliage":
 			mat.set_shader_parameter("leaf_kind",int(r.leaf_kind))
+			mat.set_shader_parameter("leaf_table",_leaves if _leaves else _table)
 	if r.get("lamp",false):
 		_source(mat,r,variant)
 	return mat

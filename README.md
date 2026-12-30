@@ -1,10 +1,36 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.5 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
+0.1.6 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.6 场景管理与性能
+
+按 Del 打开「概览」，可查看最近 240 帧的帧时曲线、阴影绘制调用与资源页地图。「场景分析」可显示青色遮挡面或强制 LOD0，便于对照门窗开口和远景细节。
+
+- [资源构建](tools/perf016/pack.py)保留近景网格与已有 LOD，为适合的网格补充简化索引。兼容的植被材质共用参数表，固定不透明构件按空间分组合并阴影代理。
+- [流式加载](scripts/world/detail_stream.gd)根据相机位置、视线、速度和传送目标预取装饰页。主体结构、碰撞、门窗与电梯常驻。主线程按 1.35 毫秒软预算分帧创建节点。
+- [三校基准](tools/validation/perf016.gd)每校包含九段，覆盖教学楼、教室、通道、植被、飞行、临窗雨景、夜雨和第三人称。Windows、RTX 5080 Laptop、Vulkan Forward+、1280 × 720、High，每轮 5,280 帧。冷缓存平均从 103.27 提高至 119.49 FPS，1% Low 从 56.37 提高至 74.50 FPS，P99 帧时从 16.38 降至 12.12 毫秒。只统计预热后的机位和飞行段，未计入加载、截图和切换。
+- **仍在测试。** 花咲川雨天回校门后立即跳到午夜曾出现无响应和 Vulkan 设备丢失。新版复测在两个操作间额外观察 24 帧，原时序尚未通过。冷测最长帧增至 32.56 毫秒，十轮切校后同校显存较第一轮增加约 784 MiB。Linux 只验证了无窗口运行。
+
+### 重建分区并运行基准
+
+需先备好各校 0.1.5 的 campus.bw、网格资源包、.work 下对应的 resources.json 和 banks/*.bwm，以及下文列出的本机测试角色。使用 Godot 4.7.2、Python 3.11 以上、NumPy、Pillow 和 psutil。Windows 下将 GODOT_EXE 指向 Godot 可执行文件，MESHOPT_DLL 可指定 Blender 5.2 自带的 meshoptimizer.dll。以下 PowerShell 命令从项目根目录执行。
+
+```powershell
+New-Item -ItemType Directory -Force reports/perf016 | Out-Null
+$schools = 'hanasakigawa','haneoka','tsukinomori'
+& $env:GODOT_EXE --headless --path . --script tools/perf016/levels.gd -- @schools
+python -X utf8 tools/perf016/pack.py
+& $env:GODOT_EXE --headless --path . --script tools/perf016/compile.gd -- @schools
+$id = Get-Date -Format 'yyyyMMdd_HHmmss'
+python -X utf8 tools/perf016/run.py "cold_$id" --cache "test_$id"
+python -X utf8 tools/perf016/run.py "hot_$id" --cache "test_$id"
+```
+
+前两次引擎调用只处理资源。后两次由脚本启动 Vulkan 图形窗口，复用同一个 Godot 缓存目录。按标签读取 reports/perf016 下的 data.json 与 memory.json，可用 [summary.py](tools/perf016/summary.py) 中的 summarize(tag) 统计单轮数据。[对照页面生成器](tools/perf016/viewer.py)还需要两版的本地原帧和历史基准记录。可选的 [RenderDoc 抓帧扩展](tools/perf016/capture.c)需自行准备 Godot 与 RenderDoc 的头文件及本地扩展配置，不随游戏打包。
 
 ## 0.1.5 自定义角色与动作匹配
 

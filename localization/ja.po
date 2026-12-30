@@ -1266,13 +1266,13 @@ msgid "INSPECT_8"
 msgstr "操作対象"
 
 msgid "INSPECT_9"
-msgstr "建物の区分"
+msgstr "遮蔽形状"
 
 msgid "INSPECT_10"
 msgstr "境界ボックス"
 
 msgid "INSPECT_11"
-msgstr "LOD レベル"
+msgstr "LOD0 と比較"
 
 msgid "INSPECT_12"
 msgstr "透明オブジェクト"
@@ -2002,3 +2002,24 @@ msgstr "空中"
 
 msgid "SET_VRM_FACE"
 msgstr "表情"
+
+msgid "STREAM_KEY"
+msgstr "16.7 ms   緑 常駐   青 キャッシュ   黄 読込   灰 未読"
+
+msgid "STAT_PHYSICS_MS"
+msgstr "物理処理"
+
+msgid "STAT_PASSES"
+msgstr "描画 / 影"
+
+msgid "STAT_COMPILES"
+msgstr "サーフェス / 描画 / 特化"
+
+msgid "STAT_PROXIES"
+msgstr "影代理 / LOD 閾値"
+
+msgid "STAT_PAGES"
+msgstr "常駐 / 全体 · 読込 → 生成"
+
+msgid "STAT_CACHE_DETAIL"
+msgstr "元サイズ / 解放 / 失敗"

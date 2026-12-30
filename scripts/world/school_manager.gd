@@ -52,9 +52,25 @@ func _decode(school:String, minimal:bool) -> Dictionary:
 	var data=JSON.parse_string(raw.get_string_from_utf8())
 	if not data is Dictionary or data.get("schema")!=3 or data.get("school")!=school:return {}
 	var roof:=PackedByteArray()
+	if minimal and FileAccess.file_exists(folder+"stream.bw"):
+		var info=JSON.parse_string(FileAccess.get_file_as_bytes(folder+"stream.bw").decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE).get_string_from_utf8())
+		if info is Dictionary and info.get("source")==FileAccess.get_sha256(folder+"campus.bw"):
+			data.banks=info.banks
+			for page in info.pages:data.banks.append(page.path)
 	if not minimal:
 		roof=FileAccess.get_file_as_bytes(folder+"rain.bw")
 		if roof.size()!=int(data.roof.bytes):return {}
+		var cache:=folder+"stream.bw"
+		if FileAccess.file_exists(cache) and not "--legacy-banks" in OS.get_cmdline_user_args():
+			var packed:=FileAccess.get_file_as_bytes(cache).decompress_dynamic(67108864,FileAccess.COMPRESSION_DEFLATE)
+			var atlas=JSON.parse_string(packed.get_string_from_utf8())
+			if atlas is Dictionary and atlas.get("source")==FileAccess.get_sha256(folder+"campus.bw"):
+				data.draws=atlas.draws
+				data.banks=atlas.banks
+				data.pages=atlas.pages
+				data.stats=atlas.stats
+				data.leaves=atlas.leaves
+			else:push_warning("Stale stream manifest for "+school)
 		var path:=folder+"visibility.bw"
 		if FileAccess.file_exists(path):
 			var walls:=FileAccess.get_file_as_bytes(path)
@@ -189,6 +205,9 @@ func _run(key:String) -> void:
 	_update(.87)
 	await host.mount_interactions(campus,flags.get(school,{}))
 	_update(.94)
+	if campus.stream:
+		campus.apply_distance(host.settings.view_distance,host.settings.vegetation,host.settings.occlusion,host.settings.lod_bias)
+		await campus.stream.prime(campus.gate.position)
 	campus.visible=true
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -196,6 +215,9 @@ func _run(key:String) -> void:
 		_abort_current(key)
 		return
 	atmosphere.refresh_scene()
+	if campus.stream:
+		await atmosphere.rain.warm_up()
+		campus.stream.set_process(true)
 	_update(.99)
 	await get_tree().process_frame
 	campus.load_ms=Time.get_ticks_msec()-start

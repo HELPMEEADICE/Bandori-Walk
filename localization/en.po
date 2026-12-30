@@ -1266,13 +1266,13 @@ msgid "INSPECT_8"
 msgstr "Interactables"
 
 msgid "INSPECT_9"
-msgstr "Building zones"
+msgstr "Occluders"
 
 msgid "INSPECT_10"
 msgstr "Bounds"
 
 msgid "INSPECT_11"
-msgstr "LOD levels"
+msgstr "Force LOD0"
 
 msgid "INSPECT_12"
 msgstr "Transparency"
@@ -2002,3 +2002,24 @@ msgstr "Airborne"
 
 msgid "SET_VRM_FACE"
 msgstr "Expression"
+
+msgid "STREAM_KEY"
+msgstr "16.7 ms    Green live   Blue cached   Gold loading   Grey out"
+
+msgid "STAT_PHYSICS_MS"
+msgstr "Physics"
+
+msgid "STAT_PASSES"
+msgstr "View / shadow calls"
+
+msgid "STAT_COMPILES"
+msgstr "Surface / draw / spec."
+
+msgid "STAT_PROXIES"
+msgstr "Shadow cells / LOD"
+
+msgid "STAT_PAGES"
+msgstr "Live / total · read → build"
+
+msgid "STAT_CACHE_DETAIL"
+msgstr "Source / evict / fail"

@@ -109,7 +109,14 @@ func _at_gate(index:int,cycle:int) -> void:
 	_assert(mix.field.layers.size()==11 and mix.field.layers.wind.stream!=null,"ambience")
 	_assert(AudioServer.get_bus_index("Footsteps")>=0 and AudioServer.get_bus_index("Interaction")>=0,"audio buses")
 	if graphics:
-		_assert(campus.mesh_count>2500 and campus.object_count>16000,"full scene resident")
+		if campus.stream:
+			var total:int=campus.object_count
+			for p in campus.stream.pages:
+				for row in p.rows:total+=row[1][4].size()
+				if p.gap<=0.:_assert(p.stage==3,"spawn detail loaded")
+			_assert(total==int(campus.data.stats.objects) and total>16000,"resident plus streamed placements")
+			_assert(campus.stream.failures==0,"page loads")
+		else:_assert(campus.mesh_count>2500 and campus.object_count>16000,"full scene resident")
 		_assert(not campus.all_materials.is_empty(),"materials loaded")
 	elif cycle<=1 and "--verify-banks" in args:
 		for bank in campus.data.banks:
@@ -121,6 +128,12 @@ func _at_gate(index:int,cycle:int) -> void:
 	if cycle==0 or (cycle==1 and index!=0):await _shot(campus.school+"_gate")
 	var info:Dictionary=host.overview()
 	var snapshot:={"cycle":cycle,"id":campus.school,"ms":campus.load_ms,"transition_ms":elapsed,"objects":campus.object_count,"groups":campus.motion.groups.size(),"bookmarks":host.travel.places.size(),"feet":str(actor.position),"direction":str(-actor.camera.global_basis.z),"time":host.settings.hour,"weather":host.settings.weather,"nodes":get_tree().get_node_count(),"input_actions":InputMap.action_get_events("interact").size(),"resources":info.resources,"ram_godot_mib":info.get("ram_mb"),"vram_mib":info.get("vram_mb"),"orphans":_orphans()}
+	if graphics:
+		var rd:=RenderingServer.get_rendering_device()
+		if rd:
+			snapshot.texture_mib=rd.get_memory_usage(RenderingDevice.MEMORY_TEXTURES)/1048576.
+			snapshot.buffer_mib=rd.get_memory_usage(RenderingDevice.MEMORY_BUFFERS)/1048576.
+			snapshot.total_mib=rd.get_memory_usage(RenderingDevice.MEMORY_TOTAL)/1048576.
 	_assert(snapshot.input_actions==1,"one interaction binding")
 	records.append(snapshot)
 	print("SMOKE_GATE ",JSON.stringify(snapshot))
@@ -139,7 +152,7 @@ func _exercise() -> void:
 	for item in args:
 		if not item.begins_with("--qa-vrm="):continue
 		var path:=item.trim_prefix("--qa-vrm=")
-		host.avatar._choose(path)
+		await host.avatar._choose(path)
 		_assert(host.avatar.model!=null and host.avatar.visible_path==path,"external VRM")
 		if host.avatar.model:
 			actor.drive(Vector3.FORWARD)
@@ -208,7 +221,7 @@ func _failed(id:String) -> void:
 
 func _save() -> void:
 	var out:=FileAccess.open(root_path+"smoke.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"version":"0.1.5","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
+	out.store_string(JSON.stringify({"version":"0.1.6","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
 	out.close()
 
 func _finish() -> void:

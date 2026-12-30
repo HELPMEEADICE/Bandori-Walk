@@ -242,6 +242,12 @@ func reset_light_overrides() -> void:
 
 func set_inspector(mode) -> void:
 	var index:=int(mode) if mode is int or mode is float else int(MODES.get(str(mode).to_lower(),0))
+	if _host:
+		if is_instance_valid(_host.manager.current):
+			_host.manager.current.preview_occlusion(index==9)
+		match index:
+			11:_host.get_viewport().debug_draw=Viewport.DEBUG_DRAW_DISABLE_LOD
+			_:_host.get_viewport().debug_draw=Viewport.DEBUG_DRAW_DISABLED
 	_mode=index if index in [2,3,4,5,6,12] else 0
 	refresh_scene()
 

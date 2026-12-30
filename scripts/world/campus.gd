@@ -5,6 +5,8 @@ const Geo = preload("res://scripts/world/geometry.gd")
 const Bank = preload("res://scripts/world/mesh_bank.gd")
 const Lifts = preload("res://scripts/interaction/lift_manager.gd")
 const FLOOR_TYPES := ["floor","platform","landing","stair","tread","roof","ramp","pavement","street","terrain","step"]
+var stream:Node
+var proxy_material:StandardMaterial3D
 var school := ""
 var asset_version := ""
 var data: Dictionary = {}
@@ -57,6 +59,13 @@ func configure(which: String, source: Dictionary, roof: PackedByteArray) -> void
 		roof_map={"texture":ImageTexture.create_from_image(map),"rect":data.roof.rect}
 
 func bind_materials(atmosphere: Node) -> bool:
+	if data.has("pages"):
+		atmosphere.library.leaf_table(data.materials,data.leaves)
+		proxy_material=StandardMaterial3D.new()
+		proxy_material.cull_mode=BaseMaterial3D.CULL_DISABLED
+		stream=preload("res://scripts/world/detail_stream.gd").new()
+		add_child(stream)
+		stream.setup(self,data.pages)
 	for recipe in data.materials:
 		var m:Material=atmosphere.get_material(recipe[0],recipe[1])
 		if m==null:
@@ -87,10 +96,25 @@ func _render_mesh(index: int, mats: Array) -> ArrayMesh:
 	return mesh
 
 func add_draw(i: int) -> void:
-	var g: Array=data.draws[i]
+	var entry:Array=data.draws[i]
+	var g:Array=entry[1] if stream else entry
+	var slot:=int(entry[0]) if stream else i
+	if slot<0:
+		var caster:=MeshInstance3D.new()
+		caster.mesh=bank_meshes[int(g[0])]
+		caster.material_override=proxy_material
+		caster.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
+		caster.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		add_child(caster)
+		categories[0].append([caster,0.,0.])
+		return
+	var pair:=make_draw(slot,g,_render_mesh(int(g[0]),g[1]),self)
+	categories[int(g[2])].append(pair)
+
+func make_draw(i:int,g:Array,mesh:ArrayMesh,parent:Node)->Array:
 	var members:Array=g[4]
 	var category:int=int(g[2])
-	var mesh:=_render_mesh(int(g[0]),g[1])
+
 	var node: GeometryInstance3D
 	if members.size()==1:
 		var item := MeshInstance3D.new()
@@ -114,10 +138,10 @@ func add_draw(i: int) -> void:
 			mm.set_instance_transform(j,Geo.xf(row[1]))
 			if not str(row[0]).is_empty():handles[row[0]]=[inst,j]
 		node=inst
-		multi_count+=1
+		if parent==self:multi_count+=1
 	# Godot evaluates the ranges with the camera frustum and occlusion buffer.
 	# Keep physics, animation and picking alive independently of render visibility.
-	if category==1:node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if category==1 or g.size()>6:node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif category==2:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		node.extra_cull_margin=.22
@@ -134,10 +158,11 @@ func add_draw(i: int) -> void:
 			break
 	node.gi_mode=GeometryInstance3D.GI_MODE_DYNAMIC if animated else GeometryInstance3D.GI_MODE_STATIC
 	node.name="Batch"+str(i)
-	add_child(node)
-	categories[category].append([node,float(g[3]),float(g[5]) if g.size()>5 else 0.])
-	surfaces+=mesh.get_surface_count()
-	object_count+=members.size()
+	parent.add_child(node)
+	if parent==self:
+		surfaces+=mesh.get_surface_count()
+		object_count+=members.size()
+	return [node,float(g[3]),float(g[5]) if g.size()>5 else 0.,category]
 
 func finish_render() -> void:
 	mesh_count=bank_meshes.size()
@@ -149,24 +174,25 @@ func finish_render() -> void:
 func apply_distance(distance: float, density: float, use_occlusion: bool, detail:float=1.) -> void:
 	if _last_distance==distance and _last_vegetation==density and _last_occlusion==use_occlusion and _last_lod==detail:return
 	_last_lod=detail
-	var scale_:=clampf(.5+.5*detail,.55,2.5)
+
 	_last_distance=distance
 	_last_vegetation=density
 	_last_occlusion=use_occlusion
 	if is_instance_valid(occluder):occluder.visible=use_occlusion
 	for c in categories.size():
 		for pair in categories[c]:
-			var node:GeometryInstance3D=pair[0]
-			var limit:float=pair[1]
-			var cutoff:float=distance if limit<=0 else minf(limit,distance)
-			if pair[2]>0:cutoff=minf(cutoff,pair[2]*scale_)
-			node.visibility_range_end=cutoff
-			# The end margin is hysteresis, without alpha blending or an extra draw pass.
-			node.visibility_range_end_margin=clampf(cutoff*.055,.7,3.)
-			if c==2:
-				var keep:=float((node.name.hash()&0xffff))/65536.0
-				# Trees that have solid trunks remain visible even on the lowest setting.
-				if limit>0.0:node.visible=keep<density
+			set_range(pair,c)
+	if stream:stream.refresh()
+
+func set_range(pair:Array,c:int)->void:
+	var node:GeometryInstance3D=pair[0]
+	var limit:float=pair[1]
+	var cutoff:float=_last_distance if limit<=0 else minf(limit,_last_distance)
+	if pair[2]>0:cutoff=minf(cutoff,pair[2]*clampf(.5+.5*_last_lod,.55,2.5))
+	node.visibility_range_end=cutoff
+	node.visibility_range_end_margin=clampf(cutoff*.055,.7,3.)
+	if c==2 and limit>0.:
+		node.visible=float(node.name.hash()&0xffff)/65536.0<_last_vegetation
 
 func shape(size_:Vector3) -> BoxShape3D:
 	if not shape_cache.has(size_):
@@ -237,6 +263,43 @@ func finish_collision() -> void:
 		add_child(occluder)
 		_occluder_verts.clear()
 		_occluder_inds.clear()
+
+# Draw precisely the triangles supplied to the occlusion buffer. The built-in
+# occluder debug texture leaks a Texture RID on 4.7.2 Vulkan (occlusion016.gd).
+var occlusion_preview:MeshInstance3D
+
+func preview_occlusion(enabled:bool)->void:
+	if is_instance_valid(occlusion_preview):
+		occlusion_preview.queue_free()
+		occlusion_preview=null
+	if not enabled or not is_instance_valid(occluder):return
+	var src:=occluder.occluder as ArrayOccluder3D
+	if not src:return
+	var arrays:=[]
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX]=src.vertices
+	arrays[Mesh.ARRAY_INDEX]=src.indices
+	var geo:=ArrayMesh.new()
+	geo.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var mat:=ShaderMaterial.new()
+	mat.shader=Shader.new()
+	mat.shader.code="""shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
+void vertex() {
+	POSITION=PROJECTION_MATRIX*MODELVIEW_MATRIX*vec4(VERTEX,1.0);
+	POSITION.z+=0.00015*POSITION.w;
+}
+void fragment() {
+	ALBEDO=vec3(0.015,0.88,0.70);
+	ALPHA=0.62;
+}"""
+	occlusion_preview=MeshInstance3D.new()
+	occlusion_preview.mesh=geo
+	occlusion_preview.material_override=mat
+	occlusion_preview.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	occlusion_preview.gi_mode=GeometryInstance3D.GI_MODE_DISABLED
+	occlusion_preview.ignore_occlusion_culling=true
+	occluder.add_child(occlusion_preview)
 
 func add_lifts(player:CharacterBody3D) -> void:
 	if not data.lifts.is_empty():

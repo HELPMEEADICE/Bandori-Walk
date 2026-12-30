@@ -256,6 +256,12 @@ func _read_roles() -> String:
 	return ""
 
 func read(path: String) -> String:
+	var result:=prepare(path)
+	return instantiate_model() if result.is_empty() else result
+
+# A worker owns this state until joined. SceneTree access stays on the main thread.
+var document:GLTFDocument
+func prepare(path: String) -> String:
 	var f := FileAccess.open(path,FileAccess.READ)
 	if not f:
 		return "OPEN"
@@ -311,9 +317,12 @@ func read(path: String) -> String:
 	bytes.encode_u32(8,bytes.size())
 	state.handle_binary_image_mode = GLTFState.HANDLE_BINARY_IMAGE_MODE_EMBED_AS_UNCOMPRESSED
 	state.create_animations = false
-	var document := GLTFDocument.new()
+	document = GLTFDocument.new()
 	if document.append_from_buffer(bytes,"",state) != OK:
 		return "GEOMETRY"
+	return ""
+
+func instantiate_model()->String:
 	model = document.generate_scene(state) as Node3D
 	if not model:
 		return "GEOMETRY"

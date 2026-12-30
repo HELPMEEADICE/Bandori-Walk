@@ -1266,13 +1266,13 @@ msgid "INSPECT_8"
 msgstr "상호 작용 물체"
 
 msgid "INSPECT_9"
-msgstr "건물 구역"
+msgstr "오클루더"
 
 msgid "INSPECT_10"
 msgstr "경계 상자"
 
 msgid "INSPECT_11"
-msgstr "LOD 단계"
+msgstr "LOD0 비교"
 
 msgid "INSPECT_12"
 msgstr "투명 물체"
@@ -2002,3 +2002,24 @@ msgstr "공중"
 
 msgid "SET_VRM_FACE"
 msgstr "표정"
+
+msgid "STREAM_KEY"
+msgstr "16.7 ms   녹색 사용   파랑 캐시   노랑 로딩   회색 해제"
+
+msgid "STAT_PHYSICS_MS"
+msgstr "물리 프레임"
+
+msgid "STAT_PASSES"
+msgstr "화면 / 그림자"
+
+msgid "STAT_COMPILES"
+msgstr "표면 / 그리기 / 특수화"
+
+msgid "STAT_PROXIES"
+msgstr "그림자 셀 / LOD"
+
+msgid "STAT_PAGES"
+msgstr "상주 / 전체 · 읽기 → 생성"
+
+msgid "STAT_CACHE_DETAIL"
+msgstr "원본 / 해제 / 실패"

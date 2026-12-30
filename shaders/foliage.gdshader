@@ -5,11 +5,14 @@ render_mode cull_disabled, diffuse_lambert, specular_schlick_ggx;
 #include "res://shaders/pigment.gdshaderinc"
 
 uniform int leaf_kind;
+uniform sampler2D leaf_table : filter_nearest, repeat_disable;
+varying flat int leaf_slot;
 varying vec3 wp;
 varying float crown_height;
 
 #include "res://shaders/breeze.gdshaderinc"
 void vertex() {
+	leaf_slot=int(round(UV2.x));
 	wp = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	crown_height = clamp(UV2.y,0.,1.);
 	vec3 delta=bend(wp,VERTEX.y,.43+.57*crown_height);
@@ -22,6 +25,12 @@ void fragment() {
 	vec4 pix=bw_pixel(UV);
 	vec3 base=bw_base(pix.rgb);
 	vec3 fill=bw_fill(pix.rgb);
+	vec3 id=surface_id;
+	if(leaf_slot>0) {
+		base=max(vec3(0.),texelFetch(leaf_table,ivec2(leaf_slot,0),0).rgb+pix.rgb*texelFetch(leaf_table,ivec2(leaf_slot,1),0).rgb);
+		fill=max(vec3(0.),texelFetch(leaf_table,ivec2(leaf_slot,2),0).rgb+pix.rgb*texelFetch(leaf_table,ivec2(leaf_slot,3),0).rgb);
+		if(bw_quality.x>0.) id=texelFetch(leaf_table,ivec2(leaf_slot,4),0).rgb;
+	}
 	if (leaf_kind==3) {
 		// Tsuki.Canopy, two bands of world-space marks plus Generated Z and the sun-facing wash.
 		vec3 loc=vec3(wp.x,-wp.z,wp.y)*vec3(1.12,1.,1.71);
@@ -66,7 +75,7 @@ void fragment() {
 	EMISSION=fill*bw_conditions.w;
 	int mode=int(bw_quality.x);
 	if(mode!=0) {
-		EMISSION=bw_inspect(mode,base,surface_id,wn,UV,-VERTEX.z,false);
+		EMISSION=bw_inspect(mode,base,id,wn,UV,-VERTEX.z,false);
 		ALBEDO=vec3(0.);SPECULAR=0.;BACKLIGHT=vec3(0.);
 	}
 }

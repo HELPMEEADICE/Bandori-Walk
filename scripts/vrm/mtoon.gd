@@ -99,7 +99,7 @@ void light() {
 
 var textures := {}
 var materials := {}
-var _variants := {}
+static var _variants := {}
 
 static func v4(value: Variant, fallback: Vector4) -> Vector4:
 	var a := Doc.arr(value)
@@ -108,7 +108,7 @@ static func v4(value: Variant, fallback: Vector4) -> Vector4:
 	return Vector4(float(a[0]),float(a[1]),float(a[2]),float(a[3]) if a.size() >= 4 else fallback.w)
 
 func _shader(cull: String, alpha: String, zwrite: bool, ink: bool) -> Shader:
-	var key := [cull,alpha,zwrite,ink]
+	var key := [cull,alpha if alpha in ["MASK","BLEND"] else "OPAQUE",zwrite and alpha=="BLEND",ink]
 	if not _variants.has(key):
 		var code := "shader_type spatial;\nrender_mode "+cull
 		if alpha == "BLEND" and zwrite:

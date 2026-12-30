@@ -121,7 +121,7 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 	if g.kind=="light":
 		for p in g.parts:
 			if p.has("indicator"):_markers.append([g,p.indicator])
-			
+
 func _set_pose(p:Dictionary,t:Transform3D) -> void:
 	if not p.handle.is_empty():Geo.instance_pose(p.handle,t)
 	for f in p.followers:Geo.instance_pose(f[0],t*f[1])
@@ -329,6 +329,9 @@ func _clocks() -> void:
 		t.basis=t.basis*Basis(Vector3.BACK,d)
 		Geo.instance_pose(campus.handles[r[0]],t)
 
+var _last_eye:=Transform3D.IDENTITY
+var _last_ray:=-1.
+
 func _physics_process(delta:float) -> void:
 	if not _all_ready:return
 	_ticks+=delta
@@ -344,7 +347,12 @@ func _physics_process(delta:float) -> void:
 			_last_hit={}
 			host.prompt("",{})
 		return
-	var hit:=cast(player.camera.global_position,-player.camera.global_basis.z)
+	var eye:Transform3D=player.camera.global_transform
+	var stable:bool=not _use_requested and not campus.lifts and moving.is_empty() and eye==_last_eye
+	if stable and _ticks-_last_ray<.05:return
+	_last_ray=_ticks
+	_last_eye=eye
+	var hit:=cast(eye.origin,-eye.basis.z)
 	if _use_requested:
 		use()
 		_use_requested=false

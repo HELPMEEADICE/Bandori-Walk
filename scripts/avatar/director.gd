@@ -22,6 +22,7 @@ var near:=SphereShape3D.new()
 var last_error:=""
 var face:=""
 var visible_path:=""
+var _asleep:=false
 var fit:=Vector2.ZERO
 var debug_draw:Control
 
@@ -50,12 +51,15 @@ func setup(game:Node)->void:
 		if not load_avatar(cfg.avatar_path):cfg.third_person=false
 	else:cfg.third_person=false
 
-func load_avatar(path:String)->bool:
+var importer:Thread
+var generation:=0
+
+func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 	if path.get_extension().to_lower()!="vrm" or not path.is_absolute_path() or path.begins_with("res://"):return false
 	var next:=VRM.new()
 	next.visible=false
 	body.add_child(next)
-	last_error=next.load_vrm(path)
+	last_error=next.load_vrm(path,prepared)
 	if last_error=="" and not mm:
 		mm=Matcher.new()
 		if not mm.open(cfg):
@@ -85,6 +89,7 @@ func load_avatar(path:String)->bool:
 	return true
 
 func remove()->void:
+	generation+=1
 	if body.active and not body.clear_at(body.global_position,cfg.body_height,cfg.body_radius):
 		host.overlay.toast("MSG_UNSAFE")
 		return
@@ -104,12 +109,33 @@ func _dismiss()->void:
 	host.overlay.refresh()
 
 func _choose(path:String)->void:
-	if not host.manager.loading and load_avatar(path):host.set_value("third_person",true)
+	if importer or host.manager.loading or path.get_extension().to_lower()!="vrm" or not path.is_absolute_path() or path.begins_with("res://"):
+		_dismiss()
+		return
+	var doc:=VRM.Doc.new()
+	var ticket:=generation
+	importer=Thread.new()
+	if importer.start(doc.prepare.bind(path))==OK:
+		while importer.is_alive():await get_tree().process_frame
+		var result:String=importer.wait_to_finish()
+		importer=null
+		if ticket==generation and not host.manager.loading:
+			if not result.is_empty():
+				last_error=result
+				host.overlay.toast("AVATAR_FAILED",{"code":result},5.)
+			elif load_avatar(path,doc):host.set_value("third_person",true)
+	else:
+		importer=null
+		if load_avatar(path):host.set_value("third_person",true)
 	_dismiss()
+
+func _exit_tree()->void:
+	if importer and importer.is_started():importer.wait_to_finish()
 
 func command(action:String)->void:
 	match action:
 		"vrm_open":
+			if importer:return
 			body.pause_input()
 			body.input_enabled=false
 			if not host.testing:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -120,6 +146,7 @@ func command(action:String)->void:
 	host.overlay.refresh()
 
 func reset()->void:
+	_asleep=false
 	yaw=body.rotation.y
 	spin=0.
 	look_ahead=Vector3.ZERO
@@ -171,7 +198,12 @@ func tick(dt:float,delta:Vector3,move:Vector3,fast:bool,duck:float,grounded:bool
 		model.expression(face,0.)
 		face=cfg.vrm_face
 	model.expression(face,cfg.vrm_smile)
-	model.secondary(dt,Vector3(wind.x,0.,wind.y)-velocity,look,cfg.vrm_spring)
+	# Keep locomotion and audio contacts running even when the first-person body is hidden.
+	if blend>0. or cfg.third_person or host.overlay.page=="avatar":
+		model.secondary(dt,Vector3(wind.x,0.,wind.y)-velocity,look,cfg.vrm_spring)
+	elif not _asleep:
+		model.secondary(dt,Vector3.ZERO,look,0.)
+	_asleep=blend<=0. and not cfg.third_person and host.overlay.page!="avatar"
 	return rig.touch
 
 func camera(dt:float)->void:

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>漫步邦多利 · 三校性能实测</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;padding:32px 24px 64px;background:#0d1829;color:#edf5ff;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:clamp(21px,4vw,34px);margin:0 0 6px;letter-spacing:.035em}
+a,.green{color:#75ead3}.gold{color:#ffd495}p,small{color:#adc0db}p{margin:4px 0 14px}
+select,button{background:#1b3049;color:#f7faff;border:1px solid #385270;border-radius:6px;font:inherit;padding:6px 14px}
+button{cursor:pointer}button:hover{border-color:#75ead3}
+#numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:22px 0}
+#numbers div{border-top:1px solid #55708b;padding-top:6px}strong{display:block;font:600 19px/1.7 system-ui}
+figure{margin:0;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:8px}figure img{position:absolute;width:100%;height:100%}
+#split{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+#bar{position:absolute;top:0;bottom:0;width:2px;background:white;left:50%}
+b{position:absolute;top:14px;padding:4px 12px;background:#0c1421df;border-radius:20px;font-weight:500}b:first-of-type{left:12px}b:last-of-type{right:12px}
+canvas{width:100%;height:162px;background:#122238;border-radius:6px}section{margin-top:24px}
+.line{justify-content:space-between}#sequence[hidden]{display:none}
+</style>
+<header><h1>漫步邦多利 · 三校实测</h1><nav><a href="README.md">限制与失败记录</a><a href="tables.md">完整指标</a><a href="views.csv">下载数据</a></nav></header>
+<p>Godot 4.7.2　/　Vulkan Forward+　/　RTX 5080 Laptop　/　1280 × 720　/　High</p>
+<p class="gold">TESTING · 新版在回校门与切换午夜之间增加了 24 帧观察。原连续操作有过无响应和设备丢失。切换与预热耗时另计。</p>
+<nav><select id="school" aria-label="学校"></select><select id="view" aria-label="机位"></select>
+<select id="cache" aria-label="缓存"><option value="0">独立空缓存</option><option value="1">热缓存</option></select>
+<button id="next">下一机位 →</button></nav>
+<div id="numbers"></div>
+<figure><img id="before" alt="0.1.5 原帧"><img id="after" alt="0.1.6 原帧"><div id="bar"></div>
+<b class="gold">0.1.5</b><b class="green">0.1.6</b><input id="split" aria-label="左右对照" type="range" value="50" min="0" max="100" step=".1"></figure>
+<div class="line"><p>拖动分界线对照原图。云、雨、风动和角色姿势随真实时间推进。</p><p id="vis"></p></div>
+<div class="line" id="sequence"><label>飞行结束后的连续转向帧 <input id="seq" type="range" min="0" max="5" value="0"></label><button id="play">回放六帧</button></div>
+<section><div class="line"><div>连续帧间隔 · ms</div><div><span class="gold">0.1.5</span>　<span class="green">0.1.6</span></div></div>
+<canvas id="trace" width="1600" height="270"></canvas>
+<p id="legend"></p><p>图元与调用统计取自游戏视口，绘制调用包含主画面及阴影。曲线只含计时段，截图在计时后读取。飞行摄像机按帧序号移动，回放速度仅供逐帧查看。</p></section>
+<script>
+const d=/*payload*/;
+const $=id=>document.getElementById(id), school=$('school'), cam=$('view'), cache=$('cache'), split=$('split');
+for(let [el,obj] of [[school,d.schools],[cam,d.labels]])for(let [key,name] of Object.entries(obj))el.add(new Option(name,key));
+let timer;
+function move(){ $('after').style.clipPath='inset(0 0 0 '+split.value+'%)';$('bar').style.left=split.value+'%'; }
+function render(){
+ const tag=school.value+'_'+cam.value,hot=cache.value==='1',a=hot?'before_hot':'before',b=hot?'release_hot':'retest';
+ const f=cam.value==='flight';$('sequence').hidden=!f;
+ const pic=tag+(f&&+$('seq').value? +$('seq').value-1:'')+'.png';
+ $('before').src=a+'/'+pic;$('after').src=b+'/'+pic;
+ const v=d.visual[pic];$('vis').textContent=hot?'热缓存原帧':'亮度 SSIM₈ '+v.ssim8.toFixed(3)+'　RGB 平均绝对差 '+v.mae.toFixed(2);
+ const rows=[a,b].map(r=>d.metrics[r].views[tag]);
+ $('numbers').innerHTML=[['fps','平均 FPS'],['wall95','帧时 P95 · ms'],['wall99','帧时 P99 · ms'],['cpu','CPU 渲染 · ms'],['gpu','GPU 渲染 · ms'],['calls','绘制调用']].map(([key,label])=>{
+ const pair=rows.map(x=>x[key].toFixed(key==='calls'?0:key==='fps'?1:2));return '<div><small>'+label+'</small><strong>'+pair[0]+' → <span class="green">'+pair[1]+'</span></strong></div>'}).join('');
+ let ctx=$('trace').getContext('2d'),x=d.series[a][tag],y=d.series[b][tag],top=Math.max(20,Math.ceil(Math.max(...x,...y)/5)*5);
+ ctx.clearRect(0,0,1600,270);ctx.font='20px sans-serif';ctx.fillStyle='#afc1d9';
+ for(let i of [0,10,16.67,top]){let h=240-210*i/top;ctx.fillText(i,10,h+6);ctx.fillRect(80,h,1500,1)}
+ for(let [s,col] of [[x,'#ffd495'],[y,'#75ead3']]){ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2.5;s.forEach((n,i)=>ctx.lineTo(80+i/(s.length-1)*1500,240-n/top*210));ctx.stroke()}
+ $('legend').textContent=x.length+' 帧　·　最长间隔 '+rows.map(x=>x.worst.toFixed(2)).join(' → ')+' ms';
+}
+for(let el of [school,cam,cache])el.onchange=()=>{clearInterval(timer);$('seq').value=0;render()};
+$('next').onclick=()=>{cam.selectedIndex=(cam.selectedIndex+1)%cam.length;if(!cam.selectedIndex)school.selectedIndex=(school.selectedIndex+1)%3;cam.onchange()};
+$('seq').oninput=render;split.oninput=move;
+$('play').onclick=()=>{clearInterval(timer);$('seq').value=0;render();timer=setInterval(()=>{$('seq').value=+$('seq').value+1;render();if(+$('seq').value===5)clearInterval(timer)},340)};
+move();render();
+</script></html>
