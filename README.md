@@ -1,10 +1,18 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.7 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
+0.1.8 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称与第三人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.8 座椅交互
+
+瞄准座位按 E 坐下，按空格或移动起身。坐下后瞄准窗户按 E 可开关窗。花咲川的「Del → 交互 → 座椅」菜单提供 M2-360 靠窗后排入口。
+
+[座椅控制器](scripts/interaction/seating.gd)负责接近、转身、拉椅与起身，[骨骼控制器](scripts/avatar/rig.gd)根据 VRM 比例调整坐姿。使用自备校园资源时，在项目根目录运行 [座位扫描脚本](tools/seats/scan.py) 生成各校的 seats.bw。生成数据保留在本地。
+
+[逐座测试](tools/validation/seats018.gd)在本地清单的 5,040 个位置完成入座、保持和起身。漏识别、特殊体型与衣物穿模仍待人工复核。
 
 ## 0.1.7 深度诊断与几何修复
 

@@ -2053,3 +2053,51 @@ msgstr "예상 LOD 단계"
 
 msgid "INSPECT_23"
 msgstr "동작 재투영 오차"
+
+msgid "ACTION_SIT"
+msgstr "앉기"
+
+msgid "ACTION_RISE"
+msgstr "일어서기"
+
+msgid "GROUP_SEATS"
+msgstr "좌석"
+
+msgid "STAT_SEAT_COUNT"
+msgstr "연결 / 목록"
+
+msgid "STAT_SEAT_ID"
+msgstr "좌석 ID"
+
+msgid "STAT_SEAT_SURFACE"
+msgstr "높이와 방향"
+
+msgid "STAT_SEAT_POSE"
+msgstr "자세"
+
+msgid "CMD_SEAT_DRAW"
+msgstr "좌석 및 IK 표시"
+
+msgid "CMD_SEAT_POSE"
+msgstr "자세 전환"
+
+msgid "CMD_SEAT_VISIT"
+msgstr "막힌 좌석으로 이동"
+
+msgid "SEAT_0"
+msgstr "자동"
+
+msgid "SEAT_1"
+msgstr "책상"
+
+msgid "SEAT_2"
+msgstr "휴식"
+
+msgid "SEAT_3"
+msgstr "옆으로 앉기"
+
+msgid "SEAT_NONE"
+msgstr "막힌 좌석 기록 없음"
+
+msgid "CMD_SEAT_WINDOW"
+msgstr "M2-360 창가 맨 뒷자리로 이동"

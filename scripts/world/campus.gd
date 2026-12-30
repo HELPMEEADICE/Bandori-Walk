@@ -5,6 +5,7 @@ const Geo = preload("res://scripts/world/geometry.gd")
 const Bank = preload("res://scripts/world/mesh_bank.gd")
 const Lifts = preload("res://scripts/interaction/lift_manager.gd")
 const FLOOR_TYPES := ["floor","platform","landing","stair","tread","roof","ramp","pavement","street","terrain","step"]
+var seats:=preload("../interaction/seating.gd").new()
 var stream:Node
 var proxy_material:StandardMaterial3D
 var school := ""
@@ -44,6 +45,8 @@ var _last_lod := -1.0
 
 func configure(which: String, source: Dictionary, roof: PackedByteArray) -> void:
 	school=which
+	add_child(seats)
+	seats.setup(self)
 	data=source
 	asset_version=data.version
 	name=which.capitalize()
@@ -121,6 +124,7 @@ func make_draw(i:int,g:Array,mesh:ArrayMesh,parent:Node)->Array:
 		item.mesh=mesh
 		item.transform=Geo.xf(members[0][1])
 		node=item
+		seats.bind_draw(item,-1,item.transform)
 		var label:String=members[0][0]
 		if not label.is_empty():
 			handles[label]=[item,-1]
@@ -135,7 +139,9 @@ func make_draw(i:int,g:Array,mesh:ArrayMesh,parent:Node)->Array:
 		inst.multimesh=mm
 		for j in members.size():
 			var row:Array=members[j]
-			mm.set_instance_transform(j,Geo.xf(row[1]))
+			var pose:=Geo.xf(row[1])
+			mm.set_instance_transform(j,pose)
+			seats.bind_draw(inst,j,pose)
 			if not str(row[0]).is_empty():handles[row[0]]=[inst,j]
 		node=inst
 		if parent==self:multi_count+=1
@@ -221,6 +227,7 @@ func add_static(i: int) -> void:
 		static_bodies[key]=body
 		shapes_per_body[body]=[]
 	PhysicsServer3D.body_add_shape(body,shape(size_).get_rid(),m)
+	seats.bind_body(box[5],body,shapes_per_body[body].size(),m)
 	shapes_per_body[body].append(i)
 	if box[2] in FLOOR_TYPES:
 		var area:=Geo.room_area(m,size_)

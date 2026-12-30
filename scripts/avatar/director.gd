@@ -76,7 +76,7 @@ func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 			mm=null
 	var h:=clampf(next.height,1.2,2.2)
 	var r:=clampf(next.height*.163,.19,.39)
-	if last_error=="" and body.active and not body.clear_at(body.global_position,h,r):last_error="SPACE"
+	if last_error=="" and body.active and not body.clear_at(body.seating.start if body.seating else body.global_position,h,r):last_error="SPACE"
 	if last_error!="":
 		next.free()
 		host.overlay.toast("AVATAR_FAILED",{"code":last_error},5.)
@@ -99,7 +99,7 @@ func load_avatar(path:String,prepared:VRM.Doc=null)->bool:
 
 func remove()->void:
 	generation+=1
-	if body.active and not body.clear_at(body.global_position,cfg.body_height,cfg.body_radius):
+	if body.active and not body.clear_at(body.seating.start if body.seating else body.global_position,cfg.body_height,cfg.body_radius):
 		host.overlay.toast("MSG_UNSAFE")
 		return
 	if model:model.free()
@@ -170,6 +170,7 @@ func reset()->void:
 		model.secondary(1./60.,Vector3.ZERO,Vector3.FORWARD,0.)
 
 func eye()->Vector3:
+	if body.seating:return body.view.current.origin
 	return body.global_position+Vector3.UP*minf(body.volume.height-.09,cfg.eye_height)
 
 func tick(dt:float,delta:Vector3,move:Vector3,fast:bool,duck:float,grounded:bool)->float:
@@ -182,6 +183,7 @@ func tick(dt:float,delta:Vector3,move:Vector3,fast:bool,duck:float,grounded:bool
 		var d:=rig.reach_goal-body.global_position
 		target=atan2(-d.x,-d.z)
 	elif wish.length_squared()>.001:target=atan2(-wish.x,-wish.z)
+	if body.seating and body.seating.state not in ["Approaching","Recovering"]:target=body.seating.facing
 	var turn:=angle_difference(yaw,target)
 	if absf(turn)>3.08:turn=absf(turn)*(-1. if rig.locked[0] else 1.)
 	spin=lerpf(spin,clampf(turn*10.,-7.3,7.3),1.-exp(-dt*19.))
@@ -240,6 +242,8 @@ func camera(dt:float)->void:
 	shoulder=lerpf(shoulder,(-1. if cfg.left_shoulder else 1.)*float(cfg.orbit_shoulder),1.-exp(-dt*11.))
 	var aim:=Basis(Vector3.UP,body.rotation.y)*Basis(Vector3.RIGHT,clampf(body.view_pitch.rotation.x-.12,-1.24,1.18))
 	var origin:Vector3=pivot+Vector3.UP*body.volume.height*.62
+	if body.seating:origin=origin.lerp(pivot+Vector3.UP*(body.seating.seat.height+.624),body.seating.amount)
+	near.radius=.068 if body.seating else .144
 	var offset:Vector3=(follow-pivot).limit_length(.31)+look_ahead+aim.x*shoulder
 	var desired:float=cfg.orbit_distance
 	var space:=body.get_world_3d().direct_space_state
@@ -260,6 +264,7 @@ func camera(dt:float)->void:
 		# The look-ahead can shorten the actual camera distance during a sprint.
 		# Reserve fading for close-ups and obstruction, not normal follow motion.
 		var proximity:=clampf(inverse_lerp(.93,1.40,cam.global_position.distance_to(origin)),0.,1.)
+		if body.seating:proximity=smoothstep(.29,.66,cam.global_position.distance_to(origin))
 		model.set_fade(proximity*blend,cam.global_position)
 
 func metrics()->Dictionary:

@@ -16,7 +16,7 @@ const LOOKUP := {
 	"audio": ["audio_mode", "audio_track", "audio_master", "audio_bgm", "audio_ambience", "audio_weather", "audio_footsteps", "audio_interaction", "audio_ui", "audio_reverb", "audio_debug"],
 	"motion": ["motion_preset", "walk_speed", "sprint_speed", "crouch_speed", "acceleration", "braking", "air_control", "head_bob", "cadence", "bob_x", "bob_y", "bob_z", "bob_roll", "bob_pitch", "lean", "inertia", "stiffness", "damping", "breath", "impact", "stairs", "dynamic_fov", "fov_gain"],
 	"rendering": ["resolution", "fullscreen", "vsync", "fps_limit", "quality", "render_scale", "dynamic_scale","target_fps","fsr2","deband","surface_detail","coat","refraction","reflections","auto_exposure","meter_speed","grade","glow_gain","sharpen","vignette","flare","motion_blur","shutter","shadow_quality", "msaa", "taa", "fxaa", "fsr", "texture_filter", "anisotropy", "lod_bias", "occlusion", "vegetation", "view_distance", "glass_quality", "water_quality", "postprocess", "shader_quality", "ui_scale"],
-	"interaction": ["@lift", "!open_nearby", "!close_nearby", "!reset_nearby", "!reset_interactions", "show_interactions"],
+	"interaction": ["@seats","!seat_draw","!seat_pose","!seat_visit","!seat_window","@lift", "!open_nearby", "!close_nearby", "!reset_nearby", "!reset_interactions", "show_interactions"],
 	"inspector": ["inspector", "show_interactions", "show_collisions"],
 	"photo": ["free_camera", "fly_speed", "grid", "hud", "prompts","focal_length","photo_ev","aperture","bokeh","autofocus", "exposure", "dof", "focus_distance", "freeze_time", "freeze_weather", "!screenshot", "!screenshot_hires"],
 }

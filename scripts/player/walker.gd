@@ -17,6 +17,8 @@ var _clear:=CapsuleShape3D.new()
 signal contact_sound(kind:String,side:float,run:float,duck:float,grade:float,impact:float)
 var settings:Dictionary
 var avatar:Node
+var seating:Node
+var _aisle_time:=0.
 var active:=false
 var input_enabled:=true
 var mode:=WALK
@@ -89,7 +91,7 @@ func apply_settings() -> void:
 		height=avatar.fit.x
 		radius=avatar.fit.y
 	if height==_stand_height and radius==_radius:return
-	if active and mode!=NOCLIP and not clear_at(position,height,radius):
+	if active and mode!=NOCLIP and not clear_at(seating.start if seating else position,height,radius):
 		settings.body_height=_stand_height
 		settings.body_radius=_radius
 		return
@@ -166,6 +168,9 @@ func nearby(near_:Vector3,search:float=1.25,drop:float=2.1) -> Variant:
 	return null
 
 func warp(p:Vector3,yaw:float=0.,pitch:float=0.,save:bool=true) -> void:
+	if seating:seating.cancel()
+	volume.radius=_radius
+	_aisle_time=0.
 	position=p
 	rotation=Vector3(0,yaw,0)
 	view_pitch.rotation=Vector3(clampf(pitch,-1.55,1.55),0,0)
@@ -202,6 +207,7 @@ func recover() -> void:
 func change_mode(next:int) -> bool:
 	next=clampi(next,0,2)
 	if mode==next:return true
+	if seating:warp(seating.start,rotation.y,view_pitch.rotation.x,false)
 	if mode==WALK:mode_origin=last_safe
 	if next!=NOCLIP and active:
 		if next==WALK:
@@ -335,6 +341,9 @@ func _physics_process(delta:float) -> void:
 			else:crouch=Input.is_action_pressed("crouch")
 		else:
 			move=(camera.global_basis*raw+Vector3.UP*Input.get_axis("crouch","jump")).limit_length()
+	if seating:
+		seating.tick(delta,jump_now or move.length_squared()>.24)
+		return
 	_set_duck(crouch,delta)
 	if mode!=WALK:
 		velocity=move*float(settings.fly_speed)*(2.6 if fast else 1.)
@@ -354,6 +363,19 @@ func _physics_process(delta:float) -> void:
 		var old:=position
 		var climbed:=grounded and not jumping and _step_along(h*delta)
 		move_and_slide()
+		# Narrow the shoulder envelope only while edging past furniture.
+		_aisle_time=maxf(0.,_aisle_time-delta)
+		if grounded and move.length_squared()>.05:
+			for j in get_slide_collision_count():
+				var contact:=get_slide_collision(j)
+				if absf(contact.get_normal().y)>.2:continue
+				var node:=contact.get_collider()
+				if node and node.has_method("collision_info"):
+					var box:Array=node.collision_info({"rid":contact.get_collider_rid(),"shape":contact.get_collider_shape_index()})
+					if box.size()>5 and (node.seats.by_source.has(box[5]) or "desk" in str(box[5]).to_lower()):
+						_aisle_time=.6
+						volume.radius=minf(_radius,.145 if "ArchiveSeat" in box[5] else (.15 if "Hall_House" in box[5] or "Auditorium" in box[5] else .17))
+		if volume.radius<_radius and _aisle_time<=0. and clear_at(position):volume.radius=_radius
 		# The capsule touches the rounded edge before its normal qualifies as floor.
 		# The downward sweep still found support. Keep driving across this lip.
 		_on_surface=is_on_floor() or climbed
@@ -387,8 +409,8 @@ func _physics_process(delta:float) -> void:
 		_timer+=delta
 		if _timer>=.33:
 			_timer=0.
-			var valid:=clear_at(position)
-			if _on_surface and valid and not _crouched and get_platform_velocity().is_zero_approx() and position.y>=-4.:
+			var valid:=clear_at(position,-1.,volume.radius)
+			if _on_surface and valid and volume.radius>=_radius and not _crouched and get_platform_velocity().is_zero_approx() and position.y>=-4.:
 				if position.distance_squared_to(last_safe)>.09:
 					_safe_candidates.append(position)
 					if _safe_candidates.size()>14:_safe_candidates.pop_front()

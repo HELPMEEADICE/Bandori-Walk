@@ -11,6 +11,7 @@ var pending:Dictionary={}
 var active:Dictionary={}
 var building:Array=[]
 var wanted:Array=[]
+var seat_lock:=Vector3.INF
 var pressure:=false
 var used:=0
 var misses:=0
@@ -105,7 +106,7 @@ func _plan(at:Vector3,velocity:Vector3,forward:Vector3,initial:bool)->void:
 		# Separate camera and predicted-route references. Neither may be evicted.
 		p.refs=int(gap<=pad+reach)+int(future<=pad+reach)
 		var reserved:bool=_destination.is_finite() and p.center.distance_to(_destination)<=limit+2.
-		if reserved:p.refs+=1
+		if reserved or (seat_lock.is_finite() and p.center.distance_to(seat_lock)<=limit+2.):p.refs+=1
 		p.gap=gap
 		if p.refs>0:
 			p.touch=t

@@ -132,7 +132,7 @@ func _add(bone: int, tip: int, data: Dictionary, center: int, linked: Array) -> 
 	j.colliders = linked
 	segments.append(j)
 
-func advance(delta: float, wind: Vector3, strength: float) -> void:
+func advance(delta: float, wind: Vector3, strength: float, seat:Node=null) -> void:
 	if segments.is_empty():
 		return
 	if strength <= .001:
@@ -179,6 +179,21 @@ func advance(delta: float, wind: Vector3, strength: float) -> void:
 		else:
 			current = next
 			j.ready = true
+		if seat and seat.amount>.01:
+			# Project particles out of the cushion and back, retaining link lengths.
+			var s:Dictionary=seat.seat
+			var origin:Vector3=seat.floor_point-s.f*seat.slide+Vector3.UP*s.height
+			var offset:=next-origin
+			var depth:=offset.dot(s.f)
+			if absf(offset.dot(s.right))<s.width*.51+j.radius:
+				var corrected:=next
+				if absf(depth)<s.depth*.52 and offset.y<j.radius and offset.y>-.18:
+					corrected.y=origin.y+j.radius
+				if s.back>.09 and offset.y>0. and offset.y<.51:
+					var bound:float=-s.back-tan(deg_to_rad(s.tilt))*offset.y+j.radius+.022
+					if depth<bound and depth>bound-.23:corrected+=s.f*(bound-depth)
+				if corrected!=next:
+					next=root+(next.lerp(corrected,seat.amount)-root).normalized()*length
 		var inv := ref.affine_inverse()
 		j.prev = inv*current
 		j.pos = inv*next

@@ -2053,3 +2053,51 @@ msgstr "估算 LOD 层级"
 
 msgid "INSPECT_23"
 msgstr "运动重投影误差"
+
+msgid "ACTION_SIT"
+msgstr "坐下"
+
+msgid "ACTION_RISE"
+msgstr "起身"
+
+msgid "GROUP_SEATS"
+msgstr "座椅"
+
+msgid "STAT_SEAT_COUNT"
+msgstr "绑定 / 清单"
+
+msgid "STAT_SEAT_ID"
+msgstr "座位 ID"
+
+msgid "STAT_SEAT_SURFACE"
+msgstr "座高与方向"
+
+msgid "STAT_SEAT_POSE"
+msgstr "当前坐姿"
+
+msgid "CMD_SEAT_DRAW"
+msgstr "绘制座位与 IK"
+
+msgid "CMD_SEAT_POSE"
+msgstr "切换坐姿"
+
+msgid "CMD_SEAT_VISIT"
+msgstr "前往受阻座位"
+
+msgid "SEAT_0"
+msgstr "自动"
+
+msgid "SEAT_1"
+msgstr "桌面"
+
+msgid "SEAT_2"
+msgstr "放松"
+
+msgid "SEAT_3"
+msgstr "侧坐"
+
+msgid "SEAT_NONE"
+msgstr "没有记录到受阻座位"
+
+msgid "CMD_SEAT_WINDOW"
+msgstr "前往 M2-360 靠窗后排"

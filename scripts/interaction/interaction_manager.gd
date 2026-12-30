@@ -35,6 +35,7 @@ var max_parts:=0
 func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,controller:Node,prior:Dictionary) -> void:
 	campus=parent_campus
 	player=actor
+	campus.seats.actor=player
 	atmosphere=environment
 	host=controller
 	name="Mechanisms"
@@ -79,6 +80,7 @@ func build(key:String,g:Dictionary,prior:Variant) -> void:
 	var sum:=Vector3.ZERO
 	var count:=0
 	for p in g.parts:
+		if p.name.ends_with(".Pan"):campus.seats.pans[p.name]=key
 		p.origin=Geo.xf(p.base)
 		p.axis=Geo.v(p.spec.get("axis",[0.,1.,0.])) if p.spec.mode!="fold" else Vector3.UP
 		p.handle=campus.handles.get(p.name,[])
@@ -160,6 +162,7 @@ func _place(g:Dictionary,q:float,guard:bool=true) -> bool:
 
 func set_target(key:String,q:float,immediate:bool=false,guard:bool=true) -> bool:
 	if not groups.has(key):return false
+	if player.seating and player.seating.state!="Standing" and player.seating.pans.get(player.seating.seat.source,"")==key:return false
 	var g:Dictionary=groups[key]
 	q=clampf(q,0.,1.)
 	g.blocked=false
@@ -288,6 +291,9 @@ func cast(eye:Vector3,dir:Vector3) -> Dictionary:
 		# Hanasakigawa has one thin fixed safety pane for a multi-sash unit.
 		# Permit picking a moving sash directly on the other face of that same unit only.
 		var surface:Array=campus.collision_info(result)
+		if surface.size()>5 and distance<=2.15:
+			var spot:Dictionary=campus.seats.hit(surface[5],result.position)
+			if not spot.is_empty():return spot
 		if surface.is_empty() or surface[2]!="window" or distance>2.:return {}
 		var pick:=PhysicsRayQueryParameters3D.create(eye,result.position+dir*.125,4|16|1,[player.get_rid()])
 		result=get_world_3d().direct_space_state.intersect_ray(pick)
@@ -295,6 +301,8 @@ func cast(eye:Vector3,dir:Vector3) -> Dictionary:
 		distance=eye.distance_to(result.position)
 	var key:String=bodies[result.rid]
 	var g:Dictionary=groups[key]
+	if distance<=2.15 and g.parts.size() and g.parts[0].name.ends_with(".Pan"):
+		return campus.seats.hit(g.parts[0].name,result.position)
 	if distance>(3.22 if g.kind=="light" and campus.school=="tsukinomori" else (2.25 if g.kind=="gate" else 2.05)):return {}
 	var lit:bool=atmosphere.get_light_state(g.group) if g.kind=="light" else false
 	var verb:="ACTION_CLOSE" if g.target>.5 else "ACTION_OPEN"
@@ -305,6 +313,13 @@ func cast(eye:Vector3,dir:Vector3) -> Dictionary:
 func use() -> bool:
 	var aim:Transform3D=_aim if _use_requested else player.camera.global_transform
 	var hit:=cast(aim.origin,-aim.basis.z)
+	if hit.has("sit"):
+		if campus.seats.begin(hit.sit):return true
+		host.notify_blocked()
+		return false
+	if player.seating and (hit.is_empty() or hit.key not in ["ACTION_OPEN_WINDOW","ACTION_CLOSE_WINDOW","ACTION_OPEN_CURTAIN","ACTION_CLOSE_CURTAIN"]):
+		player.seating.leave()
+		return true
 	if hit.is_empty():return false
 	var used:bool=campus.lifts.interact(hit.collider) if hit.has("collider") else toggle(hit.id)
 	if used and player.avatar and player.avatar.rig:player.avatar.rig.reach(hit.hit)
@@ -353,6 +368,8 @@ func _physics_process(delta:float) -> void:
 	_last_ray=_ticks
 	_last_eye=eye
 	var hit:=cast(eye.origin,-eye.basis.z)
+	if player.seating and player.seating.state=="Seated" and hit.get("key","") not in ["ACTION_OPEN_WINDOW","ACTION_CLOSE_WINDOW","ACTION_OPEN_CURTAIN","ACTION_CLOSE_CURTAIN"]:
+		hit={"key":"ACTION_RISE","id":player.seating.seat.id}
 	if _use_requested:
 		use()
 		_use_requested=false

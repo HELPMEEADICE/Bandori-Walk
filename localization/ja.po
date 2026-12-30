@@ -2053,3 +2053,51 @@ msgstr "推定 LOD レベル"
 
 msgid "INSPECT_23"
 msgstr "再投影誤差"
+
+msgid "ACTION_SIT"
+msgstr "座る"
+
+msgid "ACTION_RISE"
+msgstr "立ち上がる"
+
+msgid "GROUP_SEATS"
+msgstr "座席"
+
+msgid "STAT_SEAT_COUNT"
+msgstr "登録 / 一覧"
+
+msgid "STAT_SEAT_ID"
+msgstr "座席 ID"
+
+msgid "STAT_SEAT_SURFACE"
+msgstr "高さと向き"
+
+msgid "STAT_SEAT_POSE"
+msgstr "座り方"
+
+msgid "CMD_SEAT_DRAW"
+msgstr "座席と IK を表示"
+
+msgid "CMD_SEAT_POSE"
+msgstr "座り方を変更"
+
+msgid "CMD_SEAT_VISIT"
+msgstr "障害のある座席へ"
+
+msgid "SEAT_0"
+msgstr "自動"
+
+msgid "SEAT_1"
+msgstr "机に手を置く"
+
+msgid "SEAT_2"
+msgstr "リラックス"
+
+msgid "SEAT_3"
+msgstr "横座り"
+
+msgid "SEAT_NONE"
+msgstr "障害の記録はありません"
+
+msgid "CMD_SEAT_WINDOW"
+msgstr "M2-360 の窓側最後列へ"

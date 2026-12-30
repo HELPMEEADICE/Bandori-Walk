@@ -103,6 +103,8 @@ func _at_gate(index:int,cycle:int) -> void:
 	_assert(actor.velocity.length()<.3,"old velocity cleared")
 	_assert(host.get_viewport().get_camera_3d()==actor.camera,"active camera")
 	_assert(campus.motion.groups.size()>200,"mechanisms loaded")
+	_assert(campus.seats.rows.size()>1000 and campus.seats.colliders.size()>900,"seat catalog and physics bindings")
+	_assert(not actor.seating and campus.seats.state=="Standing","clean seating state")
 	var mix=host.audio_mix
 	_assert(mix.campus==campus and mix.surface.trees.size()>0,"audio index")
 	_assert(mix.score.streams.size()==4 and mix.score.current>=0 and mix.score.decks.back().player.playing,"BGM")
@@ -221,7 +223,7 @@ func _failed(id:String) -> void:
 
 func _save() -> void:
 	var out:=FileAccess.open(root_path+"smoke.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"version":"0.1.7","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
+	out.store_string(JSON.stringify({"version":"0.1.8","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
 	out.close()
 
 func _finish() -> void:

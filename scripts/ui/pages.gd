@@ -575,6 +575,11 @@ func _render_page() -> void:
 
 
 func _interaction_page() -> void:
+	fold("seats")
+	data(["seat_count","seat_id","seat_surface","seat_pose"])
+	pair("seat_draw","seat_pose")
+	action("seat_visit")
+	if ui.host.travel.school=="HANASAKIGAWA":action("seat_window")
 	fold("object")
 	data(["target", "object_id", "object_building", "door_state", "button_binding"])
 	fold("lift")

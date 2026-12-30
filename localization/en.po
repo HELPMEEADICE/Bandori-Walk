@@ -2053,3 +2053,51 @@ msgstr "Estimated LOD"
 
 msgid "INSPECT_23"
 msgstr "Motion reprojection error"
+
+msgid "ACTION_SIT"
+msgstr "Sit down"
+
+msgid "ACTION_RISE"
+msgstr "Stand up"
+
+msgid "GROUP_SEATS"
+msgstr "Seating"
+
+msgid "STAT_SEAT_COUNT"
+msgstr "Bound / listed"
+
+msgid "STAT_SEAT_ID"
+msgstr "Seat ID"
+
+msgid "STAT_SEAT_SURFACE"
+msgstr "Height and direction"
+
+msgid "STAT_SEAT_POSE"
+msgstr "Pose"
+
+msgid "CMD_SEAT_DRAW"
+msgstr "Draw seats and IK"
+
+msgid "CMD_SEAT_POSE"
+msgstr "Cycle pose"
+
+msgid "CMD_SEAT_VISIT"
+msgstr "Visit blocked seat"
+
+msgid "SEAT_0"
+msgstr "Auto"
+
+msgid "SEAT_1"
+msgstr "Desk"
+
+msgid "SEAT_2"
+msgstr "Relaxed"
+
+msgid "SEAT_3"
+msgstr "Side"
+
+msgid "SEAT_NONE"
+msgstr "No blocked seats recorded"
+
+msgid "CMD_SEAT_WINDOW"
+msgstr "Go to the rear window seat · M2-360"

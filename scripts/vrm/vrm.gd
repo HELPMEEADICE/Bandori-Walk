@@ -219,7 +219,8 @@ func secondary(dt: float, wind: Vector3, look: Vector3, strength: float) -> void
 	if not skeleton or dt <= 0.:
 		return
 	_face.animate(dt,look,global_basis)
-	_physics.advance(dt,wind,strength)
+	var parent_node:=get_parent()
+	_physics.advance(dt,wind,strength,parent_node.seating if parent_node is CharacterBody3D and "seating" in parent_node else null)
 
 func expression(key: String, value: float) -> void:
 	_face.set_expression(key,value)

@@ -341,7 +341,8 @@ func apply(actor:CharacterBody3D,mm,dt:float,changed:bool,delta:Vector3,turn:flo
 			elif i in [14,18]:dest=Quaternion(Vector3.RIGHT,-air*(.52 if i==14 else .91))*dest
 		_put(ids[i],reference.inverse()*dest*reference*bind[i])
 	_clear_sleeves()
-	_ground(actor,mm,dt,grounded,duck)
+	if actor.seating and actor.seating.amount>0.:_sit(actor.seating)
+	else:_ground(actor,mm,dt,grounded,duck)
 	if reach_time>=0.:
 		reach_time+=dt
 		var amount:=smoothstep(0.,.23,reach_time)*(1.-smoothstep(.32,.64,reach_time))
@@ -512,3 +513,53 @@ func _ground(actor:CharacterBody3D,mm,dt:float,grounded:bool,duck:float)->void:
 			ankle_rotation[s]=local
 			sk.set_bone_pose_rotation(foot_id,local.normalized())
 		else:ankle_rotation[s]=sk.get_bone_pose_rotation(bones[chain[2]])
+
+
+func _sit(system:Node)->void:
+	var s:Dictionary=system.seat
+	var w:float=system.amount
+	var f:Vector3=s.f
+	var right:Vector3=s.right
+	var relax:float=system.relax_blend
+	var side:float=.092*system.side_blend
+	var look:=clampf(angle_difference(system.facing,system.actor.rotation.y),-1.38,1.38)
+	var breathe:=sin(clock*1.48)
+	var lean:float=system.lean+lerpf(.045,-clampf(deg_to_rad(s.tilt),.045,.145),relax)*w
+	var target:=Vector3(.008*sin(clock*.65),s.height+.069*leg,lerpf(-.012,.012,relax))
+	_pelvis((home-UP*.013).lerp(target,w))
+	_rotate("spine",Quaternion(UP,look*.29*w)*Quaternion(right,-lean+.012*breathe*w))
+	_rotate("head",Quaternion(UP,(look*.54+.047*sin(clock*.8))*w)*Quaternion(right,lean*.58))
+	var hips:=point("hips")
+	for j in 2:
+		var sign_:=j*2.-1.
+		var foot:Vector3=system.stand+f*(system.pull-system.slide)+right*(sign_*.077*leg+side*w)
+		if system.lateral:
+			var dest:Vector3=system.floor_point+f*(.335-system.slide)+right*(sign_*.077*leg+side*w)
+			foot=foot.lerp(dest,smoothstep(.06,.95,w))
+		if not system.scoot.is_zero_approx():
+			var shift:Vector3=system.scoot*(1.-system.scoot_phase)
+			var reach_forward:float=lerpf(.176,.25,smoothstep(.15,.83,system.scoot_phase)) if system.tucked else .25
+			var seat_center:Vector3=system.floor_point+shift+f*reach_forward+right*(sign_*.077*leg+side*w)
+			foot=foot.lerp(seat_center,w)
+			foot.y+=.03*maxf(0.,sin(system.scoot_phase*TAU)*sign_)
+		foot+=f*((leg-1.)*.32+sign_*.019)*w
+		ground[j]=foot.y
+		foot+=UP*sole[j]
+		system.foot_targets[j]=foot
+		var pole:Vector3=f+right*(side*2.-sign_*.063)
+		_ik(j,foot,pole,smoothstep(0.,.14,w))
+		var ankle:int=bones[CHAINS[j][2]]
+		var flat:Quaternion=(skeleton_to_model.basis.inverse()*rest[CHAINS[j][2]].basis).orthonormalized().get_rotation_quaternion()
+		_put(ankle,sk.get_bone_global_pose(ankle).basis.get_rotation_quaternion().slerp(flat,w))
+		var hand:Vector3=hips+f*.265*leg+right*(sign_*.095*leg+side*.52)+UP*(.081+.004*breathe)*leg
+		if system.desk_blend>0.:
+			var desk:Vector3=system.floor_point+f*.327+right*sign_*.145+UP*(system.desk_y+.047)
+			hand=hand.lerp(desk,system.desk_blend)+UP*(sin(system.desk_blend*PI)*.087)
+		if relax>0. and s.has("arms"):
+			var pad:Array=s.arms[j]
+			hand=hand.lerp(system.actor.position+UP*(s.height+.044)+Vector3(pad[0],pad[1],pad[2]),relax)
+		system.hand_targets[j]=hand
+		_ik(j+2,hand,right*sign_*.48-UP-f*.38,w)
+		locked[j]=false
+		weights[j]=0.
+	state="ACTION_SIT"

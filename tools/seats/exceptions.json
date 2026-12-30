@@ -1,0 +1,18 @@
+{
+  "hanasakigawa": {
+    "E4-450.Dance.Bench": {
+      "reason": "Bags, folded clothes and bottles belong to the same mesh. Keep only clear spans in local X.",
+      "spans": {"1": [1.18, 0.38], "3": [0.29, 0.64], "6": [-1.48, 0.41]}
+    }
+  },
+  "haneoka": {
+    "S1-E.EndChair": {
+      "reason": "Crown of the central upholstered cushion, above the broad plinth.",
+      "surface_y": 0.5522
+    },
+    "F1.Gym_Equipment.Bench": {
+      "reason": "Padded gymnastics beam, usable top only 0.156 m deep.",
+      "skip": true
+    }
+  }
+}

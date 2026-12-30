@@ -39,7 +39,7 @@ var _walk_focus:=4.5
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.7 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.8 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -109,6 +109,7 @@ func begin_trip(key:String) -> void:
 	_input_mode()
 
 func before_unload(campus:Node3D) -> void:
+	if player.seating:player.seating.cancel()
 	audio_mix.unmount()
 	if is_instance_valid(campus.motion):
 		manager.flags[campus.school]=campus.motion.modified.duplicate(true)
@@ -385,6 +386,8 @@ func _reset(group:String) -> void:
 
 func perform(command:String,arg:Variant=null) -> void:
 	match command:
+		"seat_draw","seat_pose","seat_visit","seat_window":
+			if manager.current and not manager.loading:manager.current.seats.command(command)
 		"vrm_open","vrm_remove":avatar.command(command)
 		"ui_mode":
 			if not rebinding.is_empty():
@@ -419,7 +422,7 @@ func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
 	var sun=atmosphere.weather.sky
 	var rain=atmosphere.weather.current
-	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.7","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"live_rain":"%.0f%%"%[100.*rain.get("rain",0.)],"live_film":"%.0f%%"%[100.*rain.get("wetness",0.)],"live_pool":"%.0f%%"%[100.*rain.get("puddles",0.)],"sunrise":sun.sunrise,"sunset":sun.sunset,"solar_angles":"%.1f° / %.1f°"%[sun.elevation,sun.azimuth],"moon_phase":"%.1f%%"%[50.*(1.-cos(TAU*sun.phase))],"version":"0.1.8","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,
@@ -443,6 +446,7 @@ func overview() -> Dictionary:
 	info.asset_version=campus.asset_version
 	info.load_ms=campus.load_ms
 	var hit:Dictionary=campus.motion.cast(camera.global_position,-camera.global_basis.z)
+	campus.seats.inspect(info,hit)
 	if not hit.is_empty():
 		info.target=hit.id
 		info.object_id=hit.id
