@@ -36,7 +36,8 @@ func start(game:Node) -> void:
 	walker=host.player
 	for arg in OS.get_cmdline_user_args():
 		var a:=arg.trim_prefix("--").split("=",true,1)
-		config[a[0]]=a[1] if a.size()>1 else true
+		if a.size()>1:config[a[0]]=a[1]
+		else:config[a[0]]=true
 	fast=config.has("fast")
 	action_mode=config.has("interact")
 	host.manager.failed.connect(_fail)
@@ -101,8 +102,8 @@ func _route(id:String) -> Dictionary:
 		var west:=[-8.96,0.,-42.52]
 		points.insert(idx,west if id!="03" else east)
 		points.insert(idx,east if id!="03" else west)
-	var start:=Geo.v(points[0])
-	var from_gate:=start.distance_to(walker.gate)<2.3
+	var spawn:=Geo.v(points[0])
+	var from_gate:=spawn.distance_to(walker.gate)<2.3
 	if active_school=="hanasakigawa" and id in ["01_b","01_c"]:
 		points=routes["01_a"]+points
 		from_gate=true
@@ -118,8 +119,8 @@ func _route(id:String) -> Dictionary:
 	max_height=-1000.
 	last_delta=0.
 	lost_support=0
-	var first=walker.gate if from_gate else walker.nearby(start,.45,.9)
-	if first==null:return {"id":id,"pass_":false,"error":"unsafe_start "+str(start)}
+	var first=walker.gate if from_gate else walker.nearby(spawn,.45,.9)
+	if first==null:return {"id":id,"pass_":false,"error":"unsafe_start "+str(spawn)}
 	walker.warp(first)
 	if action_mode and config.has("start-closed"):
 		for key in campus.motion.groups:
@@ -189,7 +190,7 @@ func _follow(points:Array,section:String) -> String:
 					continue
 			walker.drive(move*minf(1.,d/(speed*step)),fast)
 			var old:=walker.position
-			var last_height:float=walker.camera.global_position.y
+			var last_height:float=walker.view.current.origin.y
 			await get_tree().physics_frame
 			ticks+=1
 			var moved:=old.distance_to(walker.position)
@@ -197,7 +198,7 @@ func _follow(points:Array,section:String) -> String:
 			if moved>.43:return "unexpected jump "+str(moved)
 			min_height=minf(min_height,walker.position.y)
 			max_height=maxf(max_height,walker.position.y)
-			var change:float=walker.camera.global_position.y-last_height
+			var change:float=walker.view.current.origin.y-last_height
 			peak_eye_step=maxf(peak_eye_step,absf(change))
 			peak_cam_accel=maxf(peak_cam_accel,absf(change-last_delta))
 			last_delta=change
@@ -245,7 +246,7 @@ func _use_door(move:Vector3) -> int:
 		if locked.get("id")==hit.id:hit=locked
 	var aim:Vector3=(hit.hit-origin).normalized()
 	walker.rotation.y=atan2(-aim.x,-aim.z)
-	walker.camera.rotation.x=asin(aim.y)
+	walker.view_pitch.rotation.x=asin(aim.y)
 	var evt:=InputEventKey.new()
 	evt.keycode=KEY_E
 	evt.physical_keycode=KEY_E
@@ -261,7 +262,7 @@ func _use_door(move:Vector3) -> int:
 		ticks+=1
 		if i>2 and not campus.motion.moving.has(hit.id):break
 	activated.append({"id":hit.id,"verb":hit.key,"distance":hit.distance,"opened":g.value,"blocked":g.blocked,"feet":str(walker.position)})
-	walker.camera.rotation.x=0.
+	walker.view_pitch.rotation.x=0.
 	return 1 if g.value>.97 else -1
 
 func _blockers() -> String:

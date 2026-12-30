@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Project-Id-Version: Bandori Walk 0.1.1\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1375,3 +1375,84 @@ msgstr "{place} · {code}"
 
 msgid "KEY_HINT"
 msgstr "{action}   {key}"
+
+msgid "DEBUG_MOTION"
+msgstr "移動とカメラ"
+
+msgid "GROUP_MOTION_PRESET"
+msgstr "カメラプリセット"
+
+msgid "MOTION_0"
+msgstr "快適"
+
+msgid "MOTION_1"
+msgstr "ナチュラル"
+
+msgid "MOTION_2"
+msgstr "没入感重視"
+
+msgid "MOTION_3"
+msgstr "揺れなし"
+
+msgid "MOTION_HINT"
+msgstr "プリセットで効果をリセットします。各強度をゼロにすると個別にオフにできます。"
+
+msgid "GROUP_GAIT"
+msgstr "歩行の揺れ"
+
+msgid "GROUP_RESPONSE"
+msgstr "重心と衝撃"
+
+msgid "SET_ACCELERATION"
+msgstr "地上の加速度"
+
+msgid "SET_BRAKING"
+msgstr "減速度"
+
+msgid "SET_AIR_CONTROL"
+msgstr "空中制御"
+
+msgid "SET_CADENCE"
+msgstr "歩調の倍率"
+
+msgid "SET_BOB_X"
+msgstr "左右の振幅"
+
+msgid "SET_BOB_Y"
+msgstr "上下の振幅"
+
+msgid "SET_BOB_Z"
+msgstr "前後の振幅"
+
+msgid "SET_BOB_ROLL"
+msgstr "歩行時のロール"
+
+msgid "SET_BOB_PITCH"
+msgstr "歩行時のピッチ"
+
+msgid "SET_LEAN"
+msgstr "旋回・横移動の傾き"
+
+msgid "SET_INERTIA"
+msgstr "カメラ慣性"
+
+msgid "SET_STIFFNESS"
+msgstr "ばねの硬さ"
+
+msgid "SET_DAMPING"
+msgstr "減衰比"
+
+msgid "SET_BREATH"
+msgstr "呼吸の揺れ"
+
+msgid "SET_IMPACT"
+msgstr "跳躍・着地の衝撃"
+
+msgid "SET_STAIRS"
+msgstr "階段の補間"
+
+msgid "SET_DYNAMIC_FOV"
+msgstr "動的な視野角"
+
+msgid "SET_FOV_GAIN"
+msgstr "走行時の拡張幅"

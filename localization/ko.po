@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Project-Id-Version: Bandori Walk 0.1.1\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1375,3 +1375,84 @@ msgstr "{place} · {code}"
 
 msgid "KEY_HINT"
 msgstr "{action}   {key}"
+
+msgid "DEBUG_MOTION"
+msgstr "이동 및 카메라"
+
+msgid "GROUP_MOTION_PRESET"
+msgstr "카메라 프리셋"
+
+msgid "MOTION_0"
+msgstr "편안하게"
+
+msgid "MOTION_1"
+msgstr "자연스럽게"
+
+msgid "MOTION_2"
+msgstr "몰입형"
+
+msgid "MOTION_3"
+msgstr "고정"
+
+msgid "MOTION_HINT"
+msgstr "프리셋을 선택하면 효과가 초기화됩니다. 각 효과의 강도를 0으로 설정하면 꺼집니다."
+
+msgid "GROUP_GAIT"
+msgstr "걸음걸이"
+
+msgid "GROUP_RESPONSE"
+msgstr "무게 중심과 충격"
+
+msgid "SET_ACCELERATION"
+msgstr "지상 가속도"
+
+msgid "SET_BRAKING"
+msgstr "감속도"
+
+msgid "SET_AIR_CONTROL"
+msgstr "공중 제어"
+
+msgid "SET_CADENCE"
+msgstr "걸음 빈도"
+
+msgid "SET_BOB_X"
+msgstr "좌우 진폭"
+
+msgid "SET_BOB_Y"
+msgstr "상하 진폭"
+
+msgid "SET_BOB_Z"
+msgstr "앞뒤 진폭"
+
+msgid "SET_BOB_ROLL"
+msgstr "걸을 때 좌우 기울기"
+
+msgid "SET_BOB_PITCH"
+msgstr "걸을 때 상하 기울기"
+
+msgid "SET_LEAN"
+msgstr "회전 및 횡이동 기울기"
+
+msgid "SET_INERTIA"
+msgstr "카메라 관성"
+
+msgid "SET_STIFFNESS"
+msgstr "스프링 강성"
+
+msgid "SET_DAMPING"
+msgstr "감쇠비"
+
+msgid "SET_BREATH"
+msgstr "호흡"
+
+msgid "SET_IMPACT"
+msgstr "점프 및 착지 충격"
+
+msgid "SET_STAIRS"
+msgstr "계단 보정"
+
+msgid "SET_DYNAMIC_FOV"
+msgstr "동적 시야각"
+
+msgid "SET_FOV_GAIN"
+msgstr "달리기 시야각 증가량"

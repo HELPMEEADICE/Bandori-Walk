@@ -6,7 +6,7 @@ extends Node
 
 const Car = preload("res://scripts/interaction/lift_car.gd")
 const OUT := "res://reports/lifts/"
-const PHOTO := "res://screenshots/lifts/"
+const PHOTO := "res://screenshots/movement/lifts/"
 const RAY := 1 | 4 | 8 | 16 | 64
 var host: Node
 var school: Node3D
@@ -32,6 +32,8 @@ var _last_rel := 0.
 var _peak := 0.
 var _floor_misses := 0
 var _samples := 0
+var _start_hits:=0
+var _peak_bob:=0.
 var _last_xz := Vector2.ZERO
 var _slip := 0.0
 var _last_step := 0.
@@ -119,6 +121,7 @@ func _physics_process(dt: float) -> void:
 	_last_step = p.speed
 	_slip = maxf(_slip, _last_xz.distance_to(Vector2(passenger.position.x,passenger.position.z)))
 	_samples += 1
+	_peak_bob=maxf(_peak_bob,passenger.view.weight)
 	if not passenger.is_on_floor():
 		_floor_misses += 1
 
@@ -133,12 +136,12 @@ func spawn_at(car: Car, level: int, depth: float) -> bool:
 	if not check(active_probe == null and not car.moving(), "invalid test placement " + _scenario):
 		return false
 	var p := car.portal(level) + Vector3(0.,0.,depth*car.heading)
-	var start: Variant = passenger.standing_point(p,.32,.45)
-	if not check(start != null, "no walkable lobby " + _scenario):
+	var feet: Variant = passenger.standing_point(p,.32,.45)
+	if not check(feet != null, "no walkable lobby " + _scenario):
 		evidence.diagnostics.append({"requested":p})
 		return false
 	passenger.drive(Vector3.ZERO)
-	passenger.warp(start,PI if car.heading>0 else 0.)
+	passenger.warp(feet,PI if car.heading>0 else 0.)
 	await ticks(8)
 	evidence.starts.append({"case":_scenario,"requested":p,"standing":passenger.position})
 	return check(absf(passenger.position.y - car.stops[level-1]) < .012 and passenger.is_on_floor(),
@@ -152,10 +155,10 @@ func _hall_id(car: Car, level: int, direction: String) -> String:
 	return ""
 
 
-func face(point: Vector3) -> void:
-	var aim := point - eye.global_position
+func face(target_point: Vector3) -> void:
+	var aim := target_point - eye.global_position
 	passenger.rotation.y = atan2(-aim.x,-aim.z)
-	eye.rotation = Vector3(atan2(aim.y,Vector2(aim.x,aim.z).length()),0.,0.)
+	passenger.view_pitch.rotation = Vector3(atan2(aim.y,Vector2(aim.x,aim.z).length()),0.,0.)
 
 
 func point(id: String, actuate: bool = true) -> bool:
@@ -199,21 +202,23 @@ func point(id: String, actuate: bool = true) -> bool:
 
 
 func walk(car: Car, end_z: float, limit: int = 165, rate: float = 1.7) -> bool:
-	var start := car.local_at_car(passenger.global_position)
-	var sign_z := signf(end_z - start.z)
-	_scenario = "%s/%dF walk %.2f to %.2f" % [car.id,car.current,start.z,end_z]
+	var initial_position := car.local_at_car(passenger.global_position)
+	var sign_z := signf(end_z - initial_position.z)
+	_scenario = "%s/%dF walk %.2f to %.2f" % [car.id,car.current,initial_position.z,end_z]
 	var sprint := rate > 2.
 	var pace:float = host.settings.sprint_speed if sprint else host.settings.walk_speed
 	for i in limit:
 		var remains := sign_z*(end_z-car.local_at_car(passenger.global_position).z)
-		var speed := clampf(remains*Engine.physics_ticks_per_second/pace,0.,1.)
+		# Approach the requested point with room to brake. The player now coasts
+		# for a short distance after release, especially during the door safety run.
+		var speed := clampf(minf(remains*10.,sqrt(2.*float(host.settings.braking)*maxf(0.,remains)))/pace,0.,1.)
 		passenger.drive(Vector3(0.,0.,speed*sign_z*car.heading),sprint)
 		await get_tree().physics_frame
 		var local := car.local_at_car(passenger.global_position)
 		if sign_z * (end_z - local.z) <= .01:
 			passenger.drive(Vector3.ZERO)
 			await ticks(2)
-			evidence.walks.append([car.id, car.current, start.z, local.z, i+1])
+			evidence.walks.append([car.id, car.current, initial_position.z, local.z, i+1])
 			return true
 	passenger.drive(Vector3.ZERO)
 	return check(false, "blocked walk " + _scenario + " at " + str(car.local_at_car(passenger.global_position)))
@@ -273,6 +278,8 @@ func pause_trip(car: Car) -> void:
 
 func start_measure(car: Car) -> void:
 	active_probe = car
+	_start_hits=passenger.view.impact_count
+	_peak_bob=0.
 	_scenario = "ride " + car.id + " from " + str(car.current)
 	_ride_error = 0.
 	_ride_rel_step = 0.
@@ -293,6 +300,9 @@ func record_ride(car: Car, depart: int, destination: int) -> void:
 		"speed_mps":_peak,"max_acc_mps2":_peak_acc,"unsupported_ticks":_floor_misses,
 		"max_height_gap_m":_ride_error,"max_relative_step_m":_ride_rel_step,
 		"horizontal_slip_m":_slip,"landing_error_m":floor_error,"rider_error_m":passenger_error}
+	summary.false_impacts=passenger.view.impact_count-_start_hits
+	summary.max_gait=_peak_bob
+	check(summary.false_impacts==0 and _peak_bob<.001, "camera feedback in car "+car.id)
 	evidence.rides.append(summary)
 	print("LIFT_RIDE ", summary)
 	check(floor_error < .001 and passenger_error < .008 and _samples > 0, "misaligned " + car.id)
@@ -361,14 +371,17 @@ func test_landings() -> void:
 				if spec.kind in ["up", "down"] and spec.owner == car.id and spec.floor == level:
 					await point(spec.id, false)
 			passenger.drive(Vector3(0.,0.,car.heading))
-			await ticks(68)
+			# At low approach speeds a resting contact need not be emitted every tick.
+			var contact := ""
+			for frame in 100:
+				await get_tree().physics_frame
+				for j in passenger.get_slide_collision_count():
+					var obj := passenger.get_slide_collision(j).get_collider()
+					if obj != null and obj.get_meta("lift_id","") == car.id:
+						contact = obj.get_meta("asset_id", "")
+				if frame>90:check(passenger.view.weight<.01, "gait against door "+car.id)
 			passenger.drive(Vector3.ZERO)
 			var z: float = (passenger.position.z - car.platform.position.z) * car.heading
-			var contact := ""
-			for j in passenger.get_slide_collision_count():
-				var obj := passenger.get_slide_collision(j).get_collider()
-				if obj != null and obj.get_meta("lift_id","") == car.id:
-					contact = obj.get_meta("asset_id", "")
 			evidence.closed_landings.append([car.id, level, z, contact])
 			check(z < -.06 and contact.contains(".%dF." % level), "closed landing " + car.id + str(level) + " " + str(z) + " " + contact)
 
@@ -487,19 +500,19 @@ func test_hall_buttons() -> void:
 	for item in data.buttons:
 		if item.kind not in ["up", "down"]:
 			continue
-		var owner: Car = manager.cars[item.owner]
+		var hall_car: Car = manager.cars[item.owner]
 		var level := int(item.floor)
-		if not await spawn_at(owner, level, -1.06): return
+		if not await spawn_at(hall_car, level, -1.06): return
 		if not await point(item.id): return
 		var entry: Dictionary = manager.panels.buttons[item.id]
 		var assigned: Car = manager.cars[entry.selected]
-		var start := assigned.current
+		var start_floor := assigned.current
 		await ticks(7)
 		var press_m := absf(entry.cap.position.z)
 		check(press_m > .0039 and bool(entry.lit), "missing feedback " + item.id)
 		if not await wait_open(assigned, level): return
 		check(not bool(entry.lit) and absf(entry.cap.position.z) < 1e-5, "stuck cap " + item.id)
-		evidence.hall_press.append({"id": item.id, "assigned": assigned.id, "start_level": start,
+		evidence.hall_press.append({"id": item.id, "assigned": assigned.id, "start_level": start_floor,
 			"requested": level, "landed": assigned.current, "measured_stroke_m": press_m})
 		if not await wait_state(assigned, Car.State.IDLE, 500): return
 	check(evidence.actions.size() == 45, "unexercised button")
@@ -550,7 +563,7 @@ func finish() -> void:
 	if is_instance_valid(passenger):
 		passenger.release_drive()
 		evidence.recoveries = passenger.recovery_count - _prior_recoveries
-	var path := "real_lifts" if replay else "real_lifts_visual"
+	var path := "motion_full" if replay else "motion_visual"
 	var report := {"engine":Engine.get_version_info().string,"physics":ProjectSettings.get_setting("physics/3d/physics_engine"),
 		"render":_engine,"full_suite":replay,"frames":_frames,"evidence":evidence,"failures":failures}
 	var file := FileAccess.open(OUT + path + ".json",FileAccess.WRITE)
@@ -598,7 +611,7 @@ func start(game: Node) -> void:
 		finish()
 		return
 	evidence.access = {"height":passenger.volume.height,"radius":passenger.volume.radius,
-		"eye_height":eye.position.y,"physics_fps":Engine.physics_ticks_per_second,
+		"eye_height":eye.global_position.y-passenger.position.y,"physics_fps":Engine.physics_ticks_per_second,
 		"source_version":school.asset_version,"static":school.data.static.size(),
 		"mechanisms":motion.groups.size(),"walk_speed":host.settings.walk_speed}
 	_started = true

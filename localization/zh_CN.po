@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Project-Id-Version: Bandori Walk 0.1.1\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1375,3 +1375,84 @@ msgstr "{place} · {code}"
 
 msgid "KEY_HINT"
 msgstr "{action}   {key}"
+
+msgid "DEBUG_MOTION"
+msgstr "移动与镜头"
+
+msgid "GROUP_MOTION_PRESET"
+msgstr "镜头预设"
+
+msgid "MOTION_0"
+msgstr "舒适"
+
+msgid "MOTION_1"
+msgstr "自然"
+
+msgid "MOTION_2"
+msgstr "沉浸"
+
+msgid "MOTION_3"
+msgstr "完全静态"
+
+msgid "MOTION_HINT"
+msgstr "选择预设会重置镜头效果。将各项强度调为零可单独关闭。"
+
+msgid "GROUP_GAIT"
+msgstr "步态"
+
+msgid "GROUP_RESPONSE"
+msgstr "重心与缓冲"
+
+msgid "SET_ACCELERATION"
+msgstr "地面加速度"
+
+msgid "SET_BRAKING"
+msgstr "制动减速度"
+
+msgid "SET_AIR_CONTROL"
+msgstr "空中控制"
+
+msgid "SET_CADENCE"
+msgstr "步频倍率"
+
+msgid "SET_BOB_X"
+msgstr "左右摆幅"
+
+msgid "SET_BOB_Y"
+msgstr "上下振幅"
+
+msgid "SET_BOB_Z"
+msgstr "前后振幅"
+
+msgid "SET_BOB_ROLL"
+msgstr "步伐侧倾"
+
+msgid "SET_BOB_PITCH"
+msgstr "步伐俯仰"
+
+msgid "SET_LEAN"
+msgstr "转向与平移侧倾"
+
+msgid "SET_INERTIA"
+msgstr "镜头惯性"
+
+msgid "SET_STIFFNESS"
+msgstr "弹簧刚度"
+
+msgid "SET_DAMPING"
+msgstr "阻尼比"
+
+msgid "SET_BREATH"
+msgstr "呼吸起伏"
+
+msgid "SET_IMPACT"
+msgstr "起跳与落地冲击"
+
+msgid "SET_STAIRS"
+msgstr "楼梯平滑"
+
+msgid "SET_DYNAMIC_FOV"
+msgstr "动态视野"
+
+msgid "SET_FOV_GAIN"
+msgstr "奔跑视野增量"

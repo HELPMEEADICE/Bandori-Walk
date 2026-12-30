@@ -33,7 +33,7 @@ var _closing:=false
 
 func _ready() -> void:
 	process_mode=Node.PROCESS_MODE_ALWAYS
-	print("BandoriWalk / 0.1.0 / ",Engine.get_version_info().string)
+	print("BandoriWalk / 0.1.1 / ",Engine.get_version_info().string)
 	print("Renderer ",RenderingServer.get_current_rendering_method()," ",RenderingServer.get_current_rendering_driver_name()," ",RenderingServer.get_video_adapter_name())
 	testing=_args.has("--qa") or _args.has("--smoke") or DisplayServer.get_name()=="headless"
 	preferences.setup(Atmosphere.defaults(),testing)
@@ -246,7 +246,11 @@ func set_value(key:String,value:Variant) -> void:
 		else:atmosphere.set_building(ids[1],int(value))
 		return
 	var clean=preferences.validated(key,value)
-	if clean==null or clean==settings[key]:return
+	if clean==null:return
+	if key=="motion_preset":
+		for field in Preferences.MOTION:settings[field]=Preferences.MOTION[field][clean]
+		player.reset_view()
+	elif clean==settings[key]:return
 	settings[key]=clean
 	if key=="quality":preferences.set_quality(clean)
 	elif Preferences.PRESETS.has(key):settings.quality=4
@@ -327,7 +331,7 @@ func perform(command:String,arg:Variant=null) -> void:
 
 func overview() -> Dictionary:
 	var camera:=get_viewport().get_camera_3d()
-	var info:={"version":"0.1.0","godot":Engine.get_version_info().string,"school":travel.school,
+	var info:={"version":"0.1.1","godot":Engine.get_version_info().string,"school":travel.school,
 		"position":player.global_position,"camera_position":camera.global_position,"camera_direction":-camera.global_basis.z,
 		"fov":camera.fov,"hour":settings.hour,"weather":settings.weather,"fps":Engine.get_frames_per_second(),
 		"frame_ms":_frame_ms,"nodes":get_tree().get_node_count(),"ram_mb":OS.get_static_memory_usage()/1048576.,

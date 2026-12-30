@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Project-Id-Version: Bandori Walk 0.1.1\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1375,3 +1375,84 @@ msgstr "{place} · {code}"
 
 msgid "KEY_HINT"
 msgstr "{action}   {key}"
+
+msgid "DEBUG_MOTION"
+msgstr "Movement & Camera"
+
+msgid "GROUP_MOTION_PRESET"
+msgstr "Camera preset"
+
+msgid "MOTION_0"
+msgstr "Comfort"
+
+msgid "MOTION_1"
+msgstr "Natural"
+
+msgid "MOTION_2"
+msgstr "Immersive"
+
+msgid "MOTION_3"
+msgstr "Static"
+
+msgid "MOTION_HINT"
+msgstr "Presets reset camera effects. Set an effect to zero to turn it off."
+
+msgid "GROUP_GAIT"
+msgstr "Gait"
+
+msgid "GROUP_RESPONSE"
+msgstr "Balance and impact"
+
+msgid "SET_ACCELERATION"
+msgstr "Acceleration"
+
+msgid "SET_BRAKING"
+msgstr "Braking"
+
+msgid "SET_AIR_CONTROL"
+msgstr "Air control"
+
+msgid "SET_CADENCE"
+msgstr "Cadence"
+
+msgid "SET_BOB_X"
+msgstr "Side sway"
+
+msgid "SET_BOB_Y"
+msgstr "Vertical bob"
+
+msgid "SET_BOB_Z"
+msgstr "Fore and aft"
+
+msgid "SET_BOB_ROLL"
+msgstr "Step roll"
+
+msgid "SET_BOB_PITCH"
+msgstr "Step pitch"
+
+msgid "SET_LEAN"
+msgstr "Turn and strafe tilt"
+
+msgid "SET_INERTIA"
+msgstr "Inertia"
+
+msgid "SET_STIFFNESS"
+msgstr "Spring stiffness"
+
+msgid "SET_DAMPING"
+msgstr "Damping ratio"
+
+msgid "SET_BREATH"
+msgstr "Breathing"
+
+msgid "SET_IMPACT"
+msgstr "Jump and landing"
+
+msgid "SET_STAIRS"
+msgstr "Stair smoothing"
+
+msgid "SET_DYNAMIC_FOV"
+msgstr "Dynamic FOV"
+
+msgid "SET_FOV_GAIN"
+msgstr "Sprint FOV boost"

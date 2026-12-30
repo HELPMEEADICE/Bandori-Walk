@@ -2,7 +2,7 @@ extends "res://scripts/ui/pages.gd"
 ## Non-modal inspector and the pause stack use the same native controls.
 ## Search navigates to the real control, including inside a folded group.
 
-const TABS := ["overview", "school", "teleport", "time", "weather", "lighting", "player", "rendering", "interaction", "inspector", "photo"]
+const TABS := ["overview", "school", "teleport", "time", "weather", "lighting", "player", "motion", "rendering", "interaction", "inspector", "photo"]
 const LOOKUP := {
 	"overview": ["debug_simulation", "@performance", "@location", "@resources"],
 	"school": ["!gate", "!reload"],
@@ -11,6 +11,7 @@ const LOOKUP := {
 	"weather": ["weather", "transition", "cloud", "fog_density", "sky_brightness", "rain", "rain_speed", "rain_glass", "wind_direction", "wind_speed", "wetness", "puddles"],
 	"lighting": ["sun_enabled", "sun_color", "sun_energy", "temperature", "ambient_color", "ambient_energy", "exposure", "indirect", "indoor_lights", "building_lights", "room_lights", "street_lights", "windows_glow", "shadows", "shadow_distance", "shadow_bias", "reflection_probe", "ssao", "ssil", "ssr", "fog", "glow", "tonemap"],
 	"player": ["player_mode", "walk_speed", "sprint_speed", "sprint_multiplier", "crouch_speed", "fly_speed", "freeze_player", "gravity", "jump_height", "step_height", "body_height", "body_radius", "show_collisions", "eye_height", "fov", "sensitivity", "head_bob", "invert_y", "!safe", "!zero_velocity"],
+	"motion": ["motion_preset", "walk_speed", "sprint_speed", "crouch_speed", "acceleration", "braking", "air_control", "head_bob", "cadence", "bob_x", "bob_y", "bob_z", "bob_roll", "bob_pitch", "lean", "inertia", "stiffness", "damping", "breath", "impact", "stairs", "dynamic_fov", "fov_gain"],
 	"rendering": ["resolution", "fullscreen", "vsync", "fps_limit", "quality", "render_scale", "shadow_quality", "msaa", "taa", "fxaa", "fsr", "texture_filter", "anisotropy", "lod_bias", "occlusion", "vegetation", "view_distance", "glass_quality", "water_quality", "postprocess", "shader_quality", "ui_scale"],
 	"interaction": ["@lift", "!open_nearby", "!close_nearby", "!reset_nearby", "!reset_interactions", "show_interactions"],
 	"inspector": ["inspector", "show_interactions", "show_collisions"],
@@ -43,7 +44,7 @@ func present(shell: Variant) -> void:
 		var shade := Plate.new("shade", skin.u)
 		add_child(shade)
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var width := skin.px(586 if debug else (419 if page == "home" else 482))
+	var width := skin.px((657 if str(read("language")) == "en" else 586) if debug else (419 if page == "home" else 482))
 	var max_height := 810 if debug else int({"home": 632, "language": 424, "school": 425, "about": 556}.get(page, 720))
 	var h := minf(screen.y - margin * 2, skin.px(max_height))
 	_main = skin.panel(skin.box(Color(Ink.INK, 0.925 if debug else 0.956), 19, 0, 0, Color("adc8ee3b"), true))
@@ -84,17 +85,17 @@ func _make_debug(layout: VBoxContainer) -> void:
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(columns)
 	var nav_pad := skin.margins(10, 14, 9, 12)
-	nav_pad.custom_minimum_size.x = skin.px(153)
+	nav_pad.custom_minimum_size.x = skin.px(220 if str(read("language")) == "en" else 153)
 	columns.add_child(nav_pad)
 	var nav := skin.vbox(4)
 	nav_pad.add_child(nav)
 	var nav_scroll := skin.scroll()
 	nav.add_child(nav_scroll)
-	var rail := skin.vbox(4)
+	var rail := skin.vbox(2)
 	rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nav_scroll.add_child(rail)
-	var compact := _main.size.y / skin.u < 516.0
-	var overhead := 151.0 if compact else 190.0
+	var compact := _main.size.y / skin.u < 550.0
+	var overhead := 169.0 if compact else 206.0
 	var tab_height := clampf(floorf((_main.size.y / skin.u - overhead) / TABS.size()), 23.0, 39.0)
 	for id in TABS:
 		var active: bool = id == page
@@ -315,6 +316,7 @@ func _index() -> void:
 				if read(id) == null:
 					continue
 				key = "DEBUG_SIMULATION" if id == "debug_simulation" else "SET_" + id.to_upper()
+				if id == "motion_preset":key = "GROUP_MOTION_PRESET"
 			_search_list.append([tab, tr(key), id])
 
 

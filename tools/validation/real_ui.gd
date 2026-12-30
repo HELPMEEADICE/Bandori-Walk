@@ -10,9 +10,9 @@ const SIZES := [
 	Vector2i(1280,720), Vector2i(1366,768), Vector2i(1920,1080), Vector2i(2560,1440),
 	Vector2i(3840,2160), Vector2i(3440,1440), Vector2i(1024,700), Vector2i(1280,1024)
 ]
-const REPORT := "res://reports/ui_actual"
-const IMAGES := "res://screenshots/ui/"
-const FEATURED := {"zh_CN":"overview", "ja":"time", "en":"weather", "ko":"rendering"}
+const REPORT := "res://reports/movement/ui_actual"
+const IMAGES := "res://screenshots/movement/ui/"
+const FEATURED := {"zh_CN":"motion", "ja":"motion", "en":"motion", "ko":"motion"}
 
 var host: Node
 var ui: Overlay
@@ -305,9 +305,9 @@ func _input_state(play: bool, reason: String) -> void:
 	if enable_capture:
 		_check(measured == expected, "mouse mode " + reason + " actual " + str(measured) + " expected " + str(expected))
 	if not play:
-		var before := Vector2(host.player.rotation.y, host.player.camera.rotation.x)
+		var before := Vector2(host.player.rotation.y, host.player.view_pitch.rotation.x)
 		_move(Vector2(4,4),Vector2(82,-59))
-		_check(before.is_equal_approx(Vector2(host.player.rotation.y,host.player.camera.rotation.x)), "camera moved in menu")
+		_check(before.is_equal_approx(Vector2(host.player.rotation.y,host.player.view_pitch.rotation.x)), "camera moved in menu")
 
 
 func _locale_audit() -> void:
@@ -584,7 +584,7 @@ func _visible_from(actor: CharacterBody3D, motion: Node, aim: Vector3) -> Dictio
 		var feet: Variant = actor.standing_point(aim+offset,0.85,1.5)
 		if not feet is Vector3:
 			continue
-		var eye: Vector3 = feet + Vector3.UP * actor.camera.position.y
+		var eye: Vector3 = feet + Vector3.UP * float(actor.settings.eye_height)
 		var direction := (aim-eye).normalized()
 		var hit: Dictionary = motion.cast(eye,direction)
 		if not str(hit.get("key","")).ends_with("_DOOR"):

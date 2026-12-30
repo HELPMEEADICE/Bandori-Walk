@@ -13,7 +13,23 @@ const PRESETS:={
 	"postprocess":[true,true,true,true],"ssao":[false,true,true,true],"ssil":[false,false,false,true],
 	"ssr":[false,false,false,true],"glow":[false,true,true,true]
 }
+# Columns are comfort, natural, immersive and static. Keep the user's base lens and controls.
+const MOTION:={
+	"head_bob":[.32,.75,1.,0.], "cadence":[1.,1.,1.,1.],
+	"bob_x":[10.,15.,19.,15.], "bob_y":[14.,19.,25.,19.], "bob_z":[3.,5.,8.,5.],
+	"bob_roll":[.18,.31,.40,.31], "bob_pitch":[.08,.17,.22,.17],
+	"lean":[.28,.78,1.3,0.], "inertia":[.32,.85,1.3,0.],
+	"stiffness":[260.,225.,196.,225.], "damping":[1.,.76,.68,.76],
+	"breath":[0.,.6,1.,0.], "impact":[.3,.8,1.2,0.],
+	"dynamic_fov":[false,true,true,false], "fov_gain":[5.,6.,8.,6.],
+	"stairs":[.85,.76,.65,0.]
+}
 const RANGES:={
+	"motion_preset":[0,3],"acceleration":[2.,35.],"braking":[3.,42.],"air_control":[0.,10.],
+	"cadence":[.5,1.6],"bob_x":[0.,30.],"bob_y":[0.,40.],"bob_z":[0.,20.],
+	"bob_roll":[0.,1.],"bob_pitch":[0.,1.],
+	"lean":[0.,2.],"inertia":[0.,2.],"stiffness":[70.,500.],"damping":[.5,1.5],
+	"breath":[0.,2.],"impact":[0.,2.],"fov_gain":[0.,12.],"stairs":[0.,1.],
 	"hour":[0.,24.],"time_scale":[0.,9000.],"weather":[0,7],"rain":[0.,1.],"rain_speed":[1.,50.],"wind_direction":[-180.,180.],"wind_speed":[0.,50.],"cloud":[0.,1.],"wetness":[0.,1.],"puddles":[0.,1.],"transition":[0.,120.],
 	"sun_elevation":[-90.,90.],"sun_azimuth":[-180.,180.],"sun_energy":[0.,5.],"ambient_energy":[0.,5.],"season":[0,3],"temperature":[2000.,12000.],"exposure":[.05,8.],"indirect":[0.,4.],"sky_brightness":[0.,5.],"shadow_distance":[10.,400.],"shadow_bias":[.001,.5],"tonemap":[0,5],"indoor_lights":[0,2],"fog_density":[0.,.1],
 	"quality":[0,4],"render_scale":[.5,2.],"msaa":[0,3],"anisotropy":[0,4],"shadow_quality":[0,3],"lod_bias":[.1,4.],"vegetation":[0.,1.],"view_distance":[40.,1000.],"glass_quality":[0,2],"water_quality":[0,2],"shader_quality":[0,2],"texture_filter":[0,2],"fps_limit":[0,540],
@@ -36,12 +52,14 @@ func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
 		"language":lang if lang in ["ja","en","ko"] else "zh_CN","ui_scale":1.,"hud":true,"prompts":true,
 		"debug_page":"overview","debug_simulation":true,"inspector":0,"show_collisions":false,"show_interactions":false,
 		"grid":false,"dof":false,"focus_distance":4.5,"free_camera":false,
-		"player_mode":0,"freeze_player":false,"walk_speed":1.7,"sprint_speed":4.5,"crouch_speed":1.,"fly_speed":7.5,
+		"player_mode":0,"freeze_player":false,"walk_speed":1.8,"sprint_speed":4.8,"crouch_speed":.9,"fly_speed":7.5,
 		"gravity":9.81,"jump_height":.52,"eye_height":1.55,"body_height":1.65,"body_radius":.28,"step_height":.21,
-		"fov":70.,"sensitivity":.105,"head_bob":0.,"invert_y":false,"sprint_toggle":false,"crouch_toggle":false,
+		"fov":70.,"sensitivity":.105,"invert_y":false,"sprint_toggle":false,"crouch_toggle":false,
 		"resolution":Vector2i(1600,900),"fullscreen":false,"vsync":true,"fps_limit":0,"quality":2
 	}
 	defaults.merge(lighting,true)
+	defaults.merge({"motion_preset":1,"acceleration":7.5,"braking":12.,"air_control":3.2})
+	for field in MOTION:defaults[field]=MOTION[field][1]
 	for field in PRESETS:defaults[field]=PRESETS[field][2]
 	values=defaults.duplicate(true)
 	bindings=CONTROLS.duplicate()
@@ -77,6 +95,12 @@ func read_file() -> void:
 	for field in defaults:
 		if field not in TRANSIENT:
 			values[field]=validated(field,file.get_value("settings",field,defaults[field]))
+	if not file.has_section_key("settings","motion_preset"):
+		# v0.1.0 shipped with bob disabled. Migrate stock values only.
+		var stock:={"walk_speed":1.7,"sprint_speed":4.5,"crouch_speed":1.,"head_bob":0.}
+		for key in stock:
+			if values[key]==stock[key]:
+				values[key]=defaults[key]
 	# Upgrade only unmodified ranges from the earlier stock presets.
 	var preset:int=values.quality
 	if preset<4 and values.shadow_distance==[27.,44.,70.,120.][preset]:

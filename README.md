@@ -1,10 +1,16 @@
 # 漫步邦多利 · Bandori Walk
 
-0.1.0 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
+0.1.1 测试版的源码快照。项目使用 Godot 4.7.2 Forward+ 实现三座校园的第一人称漫游。
 
 ## 阅读源码
 
 从 [主场景](scenes/main/main.tscn) 和 [入口脚本](scripts/core/main.gd) 开始。运行逻辑位于 scripts/，着色器位于 shaders/，界面译文位于 localization/。tools/ 包含 Blender 5.2.2 数据提取、资源转换、打包和验证脚本。
+
+## 0.1.1 移动与镜头
+
+[移动控制器](scripts/player/walker.gd) 处理加减速、转向、蹲起和台阶碰撞。[镜头脚本](scripts/player/view_motion.gd) 根据实际位移生成步态、惯性、落地回弹和动态视野。按 Del 打开「移动与镜头」，可选择舒适、自然、沉浸或完全静态预设。默认使用自然模式。
+
+[移动测试](tools/validation/movement.gd) 包含三校 30、60、120 和 144 FPS 对照及连续帧采集。[轨迹复核](tools/validation/check_motion.py) 与[回放生成](tools/validation/motion_replay.py) 使用本地实测数据。校园路线、原始测试记录与录像需另行准备。
 
 ## 运行条件
 

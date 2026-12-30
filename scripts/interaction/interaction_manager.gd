@@ -20,6 +20,7 @@ var _ticks:=0.
 var _last_hit:Dictionary={}
 var _prev_tick:=-10.
 var _use_requested:=false
+var _aim:=Transform3D.IDENTITY
 var _last_minute:=-1
 var _all_ready:=false
 var _on:StandardMaterial3D
@@ -285,12 +286,17 @@ func cast(eye:Vector3,dir:Vector3) -> Dictionary:
 	return {"key":verb,"id":key,"params":{},"distance":distance,"hit":result.position,"room":campus.data.rooms[int(g.room)],"value":g.value,"moving":moving.has(key),"binding":g.group}
 
 func use() -> bool:
-	var hit:=cast(player.camera.global_position,-player.camera.global_basis.z)
+	var aim:Transform3D=_aim if _use_requested else player.camera.global_transform
+	var hit:=cast(aim.origin,-aim.basis.z)
 	if hit.is_empty():return false
 	if hit.has("collider"):return campus.lifts.interact(hit.collider)
 	return toggle(hit.id)
 
-func request_use() -> void:_use_requested=true
+func request_use() -> void:
+	# Store the visible, interpolated crosshair ray before the next physics tick.
+	_aim=player.camera.global_transform
+	_use_requested=true
+
 func aimed() -> Dictionary:return _last_hit
 
 func _clocks() -> void:
@@ -322,8 +328,8 @@ func _physics_process(delta:float) -> void:
 		return
 	var hit:=cast(player.camera.global_position,-player.camera.global_basis.z)
 	if _use_requested:
-		_use_requested=false
 		use()
+		_use_requested=false
 	if hit.get("key","")!=_last_hit.get("key","") or hit.get("id","")!=_last_hit.get("id",""):
 		host.prompt(hit.get("key",""),hit.get("params",{}))
 	_last_hit=hit

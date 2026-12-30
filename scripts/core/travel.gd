@@ -53,7 +53,7 @@ func here() -> Dictionary:
 	if host.photo.enabled:
 		var cam:Camera3D=host.photo.eye
 		return {"p":cam.global_position,"yaw":cam.rotation.y,"pitch":cam.rotation.x,"photo":true}
-	return {"p":actor.position,"yaw":actor.rotation.y,"pitch":actor.camera.rotation.x,"photo":false}
+	return {"p":actor.position,"yaw":actor.rotation.y,"pitch":actor.view_pitch.rotation.x,"photo":false}
 
 func move(entry:Dictionary) -> bool:
 	if entry.is_empty():return false
@@ -68,7 +68,7 @@ func move(entry:Dictionary) -> bool:
 		if feet==null:return false
 		host.set_value("free_camera",false)
 		host.set_value("player_mode",0)
-		actor.warp(feet,entry.get("yaw",actor.rotation.y),entry.get("pitch",actor.camera.rotation.x))
+		actor.warp(feet,entry.get("yaw",actor.rotation.y),entry.get("pitch",actor.view_pitch.rotation.x))
 	previous=old
 	return true
 

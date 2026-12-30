@@ -7,7 +7,9 @@ const CLEARANCE := .008
 const WALK := 0
 const FLY := 1
 const NOCLIP := 2
-var camera:=Camera3D.new()
+var view:=preload("res://scripts/player/view_motion.gd").new()
+var camera:=view.camera
+var view_pitch:=view.pitch
 var torch:=SpotLight3D.new()
 var volume:=CapsuleShape3D.new()
 var collider:=CollisionShape3D.new()
@@ -26,13 +28,12 @@ var step_count:=0
 var _running:=false
 var _ducking:=false
 var _crouched:=false
+var _duck_amount:=0.
+var _air_time:=0.
+var _brake_scale:=1.
 var _on_surface:=false
-var _stride:=0.0
-var _offset:=0.0
 var _timer:=0.0
 var _wedged:=0.0
-var _eye:=1.55
-var _rising:=false
 var _simulated:=false
 var _command:=Vector3.ZERO
 var _fast:=false
@@ -40,7 +41,6 @@ var _pending_jump:=false
 var _stand_height:=1.65
 var _radius:=.28
 var _safe_candidates:Array[Vector3]=[]
-var _carry:Vector3=Vector3.ZERO
 
 func setup(config:Dictionary) -> void:
 	settings=config
@@ -63,13 +63,8 @@ func setup(config:Dictionary) -> void:
 	collider.position.y=volume.height*.5
 	collider.shape=volume
 	add_child(collider)
-	camera.name="Eyes"
-	camera.position.y=_eye
-	camera.near=.035
-	camera.far=460.0
-	camera.fov=settings.fov
-	add_child(camera)
-	camera.current=true
+	add_child(view)
+	view.setup(self,settings)
 	torch.name="Flashlight"
 	torch.light_color=Color("fff5e0")
 	torch.light_energy=5.5
@@ -96,6 +91,7 @@ func apply_settings() -> void:
 	_stand_height=height
 	_radius=radius
 	_crouched=false
+	_duck_amount=0.
 	volume.radius=radius
 	volume.height=height
 	collider.position.y=height*.5
@@ -104,15 +100,17 @@ func pause_input() -> void:
 	_running=false
 	_ducking=false
 	_pending_jump=false
+	_brake_scale=1.
 	velocity.x=0
 	velocity.z=0
 
 func look(motion:Vector2) -> void:
 	if not active or not input_enabled or settings.freeze_player:return
 	var scale_deg:=deg_to_rad(float(settings.sensitivity))
+	view.turn(motion.x*scale_deg)
 	rotation.y=wrapf(rotation.y-motion.x*scale_deg,-PI,PI)
 	var sign_y:=1.0 if settings.invert_y else -1.0
-	camera.rotation.x=clampf(camera.rotation.x+sign_y*motion.y*scale_deg,-1.546,1.546)
+	view_pitch.rotation.x=clampf(view_pitch.rotation.x+sign_y*motion.y*scale_deg,-1.546,1.546)
 
 func clear_at(p: Vector3, height:float=-1.0, radius:float=-1.0) -> bool:
 	if not p.is_finite():return false
@@ -165,21 +163,18 @@ func nearby(near_:Vector3,search:float=1.25,drop:float=2.1) -> Variant:
 func warp(p:Vector3,yaw:float=0.,pitch:float=0.,save:bool=true) -> void:
 	position=p
 	rotation=Vector3(0,yaw,0)
-	camera.rotation=Vector3(clampf(pitch,-1.55,1.55),0,0)
+	view_pitch.rotation=Vector3(clampf(pitch,-1.55,1.55),0,0)
 	velocity=Vector3.ZERO
-	_carry=Vector3.ZERO
 	pause_input()
 	_on_surface=false
-	_offset=0.
-	_stride=0.
 	_timer=0.
 	_wedged=0.
 	_crouched=false
-	_rising=false
 	volume.height=_stand_height
 	collider.position.y=volume.height*.5
-	_eye=minf(settings.eye_height,volume.height-.055)
-	camera.position=Vector3.UP*_eye
+	_duck_amount=0.
+	_air_time=0.
+	reset_view()
 	reset_physics_interpolation()
 	if save:
 		last_safe=p
@@ -207,27 +202,59 @@ func change_mode(next:int) -> bool:
 			var result=nearby(position,1.05,2.)
 			if result==null and mode==NOCLIP:result=nearby(mode_origin)
 			if result!=null:
-				warp(result,rotation.y,camera.rotation.x)
+				warp(result,rotation.y,view_pitch.rotation.x)
 			elif not clear_at(position,_stand_height):
 				recover()
 		elif not clear_at(position,_stand_height):
 			var clear_pos=nearby(position,.8)
 			if clear_pos==null:clear_pos=nearby(mode_origin)
 			if clear_pos==null:return false
-			warp(clear_pos,rotation.y,camera.rotation.x,false)
+			warp(clear_pos,rotation.y,view_pitch.rotation.x,false)
 	mode=next
 	collision_mask=0 if mode==NOCLIP else SOLIDS
 	collision_layer=0 if mode==NOCLIP else PLAYER
 	velocity=Vector3.ZERO
 	pause_input()
+	reset_view()
 	return true
 
-func _set_duck(want:bool) -> void:
-	if _crouched==want:return
-	if not want and not clear_at(position,_stand_height):return
-	_crouched=want
-	volume.height=maxf(_radius*2.+.08,_stand_height*.63) if want else _stand_height
-	collider.position.y=volume.height*.5
+func reset_view() -> void:
+	view.reset()
+
+func _process(_delta:float) -> void:
+	if active and mode==WALK:view.present(Engine.get_physics_interpolation_fraction())
+
+func _set_duck(want:bool,dt:float) -> void:
+	if not want and _duck_amount>0. and not clear_at(position,_stand_height):want=true
+	_duck_amount=move_toward(_duck_amount,1. if want else 0.,dt/.27)
+	_crouched=_duck_amount>0.
+	var low:=maxf(_radius*2.+.08,_stand_height*.63)
+	var h:=lerpf(_stand_height,low,smoothstep(0.,1.,_duck_amount))
+	if is_equal_approx(h,volume.height):return
+	volume.height=h
+	collider.position.y=h*.5
+
+func _planar(move:Vector3,fast:bool,grounded:bool,dt:float) -> Vector3:
+	var wish:=basis.inverse()*move.limit_length()
+	wish.x*=.86
+	if wish.z>0.:wish.z*=.74
+	var pace:float=settings.sprint_speed if fast else settings.walk_speed
+	var goal:=basis*wish*lerpf(pace,settings.crouch_speed,_duck_amount)
+	var h:=Vector3(velocity.x,0.,velocity.z)
+	if not grounded:
+		# Preserve momentum on release. Steering can't erase a running jump.
+		return h.move_toward(goal,dt*float(settings.air_control)*move.length())
+	var ratio:=maxf(1.,maxf(h.length(),goal.length())/float(settings.walk_speed))
+	# Hold the release rate through the stop so a sprint has no slow tail.
+	if goal.is_zero_approx() or h.dot(goal)<0.:
+		_brake_scale=maxf(_brake_scale,pow(maxf(1.,h.length()/float(settings.walk_speed)),.62))
+		var stopped:=h.move_toward(Vector3.ZERO,float(settings.braking)*_brake_scale*dt)
+		if stopped.is_zero_approx():_brake_scale=1.
+		return stopped
+	_brake_scale=1.
+	var brake:=float(settings.braking)*pow(ratio,.82)
+	var accel:=float(settings.acceleration)*pow(ratio,.72)
+	return h.move_toward(goal,dt*(brake if goal.length_squared()<h.length_squared() else accel))
 
 func _step_along(horizontal:Vector3) -> bool:
 	if horizontal.length_squared()<.0000005:return false
@@ -249,7 +276,7 @@ func _step_along(horizontal:Vector3) -> bool:
 	var test:=KinematicCollision3D.new()
 	if not test_move(raised,-lift-Vector3.UP*.015,test,MARGIN):return false
 	var height:=rise+test.get_travel().y
-	if height<.002 or height>rise or test.get_normal().y<.54:return false
+	if height<.002 or height>rise or test.get_normal().y<.23:return false
 	# Keep the actual forward translation in move_and_slide, so a blocked diagonal cannot clip.
 	position.y+=height+.0008
 	velocity.y=0.
@@ -299,35 +326,43 @@ func _physics_process(delta:float) -> void:
 			else:crouch=Input.is_action_pressed("crouch")
 		else:
 			move=(camera.global_basis*raw+Vector3.UP*Input.get_axis("crouch","jump")).limit_length()
-	_set_duck(crouch)
+	_set_duck(crouch,delta)
 	if mode!=WALK:
 		velocity=move*float(settings.fly_speed)*(2.6 if fast else 1.)
 		if mode==NOCLIP:position+=velocity*delta
 		else:move_and_slide()
-		_offset=0.
+		reset_view()
 	else:
-		var grounded:=is_on_floor() or _on_surface
-		var speed:float=settings.crouch_speed if _crouched else (settings.sprint_speed if fast else settings.walk_speed)
-		var h:=Vector3(velocity.x,0,velocity.z)
-		var goal:=move*speed
-		var rate:=24.0 if grounded else 7.5
-		h=h.move_toward(goal,rate*delta if not _simulated else 50.)
+		var grounded:=_on_surface
+		var h:=_planar(move,fast,grounded,delta)
 		velocity.x=h.x
 		velocity.z=h.z
-		if jump_now and grounded and not _crouched:
-			velocity.y=sqrt(2.*float(settings.gravity)*float(settings.jump_height))
-			_rising=true
+		var jumping:=jump_now and grounded and not _crouched
+		if jumping:velocity.y=sqrt(2.*float(settings.gravity)*float(settings.jump_height))
 		elif not grounded:velocity.y=maxf(-40.,velocity.y-float(settings.gravity)*delta)
 		else:velocity.y=-.17
+		var pre_contact:=-velocity.y
 		var old:=position
-		if grounded and velocity.y<=0. and h.length_squared()>.00001:
-			_step_along(h*delta)
+		var climbed:=grounded and not jumping and _step_along(h*delta)
 		move_and_slide()
-		_on_surface=is_on_floor()
-		if _on_surface:_rising=false
-		if grounded and _on_surface and not jump_now and absf(position.y-old.y)<.3 and absf(get_platform_velocity().y)<.008:
-			_offset=clampf(_offset+old.y-position.y,-.24,.24)
-		if grounded:_stride+=h.length()*delta*4.0
+		# The capsule touches the rounded edge before its normal qualifies as floor.
+		# The downward sweep still found support. Keep driving across this lip.
+		_on_surface=is_on_floor() or climbed
+		var support:=get_platform_velocity()
+		var platform:=not support.is_zero_approx()
+		if _on_surface and not platform:
+			for i in get_slide_collision_count():
+				var other:=get_slide_collision(i).get_collider()
+				if other is AnimatableBody3D and other.collision_layer & 8:
+					platform=true
+					break
+		var impact:=0.
+		if _on_surface:
+			if not platform and _air_time>.09 and pre_contact>.85:impact=pre_contact
+			_air_time=0.
+		else:_air_time+=delta
+		var relative:=position-old-support*delta
+		view.tick(delta,relative,_on_surface,grounded and _on_surface and not jumping,platform,_duck_amount,jumping,impact)
 		_timer+=delta
 		if _timer>=.33:
 			_timer=0.
@@ -338,14 +373,7 @@ func _physics_process(delta:float) -> void:
 					if _safe_candidates.size()>14:_safe_candidates.pop_front()
 				last_safe=position
 				safe_yaw=rotation.y
-				safe_pitch=camera.rotation.x
+				safe_pitch=view_pitch.rotation.x
 			if valid:_wedged=0.
 			elif position.distance_squared_to(old)<.000001:_wedged+=.33
 			if _wedged>2.1 and not _on_surface:recover()
-	_offset=lerpf(_offset,0.,1.-exp(-15.*delta))
-	var eye_goal:=minf(float(settings.eye_height),volume.height-.07)
-	_eye=lerpf(_eye,eye_goal,1.-exp(-16.*delta))
-	var bob:=float(settings.head_bob)*.022*sin(_stride)*minf(1.,Vector2(velocity.x,velocity.z).length()) if _on_surface and mode==WALK else 0.
-	camera.position.y=clampf(_eye+_offset+bob,.25,maxf(_eye,volume.height-.025))
-
-

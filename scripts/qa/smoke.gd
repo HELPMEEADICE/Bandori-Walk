@@ -27,6 +27,8 @@ func start(game:Node) -> void:
 		if item.begins_with("--cycles="):cycles=clampi(item.trim_prefix("--cycles=").to_int(),1,50)
 		if item.begins_with("--tag=") and item.trim_prefix("--tag=").is_valid_identifier():tag=item.trim_prefix("--tag=")
 	root_path="user://validation/"+tag+"/"
+	if "--portable-qa" in args:
+		root_path=OS.get_executable_path().get_base_dir().path_join("validation/"+tag+"/")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(root_path))
 	host.manager.failed.connect(_failed)
 	_load_start=Time.get_ticks_msec()
@@ -137,7 +139,7 @@ func _exercise() -> void:
 	for i in 12:await get_tree().physics_frame
 	_assert(actor.volume.height<1.3,"crouch")
 	_key(KEY_C,false,false)
-	for i in 4:await get_tree().physics_frame
+	for i in 18:await get_tree().physics_frame
 	_assert(actor.volume.height>1.6,"stand up")
 	_key(KEY_SPACE)
 	for i in 12:await get_tree().physics_frame
@@ -180,7 +182,7 @@ func _failed(id:String) -> void:
 
 func _save() -> void:
 	var out:=FileAccess.open(root_path+"smoke.json",FileAccess.WRITE)
-	out.store_string(JSON.stringify({"version":"0.1.0","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
+	out.store_string(JSON.stringify({"version":"0.1.1","platform":OS.get_name(),"engine":Engine.get_version_info().string,"graphics":graphics,"driver":RenderingServer.get_current_rendering_driver_name(),"device":RenderingServer.get_video_adapter_name(),"screen":str(_screen),"debug_build":OS.is_debug_build(),"cycles":cycles,"assertions":checks,"errors":errors,"records":records},"  "))
 	out.close()
 
 func _finish() -> void:

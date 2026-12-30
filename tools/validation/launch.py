@@ -27,6 +27,8 @@ binary=(args.binary or GODOT).resolve()
 cwd=binary.parent if args.binary else P
 platform=sys.platform
 user=(Path(os.environ['APPDATA']) if platform=='win32' else Path(os.environ.get('XDG_DATA_HOME',Path.home()/'.local/share')))/'BandoriWalk/validation'/tag
+if args.binary and '--portable-qa' in other:
+    user=cwd/'validation'/tag
 cli=[str(binary)]
 if not args.binary:cli+=['--path',str(P)]
 if args.debug:cli+=['--debug']

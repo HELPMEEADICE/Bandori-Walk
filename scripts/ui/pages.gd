@@ -1,5 +1,5 @@
 extends "res://scripts/ui/controls.gd"
-## Contents shared by the pause pages and the eleven live debug tabs.
+## Contents shared by the pause pages and the twelve live debug tabs.
 
 var _clock_inputs: Array[LineEdit] = []
 var _clock_dirty := false
@@ -24,6 +24,8 @@ func populate() -> void:
 			_lighting_page()
 		"player":
 			_player_page()
+		"motion":
+			_motion_page()
 		"rendering":
 			_render_page()
 		"interaction":
@@ -304,6 +306,38 @@ func _lighting_page() -> void:
 		toggle(key)
 	indexed("tonemap", "TONEMAP_", 6)
 	action("reset_lighting", "RESET_LIGHTING", "reset")
+
+
+func _motion_page() -> void:
+	fold("motion_preset")
+	tiles("motion_preset", [tr("MOTION_0"), tr("MOTION_1"), tr("MOTION_2"), tr("MOTION_3")], range(4))
+	note("MOTION_HINT")
+	fold("movement")
+	slider("walk_speed", .5, 7, .05, "m/s")
+	slider("sprint_speed", 1, 14, .05, "m/s")
+	slider("crouch_speed", .25, 4, .05, "m/s")
+	slider("acceleration", 2, 35, .1, "m/s²", 1)
+	slider("braking", 3, 42, .1, "m/s²", 1)
+	slider("air_control", 0, 10, .1, "m/s²", 1)
+	fold("gait")
+	slider("head_bob", 0, 1, .01, "%")
+	slider("cadence", .5, 1.6, .01, "×")
+	slider("bob_x", 0, 30, .5, "mm", 1)
+	slider("bob_y", 0, 40, .5, "mm", 1)
+	slider("bob_z", 0, 20, .5, "mm", 1)
+	slider("bob_roll", 0, 1, .01, "°")
+	slider("bob_pitch", 0, 1, .01, "°")
+	fold("response")
+	slider("lean", 0, 2, .01, "°")
+	slider("inertia", 0, 2, .01, "%")
+	slider("stiffness", 70, 500, 1, "", 0)
+	slider("damping", .5, 1.5, .01)
+	slider("breath", 0, 2, .01, "%")
+	slider("impact", 0, 2, .01, "%")
+	slider("stairs", 0, 1, .01, "%")
+	fold("camera")
+	toggle("dynamic_fov")
+	slider("fov_gain", 0, 12, .1, "°", 1)
 
 
 func _player_page() -> void:
