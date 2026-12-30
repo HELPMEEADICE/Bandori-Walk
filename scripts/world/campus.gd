@@ -131,6 +131,13 @@ func make_draw(i:int,g:Array,mesh:ArrayMesh,parent:Node)->Array:
 		var item := MeshInstance3D.new()
 		item.mesh=mesh
 		item.transform=Geo.xf(members[0][1])
+		# Haneoka 1F entry: the acoustic panel and the stair trim share
+		# Y=3.710 over 92 mm. Keep the panel above the joint rails (3.705).
+		# Match the original footprint too, so a rebatch cannot move another part.
+		if school=="haneoka" and i==6920 and item.transform==Transform3D.IDENTITY:
+			var panel:=AABB(Vector3(-7.968,3.710,-34.458),Vector3(15.936,.098,14.916))
+			if mesh.get_aabb().is_equal_approx(panel):
+				item.position.y-=.001
 		node=item
 		seats.bind_draw(item,-1,item.transform)
 		var label:String=members[0][0]
