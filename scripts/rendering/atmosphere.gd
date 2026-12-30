@@ -1,0 +1,362 @@
+extends Node3D
+## Shared day cycle, atmosphere and material owner. Use clear_campus before queue_campus.
+const Library = preload("res://scripts/rendering/paint_library.gd")
+const Weather = preload("res://scripts/rendering/campus_weather.gd")
+const Lamps = preload("res://scripts/rendering/lamp_bank.gd")
+const Rain = preload("res://scripts/rendering/rain_field.gd")
+const Neutral = preload("res://scripts/rendering/neutral_grade.gd")
+const KEYS := {
+	"hour":12., "auto_time":false, "time_scale":60.,
+	"sun_manual":false, "sun_azimuth":150., "sun_elevation":55.,
+	"sun_energy":1., "sun_enabled":true, "sun_color":Color.WHITE,
+	"ambient_energy":1., "ambient_color":Color.WHITE, "temperature":6500., "exposure":1.,
+	"weather":0, "rain":0., "rain_speed":12., "wind_direction":20., "wind_speed":1.8,
+	"cloud":.15, "fog_density":.001, "wetness":0., "puddles":0., "rain_glass":true,
+	"transition":3., "indoor_lights":0, "street_lights":true, "windows_glow":true,
+	"shadows":true, "shadow_distance":36., "shadow_quality":2, "shadow_bias":.03, "sky_brightness":1.,
+	"fog":true, "ssao":true, "ssil":false, "ssr":false, "glow":true, "tonemap":5,
+	"freeze_weather":false, "freeze_time":false, "season":0, "indirect":1.,
+	"reflection_probe":false, "glass_quality":2, "water_quality":2, "shader_quality":2,
+	"postprocess":true, "texture_filter":2
+}
+const GLOBALS := {
+	"bw_conditions":Vector4(0.,0.,0.,1.), "bw_wind":Vector4(0.,0.,0.,12.),
+	"bw_sun":Vector4(.12664,.90458,.40706,1.), "bw_quality":Vector4(0.,2.,2.,2.),
+	"bw_effects":Vector4(1.,0.,0.,2.), "bw_roof":Vector4.ZERO, "bw_optics":Vector4.ZERO,
+	"bw_shade":Vector4(0.,0.,0.,1.)
+}
+const MODES := {"unshaded":2,"normal":3,"normals":3,"depth":4,"id":5,"material":5,"uv":6,"glass":12,"transparent":12}
+const MODELS := {"hanasakigawa":0,"haneoka":1,"tsukinomori":2}
+# Diffuse daylight, plus the indirect component of shaded plaster, timber and flooring.
+const AMBIENT := [Color(.294,.371,.411), Color(.393,.505,.642), Color(.372,.49,.647)]
+const INTERIOR := [Color(.195,.177,.15,.608), Color(.139,.107,.06,.493), Color(.154,.094,.051,.236)]
+
+var school := ""
+var environment: Environment
+var world: WorldEnvironment
+var sun: DirectionalLight3D
+var sky: Sky
+var library = Library.new()
+var weather = Weather.new()
+var lamps = Lamps.new()
+var rain = Rain.new()
+var _neutral
+var _host
+var _active := false
+var _config := {}
+var _renderer := false
+var _sky_surface: ShaderMaterial
+var _mode := 0
+var _profile := 0
+var _sun_aim := Vector3.FORWARD
+var _probe: ReflectionProbe
+var _probe_pos := Vector3(9000.,9000.,9000.)
+var _env_key := 0
+var _next_env := 0.
+var _next_poll := 0.
+
+var _sync_globals := {}
+
+static func defaults() -> Dictionary:
+	return KEYS.duplicate()
+
+func setup(host) -> void:
+	_host=host
+	weather.bind(host)
+	if _active:return
+	_config=defaults()
+	_renderer=RenderingServer.get_rendering_device()!=null
+	if _renderer:
+		for key in GLOBALS:
+			if not ProjectSettings.has_setting("shader_globals/"+key):
+				RenderingServer.global_shader_parameter_add(key,RenderingServer.GLOBAL_VAR_TYPE_VEC4,GLOBALS[key])
+	world=WorldEnvironment.new()
+	world.name="CampusEnvironment"
+	environment=Environment.new()
+	sky=Sky.new()
+	sky.radiance_size=Sky.RADIANCE_SIZE_128
+	sky.process_mode=Sky.PROCESS_MODE_INCREMENTAL
+	_sky_surface=ShaderMaterial.new()
+	_sky_surface.shader=library.shader("campus_sky")
+	sky.sky_material=_sky_surface
+	environment.sky=sky
+	environment.background_mode=Environment.BG_SKY
+	environment.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_sky_contribution=0.
+	environment.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
+	environment.ssao_radius=.82
+	environment.ssao_intensity=1.58
+	environment.ssao_power=1.24
+	environment.ssao_detail=.68
+	environment.ssao_light_affect=.37
+	environment.ssao_ao_channel_affect=.74
+	environment.ssil_radius=2.6
+	environment.ssil_intensity=.76
+	environment.ssr_max_steps=38
+	environment.ssr_depth_tolerance=.23
+	environment.glow_blend_mode=Environment.GLOW_BLEND_MODE_ADDITIVE
+	environment.glow_intensity=.13
+	environment.glow_strength=.74
+	environment.glow_hdr_threshold=.92
+	environment.glow_hdr_scale=.44
+	environment.glow_bloom=.012
+	world.environment=environment
+	if _renderer:
+		_neutral=Neutral.new()
+		var compositor:=Compositor.new()
+		compositor.compositor_effects=[_neutral]
+		world.compositor=compositor
+	add_child(world)
+	sun=DirectionalLight3D.new()
+	sun.name="Daylight"
+	sun.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_blend_splits=true
+	sun.directional_shadow_split_1=.073
+	sun.directional_shadow_split_2=.206
+	sun.directional_shadow_split_3=.448
+	sun.directional_shadow_pancake_size=40.
+	sun.directional_shadow_fade_start=.87
+	sun.shadow_normal_bias=1.15
+	sun.shadow_blur=1.04
+	add_child(sun)
+	lamps.name="FixturePool"
+	add_child(lamps)
+	rain.name="RainField"
+	add_child(rain)
+	rain.setup(library.shader("rain"))
+	_active=true
+	force_update()
+
+func queue_campus(which: String) -> void:
+	library.queue_campus(which)
+
+func campus_progress() -> float:
+	return library.campus_progress()
+
+func _global(key: String, value: Vector4) -> void:
+	if _renderer and _sync_globals.get(key,null)!=value:
+		RenderingServer.global_shader_parameter_set(key,value)
+		_sync_globals[key]=value
+
+func clear_campus() -> void:
+	if not _active:return
+	school=""
+	_sky_surface.set_shader_parameter("cloud_map",null)
+	_global("bw_roof",Vector4.ZERO)
+	rain.set_roof(null)
+	lamps.clear_campus()
+	library.clear_campus()
+	if _probe:
+		_probe.visible=false
+		_probe_pos=Vector3(9000.,9000.,9000.)
+
+func set_campus(which: String, lights: Array=[], roof_map: Dictionary={}) -> void:
+	if not _active:setup(_host)
+	school=which.to_lower()
+	_profile=MODELS.get(school,0)
+	var tex:Texture2D=roof_map.get("texture")
+	var rect=roof_map.get("rect",[0.,0.,0.,0.])
+	if rect is Rect2: rect=[rect.position.x,rect.position.y,rect.size.x,rect.size.y]
+	_global("bw_roof",Vector4(rect[0],rect[1],rect[2],rect[3]) if tex else Vector4.ZERO)
+	library.set_campus(school,tex)
+	lamps.set_campus(school,lights,library.lamp_materials)
+	library.room_transfer=lamps.build_room_map(rect) if tex else null
+	rain.set_roof(tex)
+	var sources:Dictionary=library.colors
+	_sky_surface.set_shader_parameter("profile",_profile)
+	_sky_surface.set_shader_parameter("azimuth_shift",[.4084,0.,-.26][_profile])
+	_sky_surface.set_shader_parameter("cloud_map",library.texture(sources.get("cloud_map","")))
+	_sky_surface.set_shader_parameter("upper_night",Vector3(.0036,.0081,.037))
+	_sky_surface.set_shader_parameter("dusk",Vector3(1.486,.622,.37))
+	_sky_surface.set_shader_parameter("daylight",Vector3.ONE)
+	force_update()
+
+func get_material(blender_material_name: String, variant: Dictionary={}) -> Material:
+	return library.get_material(blender_material_name,variant)
+
+func set_lamp_group(id: String, mode: int) -> void:
+	lamps.set_override("group",id,mode)
+
+func set_room(id: String, mode: int) -> void:
+	lamps.set_override("room",id,mode)
+
+func set_building(id: String, mode: int) -> void:
+	lamps.set_override("building",id,mode)
+
+func get_light_state(group: String) -> bool:
+	return lamps.group_state(group)
+
+func reset_light_overrides() -> void:
+	lamps.reset_overrides()
+
+func set_inspector(mode) -> void:
+	var index:=int(mode) if mode is int or mode is float else int(MODES.get(str(mode).to_lower(),0))
+	_mode=index if index in [2,3,4,5,6,12] else 0
+	_next_env=0.
+	force_update()
+
+func apply_weather(which: int, immediate: bool=false) -> void:
+	_config.weather=clampi(which,0,7)
+	if _host!=null:
+		_host.set_value("weather",_config.weather)
+	weather.assign_preset(_config.weather,_config)
+	if immediate: force_update()
+
+func force_update() -> void:
+	if _active:
+		_tick(0.,true)
+
+func stats() -> Dictionary:
+	var result:Dictionary=library.stats()
+	result.active_lights=lamps.active_count
+	result.sun_direction=weather.light_direction
+	result.precipitation=weather.current.get("rain",0.)
+	return result
+
+func _refresh_settings() -> void:
+	if _host==null:return
+	for key in KEYS:
+		var value = _host.get_value(key)
+		if value==null:continue
+		if KEYS[key] is Color:
+			if value is String:value=Color.from_string(value,Color.WHITE)
+			if not value is Color:continue
+		_config[key]=value
+
+func _process(delta: float) -> void:
+	if not _active:return
+	_tick(delta,false)
+
+func _tick(delta: float, force: bool) -> void:
+	_next_poll-=delta
+	_next_env-=delta
+	if force or _next_poll<=0.:
+		_refresh_settings()
+		_next_poll=.032
+	weather.advance(delta,_config,school,library.colors,force)
+	var q:=clampi(int(_config.shader_quality),0,2)
+	var day:float=weather.daylight
+	var ray:Vector3=weather.light_direction
+	var climate:Dictionary=weather.current
+	var cloud:float=climate.cloud
+	var amount:float=climate.rain
+	var fill:=lerpf(.097,1.,day)*lerpf(1.,.67,smoothstep(.15,1.,cloud))*float(_config.indirect)
+	var night:=1.-smoothstep(.22,.75,day)
+	var glow:float=night if _config.windows_glow and int(_config.indoor_lights)!=2 else 0.
+	_global("bw_sun",Vector4(ray.x,ray.y,ray.z,day))
+	_global("bw_quality",Vector4(_mode,_config.glass_quality,_config.water_quality,q))
+	_global("bw_conditions",Vector4(amount,climate.wetness,climate.puddles,fill))
+	_global("bw_wind",Vector4(weather.wind.x,weather.wind.y,weather.elapsed,climate.rain_speed))
+	_global("bw_effects",Vector4(1. if _config.rain_glass else 0.,glow,cloud,_config.texture_filter))
+	_global("bw_optics",Vector4(weather.drift.x,weather.drift.y,weather.fall,weather.phase))
+	var camera:=get_viewport().get_camera_3d()
+	var pos:=camera.global_position if camera else Vector3.ZERO
+	rain.tick(pos,amount,q,_mode)
+	lamps.tick(pos,delta,day,cloud,int(_config.indoor_lights),bool(_config.street_lights),q,force)
+	if force or _next_env<=0.:
+		var signature:=hash([_config,climate,_mode,school])
+		if force or signature!=_env_key:
+			_illuminate(day,climate,q)
+			_env_key=signature
+		_next_env=.048
+		_probe_state(pos)
+
+func _probe_state(pos: Vector3) -> void:
+	library.set_probe_active(bool(_config.reflection_probe) and _renderer)
+	if _config.reflection_probe and _renderer and not school.is_empty():
+		if not _probe:
+			_probe=ReflectionProbe.new()
+			_probe.name="LocalReflection"
+			_probe.size=Vector3(46.,18.,46.)
+			_probe.max_distance=75.
+			_probe.blend_distance=4.
+			_probe.intensity=.72
+			_probe.mesh_lod_threshold=5.
+			_probe.enable_shadows=false
+			_probe.update_mode=ReflectionProbe.UPDATE_ONCE
+			add_child(_probe)
+		_probe.visible=true
+		if pos.distance_squared_to(_probe_pos)>196. or absf(pos.y-_probe_pos.y)>5.6:
+			_probe_pos=pos
+			_probe.global_position=pos
+	elif _probe:
+		_probe.visible=false
+
+func _illuminate(day: float, climate: Dictionary, quality: int) -> void:
+	var profile: Dictionary=library.colors
+	var climate_ratio:=smoothstep(.15,1.,float(climate.cloud))
+	var daylight:Vector3=weather.light_direction
+	var night:=1.-smoothstep(-.16,.04,daylight.y)
+	var reference=profile.get("color",[1.,.93,.84])
+	var solar:=Color(reference[0],reference[1],reference[2])
+	var twilight: float=weather.twilight
+	solar=solar.lerp(Color(1.,.441,.17),twilight)
+	solar=solar.lerp(Color(.302,.486,1.),night)
+	var warmth:=clampf((float(_config.temperature)-6500.)/4500.,-1.,1.)
+	var balance:=Color(1.-maxf(0.,warmth)*.29,1.-absf(warmth)*.107,1.+minf(0.,warmth)*.49)
+	var sun_color:Color=_config.sun_color
+	var ambient_color:Color=_config.ambient_color
+	sun.light_color=(solar*sun_color.srgb_to_linear()*balance).linear_to_srgb()
+	var gain:=float(profile.get("energy",5.94))/PI
+	gain*=float(weather.sun_factor)*lerpf(1.,.057,climate_ratio)
+	gain+=night*.113*(1.-.66*climate_ratio)
+	sun.light_energy=gain*float(_config.sun_energy)
+	sun.visible=bool(_config.sun_enabled) and _mode==0
+	var direction:=daylight if daylight.y>=-.06 else -daylight
+	if not direction.is_equal_approx(_sun_aim):
+		sun.basis=Basis.looking_at(-direction,Vector3.FORWARD if absf(direction.y)>.998 else Vector3.UP)
+		_sun_aim=direction
+	sun.shadow_enabled=bool(_config.shadows)
+	var tier:=clampi(int(_config.shadow_quality),0,3)
+	sun.directional_shadow_mode=[DirectionalLight3D.SHADOW_ORTHOGONAL,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][tier]
+	sun.directional_shadow_blend_splits=tier==3
+	sun.directional_shadow_split_1=.073 if tier==3 else .26
+	sun.directional_shadow_max_distance=maxf(10.,float(_config.shadow_distance))
+	sun.shadow_bias=float(_config.shadow_bias)
+	sun.light_indirect_energy=float(_config.indirect)
+	# Physical disc is rendered by the sky. Keep PCSS bounded on the large exterior meshes.
+	sun.light_angular_distance=float(profile.get("angle",1.65))*.17 if quality>=2 else 0.
+	var ambient:Color=AMBIENT[_profile]
+	ambient=ambient.lerp(Color(.405,.426,.48),climate_ratio*.71)
+	ambient=ambient.lerp(Color(.438,.26,.257),twilight*.71)
+	ambient=Color(.045,.069,.144).lerp(ambient,day)
+	ambient*=balance*ambient_color.srgb_to_linear()
+	var shade:Color=INTERIOR[_profile]
+	var reflected:=shade*balance*ambient_color.srgb_to_linear()*float(_config.ambient_energy)*float(_config.indirect)
+	reflected*=day*lerpf(1.,.87,climate_ratio)
+	_global("bw_shade",Vector4(reflected.r,reflected.g,reflected.b,lerpf(.84,shade.a,day)))
+	environment.ambient_light_color=ambient.linear_to_srgb()
+	environment.ambient_light_energy=float(_config.ambient_energy)*float(_config.indirect)
+	environment.fog_enabled=bool(_config.fog) and float(climate.fog_density)>.000001 and _mode==0
+	# Keep the weather slider continuous while retaining the three source distances.
+	var density:=maxf(0.,float(climate.fog_density))
+	var air:float=[.405,.52,1.23][_profile]
+	environment.fog_density=density*lerpf(air,1.,smoothstep(.001,.007,density))
+	environment.fog_light_color=Color(.145,.201,.326).lerp(Color(.862,.914,.994).lerp(Color(.984,.736,.615),twilight),day)
+	environment.fog_light_energy=.97
+	environment.fog_sky_affect=.08
+	environment.fog_sun_scatter=.05
+	environment.fog_aerial_perspective=.1
+	var post:=bool(_config.postprocess) and _mode==0
+	if _renderer:
+		environment.ssao_enabled=bool(_config.ssao) and post
+		environment.ssil_enabled=bool(_config.ssil) and post
+		environment.ssr_enabled=bool(_config.ssr) and post
+	environment.glow_enabled=bool(_config.glow) and post
+	var multiplier:=float(profile.get("exposure",1.))*float(_config.exposure)*lerpf(1.32,1.,day)
+	var mapper:=int(_config.tonemap)
+	var neutral:=mapper==5 and _neutral!=null and post
+	if _neutral:
+		_neutral.enabled=neutral
+		_neutral.set_grade(multiplier,float(profile.get("gamma",1.)))
+	environment.tonemap_mode=(clampi(mapper,0,4) if post and mapper!=5 else Environment.TONE_MAPPER_LINEAR) as Environment.ToneMapper
+	# With a white point of one, Reinhard would algebraically reduce to Linear.
+	environment.tonemap_white=3.2 if mapper==Environment.TONE_MAPPER_REINHARDT and post else 1.
+	environment.tonemap_exposure=1. if neutral or _mode!=0 else multiplier
+	_sky_surface.set_shader_parameter("sun_tint",Vector3(solar.r,solar.g,solar.b))
+	_sky_surface.set_shader_parameter("sun_altitude",daylight.y)
+	_sky_surface.set_shader_parameter("brightness",float(_config.sky_brightness))
+	_sky_surface.set_shader_parameter("shade",lerpf(1.,.57,float(climate.rain)))
+	_sky_surface.set_shader_parameter("mist",smoothstep(.004,.052,float(climate.fog_density))*.84 if _config.fog else 0.)
+	_sky_surface.set_shader_parameter("solar_disc",float(_config.sun_energy)*day if _config.sun_enabled else 0.)

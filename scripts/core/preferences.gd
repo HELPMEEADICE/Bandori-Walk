@@ -1,0 +1,153 @@
+extends RefCounted
+## Persistence deliberately excludes player position, door states and diagnostic overlays.
+const FILE:="user://preferences.cfg"
+const DISPLAY_KEYS:=["resolution","fullscreen","vsync","fps_limit","msaa","taa","fxaa","render_scale","fsr","anisotropy","shadow_quality","lod_bias","occlusion","view_distance","vegetation"]
+const TRANSIENT:=["player_mode","freeze_player","free_camera","dof","focus_distance","show_collisions","show_interactions","inspector","grid","freeze_weather","freeze_time","sun_manual_preview"]
+const CONTROLS:={"forward":KEY_W,"backward":KEY_S,"left":KEY_A,"right":KEY_D,"sprint":KEY_SHIFT,"jump":KEY_SPACE,"crouch":KEY_C,"interact":KEY_E,"flashlight":KEY_F,"pause":KEY_ESCAPE,"debug":KEY_DELETE,"fullscreen":KEY_F11,"screenshot":KEY_F12}
+const PRESETS:={
+	"render_scale":[.75,.92,1.,1.],"msaa":[0,0,1,2],"taa":[false,false,false,false],"fxaa":[true,true,false,false],"fsr":[true,true,false,false],
+	"shadow_quality":[0,1,2,3],"shadows":[true,true,true,true],"shadow_distance":[20.,28.,36.,85.],
+	"texture_filter":[1,2,2,2],"anisotropy":[1,2,3,4],"lod_bias":[.35,.65,1.,1.55],
+	"occlusion":[true,true,true,true],"vegetation":[.68,.86,1.,1.],"view_distance":[115.,175.,270.,410.],
+	"glass_quality":[0,1,2,2],"water_quality":[0,1,2,2],"shader_quality":[0,1,2,2],
+	"postprocess":[true,true,true,true],"ssao":[false,true,true,true],"ssil":[false,false,false,true],
+	"ssr":[false,false,false,true],"glow":[false,true,true,true]
+}
+const RANGES:={
+	"hour":[0.,24.],"time_scale":[0.,9000.],"weather":[0,7],"rain":[0.,1.],"rain_speed":[1.,50.],"wind_direction":[-180.,180.],"wind_speed":[0.,50.],"cloud":[0.,1.],"wetness":[0.,1.],"puddles":[0.,1.],"transition":[0.,120.],
+	"sun_elevation":[-90.,90.],"sun_azimuth":[-180.,180.],"sun_energy":[0.,5.],"ambient_energy":[0.,5.],"season":[0,3],"temperature":[2000.,12000.],"exposure":[.05,8.],"indirect":[0.,4.],"sky_brightness":[0.,5.],"shadow_distance":[10.,400.],"shadow_bias":[.001,.5],"tonemap":[0,5],"indoor_lights":[0,2],"fog_density":[0.,.1],
+	"quality":[0,4],"render_scale":[.5,2.],"msaa":[0,3],"anisotropy":[0,4],"shadow_quality":[0,3],"lod_bias":[.1,4.],"vegetation":[0.,1.],"view_distance":[40.,1000.],"glass_quality":[0,2],"water_quality":[0,2],"shader_quality":[0,2],"texture_filter":[0,2],"fps_limit":[0,540],
+	"head_bob":[0.,1.],"sensitivity":[.01,.5],"fov":[20.,115.],"step_height":[.05,.45],"eye_height":[.8,2.1],"gravity":[1.,30.],"jump_height":[.1,3.],"walk_speed":[.5,7.],"crouch_speed":[.25,4.],"sprint_speed":[1.,14.],"fly_speed":[.5,45.],"body_height":[1.2,2.2],"body_radius":[.18,.45],"ui_scale":[.7,1.6],"player_mode":[0,2],"inspector":[0,15],"focus_distance":[.1,250.]
+}
+var values:Dictionary={}
+var defaults:Dictionary={}
+var bindings:Dictionary={}
+var bookmarks:Dictionary={}
+var nodisk:=false
+var dirty:=false
+var save_delay:=0.
+var storage:=FILE
+
+func setup(lighting:Dictionary,testing:bool,storage_path:String=FILE) -> void:
+	storage=storage_path
+	nodisk=testing
+	var lang:=OS.get_locale_language()
+	defaults={
+		"language":lang if lang in ["ja","en","ko"] else "zh_CN","ui_scale":1.,"hud":true,"prompts":true,
+		"debug_page":"overview","debug_simulation":true,"inspector":0,"show_collisions":false,"show_interactions":false,
+		"grid":false,"dof":false,"focus_distance":4.5,"free_camera":false,
+		"player_mode":0,"freeze_player":false,"walk_speed":1.7,"sprint_speed":4.5,"crouch_speed":1.,"fly_speed":7.5,
+		"gravity":9.81,"jump_height":.52,"eye_height":1.55,"body_height":1.65,"body_radius":.28,"step_height":.21,
+		"fov":70.,"sensitivity":.105,"head_bob":0.,"invert_y":false,"sprint_toggle":false,"crouch_toggle":false,
+		"resolution":Vector2i(1600,900),"fullscreen":false,"vsync":true,"fps_limit":0,"quality":2
+	}
+	defaults.merge(lighting,true)
+	for field in PRESETS:defaults[field]=PRESETS[field][2]
+	values=defaults.duplicate(true)
+	bindings=CONTROLS.duplicate()
+	if not nodisk:read_file()
+	apply_keys()
+
+func validated(field:String,value:Variant) -> Variant:
+	if not defaults.has(field):return null
+	var base:Variant=defaults[field]
+	if value==null:return base
+	if (typeof(base)==TYPE_INT or typeof(base)==TYPE_FLOAT) and (typeof(value)==TYPE_INT or typeof(value)==TYPE_FLOAT):
+		var f:=float(value)
+		if not is_finite(f):return base
+		if RANGES.has(field):
+			var limits:Array=RANGES[field]
+			f=clampf(f,limits[0],limits[1])
+		if typeof(base)==TYPE_INT:return int(round(f))
+		return f
+	if typeof(value)!=typeof(base):return base
+	if field=="language" and not value in ["zh_CN","ja","en","ko"]:return base
+	if field=="resolution" and (value.x<720 or value.x>8192 or value.y<450 or value.y>4320):return base
+	if base is Color:
+		if not is_finite(value.r) or not is_finite(value.g) or not is_finite(value.b):return base
+		return value.clamp()
+	return value
+
+func read_file() -> void:
+	var file:=ConfigFile.new()
+	if not FileAccess.file_exists(storage):return
+	if file.load(storage)!=OK:
+		push_warning("BandoriWalk preferences unreadable. Defaults active.")
+		return
+	for field in defaults:
+		if field not in TRANSIENT:
+			values[field]=validated(field,file.get_value("settings",field,defaults[field]))
+	# Upgrade only unmodified ranges from the earlier stock presets.
+	var preset:int=values.quality
+	if preset<4 and values.shadow_distance==[27.,44.,70.,120.][preset]:
+		values.shadow_distance=PRESETS.shadow_distance[preset]
+	var proposed:=CONTROLS.duplicate()
+	for id in CONTROLS:
+		var val:Variant=file.get_value("keys",id,CONTROLS[id])
+		if val is int and val>0 and val<KEY_UNKNOWN and val not in [KEY_CTRL,KEY_ALT,KEY_META] and not (val in [KEY_ESCAPE,KEY_DELETE] and val!=CONTROLS[id]) and not OS.get_keycode_string(val).is_empty():
+			proposed[id]=val
+	var unique:={}
+	for k in proposed.values():unique[k]=true
+	if unique.size()==proposed.size():bindings=proposed
+	for school in ["HANASAKIGAWA","HANEOKA","TSUKINOMORI"]:
+		var list:Variant=file.get_value("locations",school,[])
+		bookmarks[school]=[]
+		if not list is Array:continue
+		for b in list:
+			if b is Dictionary and b.get("id") is String and b.get("name") is String and b.get("p") is Vector3 and b.p.is_finite() and b.get("yaw") is float and b.get("pitch") is float and is_finite(b.yaw) and is_finite(b.pitch):
+				bookmarks[school].append(b)
+
+func mark() -> void:
+	if nodisk:return
+	dirty=true
+	save_delay=.55
+
+func flush() -> void:
+	if nodisk or not dirty:return
+	var file:=ConfigFile.new()
+	for field in defaults:
+		if field not in TRANSIENT:file.set_value("settings",field,values[field])
+	for id in CONTROLS:file.set_value("keys",id,bindings[id])
+	for school in bookmarks:file.set_value("locations",school,bookmarks[school])
+	var err:=file.save(storage+".tmp")
+	if err==OK:err=DirAccess.rename_absolute(ProjectSettings.globalize_path(storage+".tmp"),ProjectSettings.globalize_path(storage))
+	if err!=OK:push_warning("Failed to persist preferences: "+str(err))
+	dirty=false
+
+func tick(delta:float) -> void:
+	if not dirty:return
+	save_delay-=delta
+	if save_delay<=0.:flush()
+
+func apply_keys() -> void:
+	for id in bindings:
+		if not InputMap.has_action(id):InputMap.add_action(id)
+		InputMap.action_erase_events(id)
+		var e:=InputEventKey.new()
+		e.physical_keycode=bindings[id]
+		InputMap.action_add_event(id,e)
+
+func reset_keys() -> void:
+	bindings=CONTROLS.duplicate()
+	apply_keys()
+	mark()
+
+func change_key(id:String,key:int) -> bool:
+	if not bindings.has(id) or key in [KEY_NONE,KEY_UNKNOWN,KEY_CTRL,KEY_META,KEY_ALT]:return false
+	if key in [KEY_DELETE,KEY_ESCAPE] and CONTROLS[id]!=key:return false
+	if bindings[id]!=key and key in bindings.values():return false
+	bindings[id]=key
+	apply_keys()
+	mark()
+	return true
+
+func key_labels() -> Dictionary:
+	var labels:={}
+	for item in bindings:labels[item]=OS.get_keycode_string(bindings[item])
+	return labels
+
+func set_quality(index:int) -> void:
+	values.quality=index
+	if index>=4:return
+	for field in PRESETS:values[field]=PRESETS[field][index]
+

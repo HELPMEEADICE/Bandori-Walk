@@ -1,0 +1,99 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="漫步邦多利"
+config/name_localized={
+"en": "Bandori Walk",
+"ja": "バンドリ散歩",
+"ko": "뱅드림 산책",
+"zh_CN": "漫步邦多利"
+}
+config/version="0.1.0"
+run/main_scene="res://scenes/main/main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="BandoriWalk"
+config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.043, 0.067, 0.129, 1)
+boot_splash/show_image=false
+config/icon="res://assets/crest.svg"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[layer_names]
+
+3d_physics/layer_1="WorldStatic"
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Interactable"
+3d_physics/layer_4="MovingPlatform"
+3d_physics/layer_5="Door"
+3d_physics/layer_6="Trigger"
+3d_physics/layer_7="Glass"
+3d_physics/layer_8="Debug"
+3d_physics/layer_9="WeatherBlocker"
+
+[physics]
+
+common/max_physics_steps_per_frame=10
+3d/physics_engine="Jolt Physics"
+3d/default_gravity=9.81
+
+[rendering]
+
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/msaa_3d=1
+environment/defaults/default_clear_color=Color(0.043, 0.067, 0.129, 1)
+occlusion_culling/use_occlusion_culling=true
+lights_and_shadows/positional_shadow/atlas_size=2048
+reflections/reflection_atlas/reflection_count=2
+reflections/reflection_atlas/reflection_size=128
+
+[shader_globals]
+
+bw_conditions={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}
+bw_wind={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 12)
+}
+bw_sun={
+"type": "vec4",
+"value": Vector4(0.12664, 0.90458, 0.40706, 1)
+}
+bw_quality={
+"type": "vec4",
+"value": Vector4(0, 2, 2, 2)
+}
+bw_effects={
+"type": "vec4",
+"value": Vector4(1, 0, 0, 1)
+}
+bw_roof={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+bw_optics={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+bw_shade={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 1)
+}

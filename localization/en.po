@@ -1,0 +1,1377 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "APP_TITLE"
+msgstr "Bandori Walk"
+
+msgid "SCHOOL_HANASAKIGAWA"
+msgstr "Hanasakigawa Girls' Academy"
+
+msgid "SCHOOL_HANEOKA"
+msgstr "Haneoka Girls' Academy"
+
+msgid "SCHOOL_TSUKINOMORI"
+msgstr "Tsukinomori Girls' Academy"
+
+msgid "SHORT_HANASAKIGAWA"
+msgstr "Hanasakigawa"
+
+msgid "SHORT_HANEOKA"
+msgstr "Haneoka"
+
+msgid "SHORT_TSUKINOMORI"
+msgstr "Tsukinomori"
+
+msgid "LOAD_TITLE"
+msgstr "Next stop"
+
+msgid "LOAD_PROGRESS"
+msgstr "Loading"
+
+msgid "LOAD_READY"
+msgstr "Ready"
+
+msgid "MENU_PAUSED"
+msgstr "Paused"
+
+msgid "MENU_RESUME"
+msgstr "Resume walk"
+
+msgid "MENU_SCHOOL"
+msgstr "Change school"
+
+msgid "MENU_GATE"
+msgstr "Return to gate"
+
+msgid "MENU_RENDERING"
+msgstr "Graphics"
+
+msgid "MENU_CONTROLS"
+msgstr "Controls"
+
+msgid "MENU_LANGUAGE"
+msgstr "Language"
+
+msgid "MENU_RESET"
+msgstr "Restore defaults"
+
+msgid "MENU_ABOUT"
+msgstr "About"
+
+msgid "MENU_QUIT"
+msgstr "Quit game"
+
+msgid "ABOUT_BODY"
+msgstr "Take your time across three campuses. Follow the paths, corridors and stairs to a classroom you like."
+
+msgid "ABOUT_NOTE"
+msgstr "An unofficial fan project. The campus layouts include interpretations and original additions."
+
+msgid "ABOUT_LICENSE"
+msgstr "Interface fonts"
+
+msgid "ABOUT_CREDITS"
+msgstr "Font licenses are included with the game."
+
+msgid "MENU_BACK"
+msgstr "Back"
+
+msgid "MENU_CLOSE"
+msgstr "Close"
+
+msgid "MENU_CANCEL"
+msgstr "Cancel"
+
+msgid "MENU_CONFIRM"
+msgstr "Confirm"
+
+msgid "MENU_APPLY"
+msgstr "Apply"
+
+msgid "MENU_YES"
+msgstr "Yes"
+
+msgid "MENU_NO"
+msgstr "No"
+
+msgid "MENU_QUIT_CONFIRM"
+msgstr "End this walk?"
+
+msgid "MENU_RESET_CONFIRM"
+msgstr "Reset controls, graphics and environment settings?"
+
+msgid "MENU_RESET_OBJECTS_CONFIRM"
+msgstr "Reset all interactive objects at this school?"
+
+msgid "MENU_DELETE_CONFIRM"
+msgstr "Delete “{name}”?"
+
+msgid "MENU_ACTIVE"
+msgstr "Current"
+
+msgid "MENU_RELOAD"
+msgstr "Reload school"
+
+msgid "MENU_UNKNOWN"
+msgstr "N/A"
+
+msgid "MENU_OUTSIDE"
+msgstr "Outdoors"
+
+msgid "MENU_NONE"
+msgstr "None"
+
+msgid "MENU_OFF"
+msgstr "Off"
+
+msgid "MENU_ON"
+msgstr "On"
+
+msgid "MENU_AUTO"
+msgstr "Auto"
+
+msgid "MENU_DEFAULT"
+msgstr "Default"
+
+msgid "MENU_NAME"
+msgstr "Name"
+
+msgid "MENU_NEW"
+msgstr "New"
+
+msgid "MENU_SEARCH"
+msgstr "Search places and settings"
+
+msgid "MENU_RESULTS"
+msgstr "Search results"
+
+msgid "MENU_EMPTY"
+msgstr "No matching settings"
+
+msgid "MENU_LANGUAGE_NOTE"
+msgstr "Changes apply immediately and are saved for your next walk."
+
+msgid "MENU_BIND_HINT"
+msgstr "Select a key to rebind. Press Esc to cancel."
+
+msgid "MENU_DEBUG_HINT"
+msgstr "Open debug tools"
+
+msgid "INPUT_FORWARD"
+msgstr "Move forward"
+
+msgid "INPUT_BACKWARD"
+msgstr "Move backward"
+
+msgid "INPUT_LEFT"
+msgstr "Move left"
+
+msgid "INPUT_RIGHT"
+msgstr "Move right"
+
+msgid "INPUT_SPRINT"
+msgstr "Sprint"
+
+msgid "INPUT_JUMP"
+msgstr "Jump"
+
+msgid "INPUT_CROUCH"
+msgstr "Crouch"
+
+msgid "INPUT_INTERACT"
+msgstr "Interact"
+
+msgid "INPUT_FLASHLIGHT"
+msgstr "Flashlight"
+
+msgid "INPUT_PAUSE"
+msgstr "Pause"
+
+msgid "INPUT_DEBUG"
+msgstr "Debug tools"
+
+msgid "INPUT_FULLSCREEN"
+msgstr "Fullscreen"
+
+msgid "INPUT_SCREENSHOT"
+msgstr "Screenshot"
+
+msgid "INPUT_MOUSE"
+msgstr "Look around"
+
+msgid "INPUT_MOUSE_LEFT"
+msgstr "Left mouse"
+
+msgid "INPUT_MOUSE_RIGHT"
+msgstr "Right mouse"
+
+msgid "INPUT_MOUSE_WHEEL"
+msgstr "Mouse wheel"
+
+msgid "INPUT_UNBOUND"
+msgstr "Unbound"
+
+msgid "INPUT_SPEED_HINT"
+msgstr "Space to rise, C to descend. Scroll to change flight speed."
+
+msgid "ACTION_OPEN_DOOR"
+msgstr "Open door"
+
+msgid "ACTION_CLOSE_DOOR"
+msgstr "Close door"
+
+msgid "ACTION_CALL_ELEVATOR"
+msgstr "Call elevator"
+
+msgid "ACTION_CALL_UP"
+msgstr "Call elevator up"
+
+msgid "ACTION_CALL_DOWN"
+msgstr "Call elevator down"
+
+msgid "ACTION_SELECT_FLOOR"
+msgstr "Go to floor {floor}"
+
+msgid "ACTION_OPEN_ELEVATOR"
+msgstr "Open elevator doors"
+
+msgid "ACTION_CLOSE_ELEVATOR"
+msgstr "Close elevator doors"
+
+msgid "ACTION_PRESS"
+msgstr "Press button"
+
+msgid "ACTION_LIGHT_ON"
+msgstr "Turn lights on"
+
+msgid "ACTION_LIGHT_OFF"
+msgstr "Turn lights off"
+
+msgid "ACTION_OPEN_WINDOW"
+msgstr "Open window"
+
+msgid "ACTION_CLOSE_WINDOW"
+msgstr "Close window"
+
+msgid "ACTION_OPEN"
+msgstr "Open"
+
+msgid "ACTION_CLOSE"
+msgstr "Close"
+
+msgid "ACTION_INTERACT"
+msgstr "Interact"
+
+msgid "ACTION_OPEN_CURTAIN"
+msgstr "Open curtain"
+
+msgid "ACTION_CLOSE_CURTAIN"
+msgstr "Close curtain"
+
+msgid "ACTION_OPEN_DRAWER"
+msgstr "Open drawer"
+
+msgid "ACTION_CLOSE_DRAWER"
+msgstr "Close drawer"
+
+msgid "ACTION_OPEN_CABINET"
+msgstr "Open cabinet"
+
+msgid "ACTION_CLOSE_CABINET"
+msgstr "Close cabinet"
+
+msgid "LIFT_IDLE"
+msgstr "Idle"
+
+msgid "LIFT_CALL_RECEIVED"
+msgstr "Call received"
+
+msgid "LIFT_DOOR_OPENING"
+msgstr "Opening"
+
+msgid "LIFT_DOOR_OPEN"
+msgstr "Open"
+
+msgid "LIFT_DOOR_CLOSING"
+msgstr "Closing"
+
+msgid "LIFT_ACCELERATING"
+msgstr "Accelerating"
+
+msgid "LIFT_MOVING"
+msgstr "Moving"
+
+msgid "LIFT_DECELERATING"
+msgstr "Decelerating"
+
+msgid "LIFT_ARRIVED"
+msgstr "Arrived"
+
+msgid "LIFT_BLOCKED"
+msgstr "Doorway blocked"
+
+msgid "DOOR_OPEN"
+msgstr "Open"
+
+msgid "DOOR_CLOSED"
+msgstr "Closed"
+
+msgid "DOOR_OPENING"
+msgstr "Opening"
+
+msgid "DOOR_CLOSING"
+msgstr "Closing"
+
+msgid "DOOR_BLOCKED"
+msgstr "Blocked"
+
+msgid "MSG_LOAD_FAILED"
+msgstr "Could not load {school}. Please try again."
+
+msgid "MSG_SCREENSHOT"
+msgstr "Screenshot saved to {path}"
+
+msgid "MSG_SCREENSHOT_FAILED"
+msgstr "Could not save screenshot"
+
+msgid "MSG_SAFE"
+msgstr "Returned to a safe position"
+
+msgid "MSG_BLOCKED"
+msgstr "Something is in the way"
+
+msgid "MSG_UNSAFE"
+msgstr "There is no safe footing here"
+
+msgid "MSG_SAVED"
+msgstr "Saved"
+
+msgid "MSG_RESET"
+msgstr "Defaults restored"
+
+msgid "MSG_BOOKMARK_SAVED"
+msgstr "Saved position and view"
+
+msgid "MSG_CONFLICT"
+msgstr "That key is in use. Choose another."
+
+msgid "MSG_NO_TARGET"
+msgstr "No interactive objects nearby"
+
+msgid "MSG_REBIND"
+msgstr "Press a new key or Esc to cancel"
+
+msgid "MSG_REBOUND"
+msgstr "Key binding updated"
+
+msgid "MSG_COPIED"
+msgstr "Coordinates copied"
+
+msgid "MSG_FOCUS"
+msgstr "Click to resume your walk"
+
+msgid "MSG_LOADING"
+msgstr "Preparing campus"
+
+msgid "MSG_CANCELLED"
+msgstr "Cancelled"
+
+msgid "MSG_TELEPORTED"
+msgstr "Arrived"
+
+msgid "MSG_INVALID_COORDS"
+msgstr "Enter three valid coordinates"
+
+msgid "MSG_INVALID_NAME"
+msgstr "Enter a bookmark name"
+
+msgid "PLACE_GATE"
+msgstr "Front gate"
+
+msgid "PLACE_ENTRANCE"
+msgstr "Student entrance"
+
+msgid "PLACE_MAIN"
+msgstr "Main building"
+
+msgid "PLACE_CLASSROOM"
+msgstr "Classroom"
+
+msgid "PLACE_STAIRS"
+msgstr "Stairs"
+
+msgid "PLACE_ROOF"
+msgstr "Rooftop"
+
+msgid "PLACE_COURT"
+msgstr "Courtyard"
+
+msgid "PLACE_FIELD"
+msgstr "School grounds"
+
+msgid "PLACE_GYM"
+msgstr "Gymnasium"
+
+msgid "PLACE_HALL"
+msgstr "Assembly hall"
+
+msgid "PLACE_MUSIC"
+msgstr "Music room"
+
+msgid "PLACE_COUNCIL"
+msgstr "Student council"
+
+msgid "PLACE_ASTRONOMY"
+msgstr "Astronomy club"
+
+msgid "PLACE_GARDEN"
+msgstr "Garden"
+
+msgid "PLACE_GAZEBO"
+msgstr "Gazebo"
+
+msgid "PLACE_LIBRARY"
+msgstr "Library"
+
+msgid "PLACE_POOL"
+msgstr "Pool"
+
+msgid "PLACE_CORRIDOR"
+msgstr "Corridor"
+
+msgid "PLACE_CAFETERIA"
+msgstr "Cafeteria"
+
+msgid "PLACE_CLUB"
+msgstr "Club building"
+
+msgid "PLACE_LIFT"
+msgstr "Elevator lobby"
+
+msgid "PLACE_ARCADE"
+msgstr "Arcade"
+
+msgid "PLACE_FOUNTAIN"
+msgstr "Fountain"
+
+msgid "PLACE_STAGE"
+msgstr "Stage"
+
+msgid "PLACE_LOCKERS"
+msgstr "Shoe lockers"
+
+msgid "PLACE_TENNIS"
+msgstr "Tennis court"
+
+msgid "PLACE_TRACK"
+msgstr "Running track"
+
+msgid "PLACE_AUDITORIUM"
+msgstr "Auditorium"
+
+msgid "PLACE_ARCHERY"
+msgstr "Archery hall"
+
+msgid "PLACE_LAB"
+msgstr "Laboratory"
+
+msgid "PLACE_PRACTICE"
+msgstr "Rehearsal room"
+
+msgid "PLACE_BILLBOARD"
+msgstr "Notice board"
+
+msgid "PLACE_STREET"
+msgstr "Street"
+
+msgid "PLACE_BRIDGE"
+msgstr "Connecting walkway"
+
+msgid "PLACE_PAVILION"
+msgstr "Garden pavilion"
+
+msgid "PLACE_STUDENT_COUNCIL"
+msgstr "Student council"
+
+msgid "PLACE_ELEVATOR"
+msgstr "Elevator"
+
+msgid "PLACE_RECEPTION"
+msgstr "Entry hall"
+
+msgid "PLACE_ROOF_ACCESS"
+msgstr "Roof access"
+
+msgid "DEBUG_TITLE"
+msgstr "Debug tools"
+
+msgid "DEBUG_OVERVIEW"
+msgstr "Overview"
+
+msgid "DEBUG_SCHOOL"
+msgstr "School"
+
+msgid "DEBUG_TELEPORT"
+msgstr "Teleport"
+
+msgid "DEBUG_TIME"
+msgstr "Time"
+
+msgid "DEBUG_WEATHER"
+msgstr "Weather"
+
+msgid "DEBUG_LIGHTING"
+msgstr "Lighting"
+
+msgid "DEBUG_PLAYER"
+msgstr "Player"
+
+msgid "DEBUG_RENDERING"
+msgstr "Rendering"
+
+msgid "DEBUG_INTERACTION"
+msgstr "Interaction"
+
+msgid "DEBUG_INSPECTOR"
+msgstr "Inspector"
+
+msgid "DEBUG_PHOTO"
+msgstr "Photo"
+
+msgid "DEBUG_SIMULATION"
+msgstr "Simulate while debugging"
+
+msgid "STAT_VERSION"
+msgstr "Game version"
+
+msgid "STAT_GODOT"
+msgstr "Godot version"
+
+msgid "STAT_SCHOOL"
+msgstr "School"
+
+msgid "STAT_BUILDING"
+msgstr "Building"
+
+msgid "STAT_FLOOR"
+msgstr "Floor"
+
+msgid "STAT_ROOM"
+msgstr "Room"
+
+msgid "STAT_POSITION"
+msgstr "Position"
+
+msgid "STAT_CAMERA_POSITION"
+msgstr "Camera position"
+
+msgid "STAT_CAMERA_DIRECTION"
+msgstr "Camera direction"
+
+msgid "STAT_FOV"
+msgstr "Vertical FOV"
+
+msgid "STAT_HOUR"
+msgstr "Time"
+
+msgid "STAT_WEATHER"
+msgstr "Weather"
+
+msgid "STAT_FPS"
+msgstr "Frame rate"
+
+msgid "STAT_FRAME_MS"
+msgstr "Frame time"
+
+msgid "STAT_CPU_MS"
+msgstr "CPU time"
+
+msgid "STAT_GPU_MS"
+msgstr "GPU time"
+
+msgid "STAT_DRAW_CALLS"
+msgstr "Draw calls"
+
+msgid "STAT_OBJECTS"
+msgstr "Visible objects"
+
+msgid "STAT_TRIANGLES"
+msgstr "Triangles"
+
+msgid "STAT_NODES"
+msgstr "Nodes"
+
+msgid "STAT_RAM_MB"
+msgstr "Memory"
+
+msgid "STAT_VRAM_MB"
+msgstr "Video memory"
+
+msgid "STAT_RESOURCES"
+msgstr "Loaded resources"
+
+msgid "STAT_TARGET"
+msgstr "Target"
+
+msgid "STAT_ASSET_VERSION"
+msgstr "Asset version"
+
+msgid "STAT_BUILDINGS"
+msgstr "Buildings"
+
+msgid "STAT_LOAD_MS"
+msgstr "Load time"
+
+msgid "STAT_OBJECT_ID"
+msgstr "Object ID"
+
+msgid "STAT_OBJECT_BUILDING"
+msgstr "Building"
+
+msgid "STAT_DOOR_STATE"
+msgstr "Door state"
+
+msgid "STAT_LIFT_FLOOR"
+msgstr "Current floor"
+
+msgid "STAT_LIFT_TARGET"
+msgstr "Destination"
+
+msgid "STAT_LIFT_STATE"
+msgstr "Elevator state"
+
+msgid "STAT_LIFT_QUEUE"
+msgstr "Request queue"
+
+msgid "STAT_BUTTON_BINDING"
+msgstr "Button binding"
+
+msgid "GROUP_STATUS"
+msgstr "Status"
+
+msgid "GROUP_LOCATION"
+msgstr "Location"
+
+msgid "GROUP_PERFORMANCE"
+msgstr "Performance"
+
+msgid "GROUP_RESOURCES"
+msgstr "Resources"
+
+msgid "GROUP_CAMPUS"
+msgstr "Campus"
+
+msgid "GROUP_WAYPOINTS"
+msgstr "Places"
+
+msgid "GROUP_BOOKMARKS"
+msgstr "Bookmarks"
+
+msgid "GROUP_COORDINATES"
+msgstr "World coordinates"
+
+msgid "GROUP_TIME"
+msgstr "Time of day"
+
+msgid "GROUP_PRESETS"
+msgstr "Presets"
+
+msgid "GROUP_CYCLE"
+msgstr "Clock"
+
+msgid "GROUP_SUN"
+msgstr "Sun"
+
+msgid "GROUP_SKY"
+msgstr "Sky"
+
+msgid "GROUP_RAIN"
+msgstr "Rain"
+
+msgid "GROUP_WIND"
+msgstr "Wind"
+
+msgid "GROUP_GROUND"
+msgstr "Ground"
+
+msgid "GROUP_AMBIENT"
+msgstr "Ambient light"
+
+msgid "GROUP_LIGHTS"
+msgstr "Lights"
+
+msgid "GROUP_SHADOWS"
+msgstr "Shadows"
+
+msgid "GROUP_EFFECTS"
+msgstr "Effects"
+
+msgid "GROUP_MOVEMENT"
+msgstr "Movement"
+
+msgid "GROUP_PHYSICS"
+msgstr "Physics"
+
+msgid "GROUP_VIEW"
+msgstr "View"
+
+msgid "GROUP_BINDINGS"
+msgstr "Key bindings"
+
+msgid "GROUP_DISPLAY"
+msgstr "Display"
+
+msgid "GROUP_QUALITY"
+msgstr "Quality"
+
+msgid "GROUP_EDGES"
+msgstr "Anti-aliasing"
+
+msgid "GROUP_DETAILS"
+msgstr "Detail"
+
+msgid "GROUP_OBJECT"
+msgstr "Object"
+
+msgid "GROUP_LIFT"
+msgstr "Elevator"
+
+msgid "GROUP_ACTIONS"
+msgstr "Actions"
+
+msgid "GROUP_ANALYSIS"
+msgstr "View mode"
+
+msgid "GROUP_OVERLAYS"
+msgstr "Overlays"
+
+msgid "GROUP_CAMERA"
+msgstr "Camera"
+
+msgid "GROUP_LENS"
+msgstr "Lens"
+
+msgid "GROUP_CAPTURE"
+msgstr "Capture"
+
+msgid "GROUP_FREEZE"
+msgstr "Freeze"
+
+msgid "GROUP_INTERFACE"
+msgstr "Interface"
+
+msgid "GROUP_LANGUAGE"
+msgstr "Display language"
+
+msgid "GROUP_ABOUT"
+msgstr "About the game"
+
+msgid "COPY_COORDS"
+msgstr "Copy position"
+
+msgid "GO_BACK"
+msgstr "Previous place"
+
+msgid "GO_COORDS"
+msgstr "Go to position"
+
+msgid "BOOKMARK_NEW"
+msgstr "Save position and view"
+
+msgid "BOOKMARK_EMPTY"
+msgstr "No bookmarks yet"
+
+msgid "BOOKMARK_NAME"
+msgstr "Bookmark name"
+
+msgid "BOOKMARK_RENAME"
+msgstr "Rename"
+
+msgid "BOOKMARK_DELETE"
+msgstr "Delete"
+
+msgid "BOOKMARK_SAVE"
+msgstr "Save"
+
+msgid "BOOKMARK_VISIT"
+msgstr "Go"
+
+msgid "TIME_0"
+msgstr "Dawn"
+
+msgid "TIME_1"
+msgstr "Arrival"
+
+msgid "TIME_2"
+msgstr "Morning"
+
+msgid "TIME_3"
+msgstr "Noon"
+
+msgid "TIME_4"
+msgstr "Afternoon"
+
+msgid "TIME_5"
+msgstr "After class"
+
+msgid "TIME_6"
+msgstr "Sunset"
+
+msgid "TIME_7"
+msgstr "Twilight"
+
+msgid "TIME_8"
+msgstr "Night"
+
+msgid "TIME_9"
+msgstr "Midnight"
+
+msgid "TIME_HOUR"
+msgstr "Hour"
+
+msgid "TIME_MINUTE"
+msgstr "Minute"
+
+msgid "TIME_SET"
+msgstr "Set time"
+
+msgid "RESET_TIME"
+msgstr "Reset time"
+
+msgid "RESET_WEATHER"
+msgstr "Reset weather"
+
+msgid "RESET_LIGHTING"
+msgstr "Reset lighting"
+
+msgid "RESET_KEYS"
+msgstr "Reset key bindings"
+
+msgid "SET_HOUR"
+msgstr "Current time"
+
+msgid "SET_AUTO_TIME"
+msgstr "Advance time"
+
+msgid "SET_TIME_SCALE"
+msgstr "Time scale"
+
+msgid "SET_SEASON"
+msgstr "Season"
+
+msgid "SEASON_0"
+msgstr "Spring"
+
+msgid "SEASON_1"
+msgstr "Summer"
+
+msgid "SEASON_2"
+msgstr "Autumn"
+
+msgid "SEASON_3"
+msgstr "Winter"
+
+msgid "SET_SUN_MANUAL"
+msgstr "Manual sun position"
+
+msgid "SET_SUN_AZIMUTH"
+msgstr "Azimuth"
+
+msgid "SET_SUN_ELEVATION"
+msgstr "Elevation"
+
+msgid "SET_SUN_ENERGY"
+msgstr "Sun energy"
+
+msgid "SET_WEATHER"
+msgstr "Weather"
+
+msgid "WEATHER_0"
+msgstr "Clear"
+
+msgid "WEATHER_1"
+msgstr "Cloudy"
+
+msgid "WEATHER_2"
+msgstr "Overcast"
+
+msgid "WEATHER_3"
+msgstr "Light rain"
+
+msgid "WEATHER_4"
+msgstr "Rain"
+
+msgid "WEATHER_5"
+msgstr "Heavy rain"
+
+msgid "WEATHER_6"
+msgstr "After rain"
+
+msgid "WEATHER_7"
+msgstr "Fog"
+
+msgid "SET_CLOUD"
+msgstr "Cloud cover"
+
+msgid "SET_RAIN"
+msgstr "Rain intensity"
+
+msgid "SET_RAIN_SPEED"
+msgstr "Fall speed"
+
+msgid "SET_WIND_DIRECTION"
+msgstr "Wind direction"
+
+msgid "SET_WIND_SPEED"
+msgstr "Wind speed"
+
+msgid "SET_FOG_DENSITY"
+msgstr "Fog density"
+
+msgid "SET_WETNESS"
+msgstr "Wetness"
+
+msgid "SET_PUDDLES"
+msgstr "Puddles"
+
+msgid "SET_RAIN_GLASS"
+msgstr "Raindrops on glass"
+
+msgid "SET_TRANSITION"
+msgstr "Transition time"
+
+msgid "SET_SUN_ENABLED"
+msgstr "Sunlight"
+
+msgid "SET_SUN_COLOR"
+msgstr "Sun tint"
+
+msgid "SET_AMBIENT_COLOR"
+msgstr "Ambient tint"
+
+msgid "SET_AMBIENT_ENERGY"
+msgstr "Ambient energy"
+
+msgid "SET_EXPOSURE"
+msgstr "Exposure"
+
+msgid "SET_TEMPERATURE"
+msgstr "Temperature"
+
+msgid "SET_SKY_BRIGHTNESS"
+msgstr "Sky brightness"
+
+msgid "SET_INDOOR_LIGHTS"
+msgstr "Indoor lights"
+
+msgid "LIGHT_MODE_0"
+msgstr "Automatic"
+
+msgid "LIGHT_MODE_1"
+msgstr "All on"
+
+msgid "LIGHT_MODE_2"
+msgstr "All off"
+
+msgid "LIGHT_MODE_3"
+msgstr "By building"
+
+msgid "LIGHT_MODE_4"
+msgstr "By room"
+
+msgid "SET_STREET_LIGHTS"
+msgstr "Path lights"
+
+msgid "SET_WINDOWS_GLOW"
+msgstr "Window glow"
+
+msgid "SET_SHADOWS"
+msgstr "Shadows"
+
+msgid "SET_SHADOW_DISTANCE"
+msgstr "Shadow distance"
+
+msgid "SET_SHADOW_BIAS"
+msgstr "Shadow bias"
+
+msgid "SET_INDIRECT"
+msgstr "Indirect light"
+
+msgid "SET_REFLECTION_PROBE"
+msgstr "Reflection probe"
+
+msgid "SET_SSAO"
+msgstr "Ambient occlusion · SSAO"
+
+msgid "SET_SSIL"
+msgstr "Indirect light · SSIL"
+
+msgid "SET_SSR"
+msgstr "Screen reflections · SSR"
+
+msgid "SET_FOG"
+msgstr "Fog"
+
+msgid "SET_GLOW"
+msgstr "Glow"
+
+msgid "SET_TONEMAP"
+msgstr "Tone mapping"
+
+msgid "TONEMAP_0"
+msgstr "Linear"
+
+msgid "TONEMAP_1"
+msgstr "Reinhard"
+
+msgid "TONEMAP_2"
+msgstr "Filmic"
+
+msgid "TONEMAP_3"
+msgstr "ACES"
+
+msgid "TONEMAP_4"
+msgstr "AgX"
+
+msgid "COLOR_RED"
+msgstr "Red"
+
+msgid "COLOR_GREEN"
+msgstr "Green"
+
+msgid "COLOR_BLUE"
+msgstr "Blue"
+
+msgid "SET_PLAYER_MODE"
+msgstr "Movement mode"
+
+msgid "MODE_0"
+msgstr "Walk"
+
+msgid "MODE_1"
+msgstr "Fly"
+
+msgid "MODE_2"
+msgstr "Noclip"
+
+msgid "SET_WALK_SPEED"
+msgstr "Walk speed"
+
+msgid "SET_SPRINT_SPEED"
+msgstr "Sprint speed"
+
+msgid "SET_CROUCH_SPEED"
+msgstr "Crouch speed"
+
+msgid "SET_FLY_SPEED"
+msgstr "Flight speed"
+
+msgid "SET_GRAVITY"
+msgstr "Gravity"
+
+msgid "SET_JUMP_HEIGHT"
+msgstr "Jump height"
+
+msgid "SET_EYE_HEIGHT"
+msgstr "Eye height"
+
+msgid "SET_FOV"
+msgstr "Vertical FOV"
+
+msgid "SET_SENSITIVITY"
+msgstr "Mouse sensitivity"
+
+msgid "SET_STEP_HEIGHT"
+msgstr "Step height"
+
+msgid "SET_BODY_HEIGHT"
+msgstr "Player height"
+
+msgid "SET_BODY_RADIUS"
+msgstr "Body radius"
+
+msgid "SET_HEAD_BOB"
+msgstr "Head bob"
+
+msgid "SET_INVERT_Y"
+msgstr "Invert Y axis"
+
+msgid "SET_SPRINT_TOGGLE"
+msgstr "Toggle sprint"
+
+msgid "SET_CROUCH_TOGGLE"
+msgstr "Toggle crouch"
+
+msgid "SET_FREEZE_PLAYER"
+msgstr "Freeze player"
+
+msgid "CMD_ZERO_VELOCITY"
+msgstr "Stop movement"
+
+msgid "CMD_SAFE"
+msgstr "Safe position"
+
+msgid "SET_QUALITY"
+msgstr "Preset"
+
+msgid "QUALITY_0"
+msgstr "Low"
+
+msgid "QUALITY_1"
+msgstr "Medium"
+
+msgid "QUALITY_2"
+msgstr "High"
+
+msgid "QUALITY_3"
+msgstr "Ultra"
+
+msgid "QUALITY_4"
+msgstr "Custom"
+
+msgid "SET_RESOLUTION"
+msgstr "Resolution"
+
+msgid "SET_FULLSCREEN"
+msgstr "Fullscreen"
+
+msgid "SET_VSYNC"
+msgstr "VSync"
+
+msgid "SET_FPS_LIMIT"
+msgstr "Frame limit"
+
+msgid "SET_RENDER_SCALE"
+msgstr "Render scale"
+
+msgid "SET_MSAA"
+msgstr "Multisampling · MSAA"
+
+msgid "SET_TAA"
+msgstr "Temporal AA · TAA"
+
+msgid "SET_FSR"
+msgstr "Upscaling · FSR"
+
+msgid "SET_FXAA"
+msgstr "Fast AA · FXAA"
+
+msgid "SET_SHADOW_QUALITY"
+msgstr "Shadow quality"
+
+msgid "SET_TEXTURE_FILTER"
+msgstr "Texture filter"
+
+msgid "FILTER_0"
+msgstr "Nearest"
+
+msgid "FILTER_1"
+msgstr "Linear"
+
+msgid "FILTER_2"
+msgstr "Anisotropic"
+
+msgid "SET_ANISOTROPY"
+msgstr "Anisotropy"
+
+msgid "SET_LOD_BIAS"
+msgstr "LOD bias"
+
+msgid "SET_OCCLUSION"
+msgstr "Occlusion culling"
+
+msgid "SET_VEGETATION"
+msgstr "Vegetation density"
+
+msgid "SET_VIEW_DISTANCE"
+msgstr "View distance"
+
+msgid "SET_GLASS_QUALITY"
+msgstr "Glass quality"
+
+msgid "SET_WATER_QUALITY"
+msgstr "Water reflections"
+
+msgid "SET_POSTPROCESS"
+msgstr "Post-processing"
+
+msgid "SET_SHADER_QUALITY"
+msgstr "Shader quality"
+
+msgid "SET_UI_SCALE"
+msgstr "UI scale"
+
+msgid "FPS_NONE"
+msgstr "Unlimited"
+
+msgid "FPS_FORMAT"
+msgstr "{value} fps"
+
+msgid "RESTART_NEEDED"
+msgstr "Applies after restart"
+
+msgid "CMD_OPEN_NEARBY"
+msgstr "Open nearby doors"
+
+msgid "CMD_CLOSE_NEARBY"
+msgstr "Close nearby doors"
+
+msgid "CMD_RESET_NEARBY"
+msgstr "Reset nearby objects"
+
+msgid "CMD_RESET_INTERACTIONS"
+msgstr "Reset school objects"
+
+msgid "SET_SHOW_INTERACTIONS"
+msgstr "Interaction zones"
+
+msgid "SET_SHOW_COLLISIONS"
+msgstr "Collision shapes"
+
+msgid "SET_INSPECTOR"
+msgstr "Scene display"
+
+msgid "INSPECT_0"
+msgstr "Normal"
+
+msgid "INSPECT_1"
+msgstr "Wireframe"
+
+msgid "INSPECT_2"
+msgstr "Unshaded"
+
+msgid "INSPECT_3"
+msgstr "Normals"
+
+msgid "INSPECT_4"
+msgstr "Depth"
+
+msgid "INSPECT_5"
+msgstr "Material ID"
+
+msgid "INSPECT_6"
+msgstr "UV coordinates"
+
+msgid "INSPECT_7"
+msgstr "Collision"
+
+msgid "INSPECT_8"
+msgstr "Interactables"
+
+msgid "INSPECT_9"
+msgstr "Building zones"
+
+msgid "INSPECT_10"
+msgstr "Bounds"
+
+msgid "INSPECT_11"
+msgstr "LOD levels"
+
+msgid "INSPECT_12"
+msgstr "Transparency"
+
+msgid "INSPECT_13"
+msgstr "Light sources"
+
+msgid "INSPECT_14"
+msgstr "Reflection probes"
+
+msgid "INSPECT_15"
+msgstr "GI coverage"
+
+msgid "SET_FREE_CAMERA"
+msgstr "Free camera"
+
+msgid "SET_HUD"
+msgstr "Reticle and notices"
+
+msgid "SET_PROMPTS"
+msgstr "Interaction prompts"
+
+msgid "SET_GRID"
+msgstr "Rule of thirds"
+
+msgid "SET_DOF"
+msgstr "Depth of field"
+
+msgid "SET_FOCUS_DISTANCE"
+msgstr "Focus distance"
+
+msgid "SET_FREEZE_TIME"
+msgstr "Freeze time"
+
+msgid "SET_FREEZE_WEATHER"
+msgstr "Freeze weather"
+
+msgid "STAT_FOCAL"
+msgstr "Focal length"
+
+msgid "CMD_SCREENSHOT"
+msgstr "Clean screenshot"
+
+msgid "CMD_SCREENSHOT_HIRES"
+msgstr "High-resolution PNG"
+
+msgid "CMD_CAMERA_BOOKMARK"
+msgstr "Save camera view"
+
+msgid "CMD_CAMERA_BOOKMARKS"
+msgstr "View saved cameras"
+
+msgid "CAMERA_DIST"
+msgstr "{value} m"
+
+msgid "TIME_LABEL"
+msgstr "{h}∶{m}"
+
+msgid "TONEMAP_5"
+msgstr "Khronos PBR Neutral"
+
+msgid "SET_BUILDING_LIGHTS"
+msgstr "This building"
+
+msgid "SET_ROOM_LIGHTS"
+msgstr "This room"
+
+msgid "LIGHTING_NOTE"
+msgstr "Individual switches take priority, followed by room, building and campus settings."
+
+msgid "SUN_AUTO_NOTE"
+msgstr "Enable manual position to set the sun’s azimuth and elevation."
+
+msgid "TELEPORT_NOTE"
+msgstr "Enter Godot world coordinates in metres, with Y pointing up."
+
+msgid "INPUT_HINT_FLIGHT"
+msgstr "{up} to rise, {down} to descend. Scroll to change flight speed."
+
+msgid "MSG_INVALID_TIME"
+msgstr "Enter hours from 0 to 23 and minutes from 0 to 59."
+
+msgid "EDIT_VALUE"
+msgstr "Set {label}"
+
+msgid "VALUE_RANGE"
+msgstr "{label} · {min} to {max}"
+
+msgid "MSG_INVALID_VALUE"
+msgstr "Enter a number in the displayed range."
+
+msgid "SEARCH_PLACES"
+msgstr "Use Ctrl + F to find a place, room or bookmark."
+
+msgid "SET_SPRINT_MULTIPLIER"
+msgstr "Sprint multiplier"
+
+msgid "PLACE_WITH_CODE"
+msgstr "{place} · {code}"
+
+msgid "KEY_HINT"
+msgstr "{action}   {key}"

@@ -1,0 +1,1377 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "APP_TITLE"
+msgstr "バンドリ散歩"
+
+msgid "SCHOOL_HANASAKIGAWA"
+msgstr "花咲川女子学園"
+
+msgid "SCHOOL_HANEOKA"
+msgstr "羽丘女子学園"
+
+msgid "SCHOOL_TSUKINOMORI"
+msgstr "月ノ森女子学園"
+
+msgid "SHORT_HANASAKIGAWA"
+msgstr "花咲川"
+
+msgid "SHORT_HANEOKA"
+msgstr "羽丘"
+
+msgid "SHORT_TSUKINOMORI"
+msgstr "月ノ森"
+
+msgid "LOAD_TITLE"
+msgstr "キャンパスへ"
+
+msgid "LOAD_PROGRESS"
+msgstr "読み込み中"
+
+msgid "LOAD_READY"
+msgstr "準備完了"
+
+msgid "MENU_PAUSED"
+msgstr "一時停止中"
+
+msgid "MENU_RESUME"
+msgstr "散歩を続ける"
+
+msgid "MENU_SCHOOL"
+msgstr "学校を変える"
+
+msgid "MENU_GATE"
+msgstr "正門に戻る"
+
+msgid "MENU_RENDERING"
+msgstr "グラフィック設定"
+
+msgid "MENU_CONTROLS"
+msgstr "操作設定"
+
+msgid "MENU_LANGUAGE"
+msgstr "言語"
+
+msgid "MENU_RESET"
+msgstr "設定を初期化"
+
+msgid "MENU_ABOUT"
+msgstr "この作品について"
+
+msgid "MENU_QUIT"
+msgstr "ゲームを終了"
+
+msgid "ABOUT_BODY"
+msgstr "三つの学校を自分のペースで歩いてみませんか。正門から廊下や中庭、階段をたどり、お気に入りの教室を探しましょう。"
+
+msgid "ABOUT_NOTE"
+msgstr "非公式のファン作品です。校内の配置には映像からの推定と独自の創作を含みます。"
+
+msgid "ABOUT_LICENSE"
+msgstr "表示フォント"
+
+msgid "ABOUT_CREDITS"
+msgstr "フォントのライセンスは同梱されています。"
+
+msgid "MENU_BACK"
+msgstr "戻る"
+
+msgid "MENU_CLOSE"
+msgstr "閉じる"
+
+msgid "MENU_CANCEL"
+msgstr "キャンセル"
+
+msgid "MENU_CONFIRM"
+msgstr "決定"
+
+msgid "MENU_APPLY"
+msgstr "適用"
+
+msgid "MENU_YES"
+msgstr "はい"
+
+msgid "MENU_NO"
+msgstr "いいえ"
+
+msgid "MENU_QUIT_CONFIRM"
+msgstr "散歩を終わりますか？"
+
+msgid "MENU_RESET_CONFIRM"
+msgstr "操作・画面・環境の設定を初期値に戻しますか？"
+
+msgid "MENU_RESET_OBJECTS_CONFIRM"
+msgstr "この学校の操作できる物をすべて初期状態に戻しますか？"
+
+msgid "MENU_DELETE_CONFIRM"
+msgstr "「{name}」を削除しますか？"
+
+msgid "MENU_ACTIVE"
+msgstr "現在"
+
+msgid "MENU_RELOAD"
+msgstr "学校を再読み込み"
+
+msgid "MENU_UNKNOWN"
+msgstr "N/A"
+
+msgid "MENU_OUTSIDE"
+msgstr "屋外"
+
+msgid "MENU_NONE"
+msgstr "なし"
+
+msgid "MENU_OFF"
+msgstr "オフ"
+
+msgid "MENU_ON"
+msgstr "オン"
+
+msgid "MENU_AUTO"
+msgstr "自動"
+
+msgid "MENU_DEFAULT"
+msgstr "標準"
+
+msgid "MENU_NAME"
+msgstr "名前"
+
+msgid "MENU_NEW"
+msgstr "新規"
+
+msgid "MENU_SEARCH"
+msgstr "場所・設定を検索"
+
+msgid "MENU_RESULTS"
+msgstr "検索結果"
+
+msgid "MENU_EMPTY"
+msgstr "一致する設定はありません"
+
+msgid "MENU_LANGUAGE_NOTE"
+msgstr "すぐに反映され、次回の起動時にも適用されます。"
+
+msgid "MENU_BIND_HINT"
+msgstr "変更するキーを選択してください。Esc でキャンセルできます。"
+
+msgid "MENU_DEBUG_HINT"
+msgstr "デバッグを開く"
+
+msgid "INPUT_FORWARD"
+msgstr "前進"
+
+msgid "INPUT_BACKWARD"
+msgstr "後退"
+
+msgid "INPUT_LEFT"
+msgstr "左に移動"
+
+msgid "INPUT_RIGHT"
+msgstr "右に移動"
+
+msgid "INPUT_SPRINT"
+msgstr "ダッシュ"
+
+msgid "INPUT_JUMP"
+msgstr "ジャンプ"
+
+msgid "INPUT_CROUCH"
+msgstr "しゃがむ"
+
+msgid "INPUT_INTERACT"
+msgstr "調べる・操作"
+
+msgid "INPUT_FLASHLIGHT"
+msgstr "懐中電灯"
+
+msgid "INPUT_PAUSE"
+msgstr "一時停止"
+
+msgid "INPUT_DEBUG"
+msgstr "デバッグ"
+
+msgid "INPUT_FULLSCREEN"
+msgstr "全画面"
+
+msgid "INPUT_SCREENSHOT"
+msgstr "スクリーンショット"
+
+msgid "INPUT_MOUSE"
+msgstr "視点操作"
+
+msgid "INPUT_MOUSE_LEFT"
+msgstr "マウス左ボタン"
+
+msgid "INPUT_MOUSE_RIGHT"
+msgstr "マウス右ボタン"
+
+msgid "INPUT_MOUSE_WHEEL"
+msgstr "ホイール"
+
+msgid "INPUT_UNBOUND"
+msgstr "未割り当て"
+
+msgid "INPUT_SPEED_HINT"
+msgstr "スペースで上昇、C で下降。ホイールで飛行速度を調整。"
+
+msgid "ACTION_OPEN_DOOR"
+msgstr "ドアを開ける"
+
+msgid "ACTION_CLOSE_DOOR"
+msgstr "ドアを閉める"
+
+msgid "ACTION_CALL_ELEVATOR"
+msgstr "エレベーターを呼ぶ"
+
+msgid "ACTION_CALL_UP"
+msgstr "上りを呼ぶ"
+
+msgid "ACTION_CALL_DOWN"
+msgstr "下りを呼ぶ"
+
+msgid "ACTION_SELECT_FLOOR"
+msgstr "{floor} 階へ行く"
+
+msgid "ACTION_OPEN_ELEVATOR"
+msgstr "扉を開ける"
+
+msgid "ACTION_CLOSE_ELEVATOR"
+msgstr "扉を閉める"
+
+msgid "ACTION_PRESS"
+msgstr "ボタンを押す"
+
+msgid "ACTION_LIGHT_ON"
+msgstr "照明をつける"
+
+msgid "ACTION_LIGHT_OFF"
+msgstr "照明を消す"
+
+msgid "ACTION_OPEN_WINDOW"
+msgstr "窓を開ける"
+
+msgid "ACTION_CLOSE_WINDOW"
+msgstr "窓を閉める"
+
+msgid "ACTION_OPEN"
+msgstr "開ける"
+
+msgid "ACTION_CLOSE"
+msgstr "閉める"
+
+msgid "ACTION_INTERACT"
+msgstr "操作する"
+
+msgid "ACTION_OPEN_CURTAIN"
+msgstr "カーテンを開ける"
+
+msgid "ACTION_CLOSE_CURTAIN"
+msgstr "カーテンを閉める"
+
+msgid "ACTION_OPEN_DRAWER"
+msgstr "引き出しを開ける"
+
+msgid "ACTION_CLOSE_DRAWER"
+msgstr "引き出しを閉める"
+
+msgid "ACTION_OPEN_CABINET"
+msgstr "戸棚を開ける"
+
+msgid "ACTION_CLOSE_CABINET"
+msgstr "戸棚を閉める"
+
+msgid "LIFT_IDLE"
+msgstr "待機中"
+
+msgid "LIFT_CALL_RECEIVED"
+msgstr "呼び出し受付"
+
+msgid "LIFT_DOOR_OPENING"
+msgstr "開扉中"
+
+msgid "LIFT_DOOR_OPEN"
+msgstr "扉が開いています"
+
+msgid "LIFT_DOOR_CLOSING"
+msgstr "閉扉中"
+
+msgid "LIFT_ACCELERATING"
+msgstr "加速中"
+
+msgid "LIFT_MOVING"
+msgstr "運転中"
+
+msgid "LIFT_DECELERATING"
+msgstr "減速中"
+
+msgid "LIFT_ARRIVED"
+msgstr "到着"
+
+msgid "LIFT_BLOCKED"
+msgstr "障害物を検知"
+
+msgid "DOOR_OPEN"
+msgstr "開いています"
+
+msgid "DOOR_CLOSED"
+msgstr "閉まっています"
+
+msgid "DOOR_OPENING"
+msgstr "開いています"
+
+msgid "DOOR_CLOSING"
+msgstr "閉じています"
+
+msgid "DOOR_BLOCKED"
+msgstr "障害物あり"
+
+msgid "MSG_LOAD_FAILED"
+msgstr "{school}を読み込めません。もう一度お試しください。"
+
+msgid "MSG_SCREENSHOT"
+msgstr "{path} に保存しました"
+
+msgid "MSG_SCREENSHOT_FAILED"
+msgstr "画像を保存できませんでした"
+
+msgid "MSG_SAFE"
+msgstr "安全な位置に戻りました"
+
+msgid "MSG_BLOCKED"
+msgstr "障害物があります"
+
+msgid "MSG_UNSAFE"
+msgstr "ここには立てるスペースがありません"
+
+msgid "MSG_SAVED"
+msgstr "保存しました"
+
+msgid "MSG_RESET"
+msgstr "設定を初期化しました"
+
+msgid "MSG_BOOKMARK_SAVED"
+msgstr "現在地と視点を保存しました"
+
+msgid "MSG_CONFLICT"
+msgstr "すでに割り当てられたキーです。別のキーを選んでください。"
+
+msgid "MSG_NO_TARGET"
+msgstr "近くに操作できる物がありません"
+
+msgid "MSG_REBIND"
+msgstr "新しいキーを押してください。Esc でキャンセル"
+
+msgid "MSG_REBOUND"
+msgstr "キー設定を更新しました"
+
+msgid "MSG_COPIED"
+msgstr "座標をコピーしました"
+
+msgid "MSG_FOCUS"
+msgstr "クリックして散歩を続ける"
+
+msgid "MSG_LOADING"
+msgstr "校内を準備中"
+
+msgid "MSG_CANCELLED"
+msgstr "キャンセルしました"
+
+msgid "MSG_TELEPORTED"
+msgstr "目的地に着きました"
+
+msgid "MSG_INVALID_COORDS"
+msgstr "有効な座標を三つ入力してください"
+
+msgid "MSG_INVALID_NAME"
+msgstr "名前を入力してください"
+
+msgid "PLACE_GATE"
+msgstr "正門"
+
+msgid "PLACE_ENTRANCE"
+msgstr "昇降口"
+
+msgid "PLACE_MAIN"
+msgstr "本校舎"
+
+msgid "PLACE_CLASSROOM"
+msgstr "教室"
+
+msgid "PLACE_STAIRS"
+msgstr "階段"
+
+msgid "PLACE_ROOF"
+msgstr "屋上"
+
+msgid "PLACE_COURT"
+msgstr "中庭"
+
+msgid "PLACE_FIELD"
+msgstr "校庭"
+
+msgid "PLACE_GYM"
+msgstr "体育館"
+
+msgid "PLACE_HALL"
+msgstr "講堂"
+
+msgid "PLACE_MUSIC"
+msgstr "音楽室"
+
+msgid "PLACE_COUNCIL"
+msgstr "生徒会室"
+
+msgid "PLACE_ASTRONOMY"
+msgstr "天文部室"
+
+msgid "PLACE_GARDEN"
+msgstr "庭園"
+
+msgid "PLACE_GAZEBO"
+msgstr "あずまや"
+
+msgid "PLACE_LIBRARY"
+msgstr "図書館"
+
+msgid "PLACE_POOL"
+msgstr "プール"
+
+msgid "PLACE_CORRIDOR"
+msgstr "廊下"
+
+msgid "PLACE_CAFETERIA"
+msgstr "食堂"
+
+msgid "PLACE_CLUB"
+msgstr "部室棟"
+
+msgid "PLACE_LIFT"
+msgstr "エレベーターホール"
+
+msgid "PLACE_ARCADE"
+msgstr "アーケード"
+
+msgid "PLACE_FOUNTAIN"
+msgstr "噴水"
+
+msgid "PLACE_STAGE"
+msgstr "舞台"
+
+msgid "PLACE_LOCKERS"
+msgstr "下駄箱"
+
+msgid "PLACE_TENNIS"
+msgstr "テニスコート"
+
+msgid "PLACE_TRACK"
+msgstr "トラック"
+
+msgid "PLACE_AUDITORIUM"
+msgstr "講堂"
+
+msgid "PLACE_ARCHERY"
+msgstr "弓道場"
+
+msgid "PLACE_LAB"
+msgstr "実験室"
+
+msgid "PLACE_PRACTICE"
+msgstr "合奏室"
+
+msgid "PLACE_BILLBOARD"
+msgstr "掲示板"
+
+msgid "PLACE_STREET"
+msgstr "通学路"
+
+msgid "PLACE_BRIDGE"
+msgstr "渡り廊下"
+
+msgid "PLACE_PAVILION"
+msgstr "庭園のあずまや"
+
+msgid "PLACE_STUDENT_COUNCIL"
+msgstr "生徒会室"
+
+msgid "PLACE_ELEVATOR"
+msgstr "エレベーター"
+
+msgid "PLACE_RECEPTION"
+msgstr "玄関ホール"
+
+msgid "PLACE_ROOF_ACCESS"
+msgstr "屋上入口"
+
+msgid "DEBUG_TITLE"
+msgstr "デバッグ"
+
+msgid "DEBUG_OVERVIEW"
+msgstr "概要"
+
+msgid "DEBUG_SCHOOL"
+msgstr "学校"
+
+msgid "DEBUG_TELEPORT"
+msgstr "移動"
+
+msgid "DEBUG_TIME"
+msgstr "時刻"
+
+msgid "DEBUG_WEATHER"
+msgstr "天気"
+
+msgid "DEBUG_LIGHTING"
+msgstr "照明"
+
+msgid "DEBUG_PLAYER"
+msgstr "プレイヤー"
+
+msgid "DEBUG_RENDERING"
+msgstr "描画"
+
+msgid "DEBUG_INTERACTION"
+msgstr "操作対象"
+
+msgid "DEBUG_INSPECTOR"
+msgstr "シーン解析"
+
+msgid "DEBUG_PHOTO"
+msgstr "撮影"
+
+msgid "DEBUG_SIMULATION"
+msgstr "デバッグ中も進行"
+
+msgid "STAT_VERSION"
+msgstr "ゲームのバージョン"
+
+msgid "STAT_GODOT"
+msgstr "エンジンのバージョン"
+
+msgid "STAT_SCHOOL"
+msgstr "学校"
+
+msgid "STAT_BUILDING"
+msgstr "建物"
+
+msgid "STAT_FLOOR"
+msgstr "階"
+
+msgid "STAT_ROOM"
+msgstr "部屋"
+
+msgid "STAT_POSITION"
+msgstr "プレイヤー座標"
+
+msgid "STAT_CAMERA_POSITION"
+msgstr "カメラ座標"
+
+msgid "STAT_CAMERA_DIRECTION"
+msgstr "カメラの向き"
+
+msgid "STAT_FOV"
+msgstr "垂直視野角"
+
+msgid "STAT_HOUR"
+msgstr "時刻"
+
+msgid "STAT_WEATHER"
+msgstr "天気"
+
+msgid "STAT_FPS"
+msgstr "フレームレート"
+
+msgid "STAT_FRAME_MS"
+msgstr "フレーム時間"
+
+msgid "STAT_CPU_MS"
+msgstr "CPU 時間"
+
+msgid "STAT_GPU_MS"
+msgstr "GPU 時間"
+
+msgid "STAT_DRAW_CALLS"
+msgstr "描画コール"
+
+msgid "STAT_OBJECTS"
+msgstr "表示オブジェクト"
+
+msgid "STAT_TRIANGLES"
+msgstr "三角形"
+
+msgid "STAT_NODES"
+msgstr "ノード"
+
+msgid "STAT_RAM_MB"
+msgstr "メモリ"
+
+msgid "STAT_VRAM_MB"
+msgstr "ビデオメモリ"
+
+msgid "STAT_RESOURCES"
+msgstr "読込済みリソース"
+
+msgid "STAT_TARGET"
+msgstr "照準の対象"
+
+msgid "STAT_ASSET_VERSION"
+msgstr "アセットの版"
+
+msgid "STAT_BUILDINGS"
+msgstr "建物一覧"
+
+msgid "STAT_LOAD_MS"
+msgstr "読込時間"
+
+msgid "STAT_OBJECT_ID"
+msgstr "オブジェクト ID"
+
+msgid "STAT_OBJECT_BUILDING"
+msgstr "所在建物"
+
+msgid "STAT_DOOR_STATE"
+msgstr "扉の状態"
+
+msgid "STAT_LIFT_FLOOR"
+msgstr "現在階"
+
+msgid "STAT_LIFT_TARGET"
+msgstr "目的階"
+
+msgid "STAT_LIFT_STATE"
+msgstr "運転状態"
+
+msgid "STAT_LIFT_QUEUE"
+msgstr "待機リスト"
+
+msgid "STAT_BUTTON_BINDING"
+msgstr "ボタンの接続先"
+
+msgid "GROUP_STATUS"
+msgstr "現在の状態"
+
+msgid "GROUP_LOCATION"
+msgstr "現在地"
+
+msgid "GROUP_PERFORMANCE"
+msgstr "パフォーマンス"
+
+msgid "GROUP_RESOURCES"
+msgstr "リソース"
+
+msgid "GROUP_CAMPUS"
+msgstr "キャンパス"
+
+msgid "GROUP_WAYPOINTS"
+msgstr "校内の場所"
+
+msgid "GROUP_BOOKMARKS"
+msgstr "ブックマーク"
+
+msgid "GROUP_COORDINATES"
+msgstr "ワールド座標"
+
+msgid "GROUP_TIME"
+msgstr "時刻"
+
+msgid "GROUP_PRESETS"
+msgstr "プリセット"
+
+msgid "GROUP_CYCLE"
+msgstr "時間の流れ"
+
+msgid "GROUP_SUN"
+msgstr "太陽"
+
+msgid "GROUP_SKY"
+msgstr "空"
+
+msgid "GROUP_RAIN"
+msgstr "雨"
+
+msgid "GROUP_WIND"
+msgstr "風"
+
+msgid "GROUP_GROUND"
+msgstr "地面"
+
+msgid "GROUP_AMBIENT"
+msgstr "環境光"
+
+msgid "GROUP_LIGHTS"
+msgstr "照明"
+
+msgid "GROUP_SHADOWS"
+msgstr "影"
+
+msgid "GROUP_EFFECTS"
+msgstr "エフェクト"
+
+msgid "GROUP_MOVEMENT"
+msgstr "移動"
+
+msgid "GROUP_PHYSICS"
+msgstr "物理"
+
+msgid "GROUP_VIEW"
+msgstr "視点"
+
+msgid "GROUP_BINDINGS"
+msgstr "キー設定"
+
+msgid "GROUP_DISPLAY"
+msgstr "画面"
+
+msgid "GROUP_QUALITY"
+msgstr "画質"
+
+msgid "GROUP_EDGES"
+msgstr "アンチエイリアス"
+
+msgid "GROUP_DETAILS"
+msgstr "ディテール"
+
+msgid "GROUP_OBJECT"
+msgstr "操作対象"
+
+msgid "GROUP_LIFT"
+msgstr "エレベーター"
+
+msgid "GROUP_ACTIONS"
+msgstr "操作"
+
+msgid "GROUP_ANALYSIS"
+msgstr "表示モード"
+
+msgid "GROUP_OVERLAYS"
+msgstr "オーバーレイ"
+
+msgid "GROUP_CAMERA"
+msgstr "カメラ"
+
+msgid "GROUP_LENS"
+msgstr "レンズ"
+
+msgid "GROUP_CAPTURE"
+msgstr "撮影"
+
+msgid "GROUP_FREEZE"
+msgstr "固定"
+
+msgid "GROUP_INTERFACE"
+msgstr "画面表示"
+
+msgid "GROUP_LANGUAGE"
+msgstr "表示言語"
+
+msgid "GROUP_ABOUT"
+msgstr "この作品について"
+
+msgid "COPY_COORDS"
+msgstr "座標をコピー"
+
+msgid "GO_BACK"
+msgstr "前の場所へ"
+
+msgid "GO_COORDS"
+msgstr "ここへ移動"
+
+msgid "BOOKMARK_NEW"
+msgstr "場所と視点を保存"
+
+msgid "BOOKMARK_EMPTY"
+msgstr "ブックマークはありません"
+
+msgid "BOOKMARK_NAME"
+msgstr "ブックマーク名"
+
+msgid "BOOKMARK_RENAME"
+msgstr "名前を変更"
+
+msgid "BOOKMARK_DELETE"
+msgstr "削除"
+
+msgid "BOOKMARK_SAVE"
+msgstr "保存"
+
+msgid "BOOKMARK_VISIT"
+msgstr "移動"
+
+msgid "TIME_0"
+msgstr "早朝"
+
+msgid "TIME_1"
+msgstr "登校"
+
+msgid "TIME_2"
+msgstr "午前"
+
+msgid "TIME_3"
+msgstr "正午"
+
+msgid "TIME_4"
+msgstr "午後"
+
+msgid "TIME_5"
+msgstr "放課後"
+
+msgid "TIME_6"
+msgstr "夕暮れ"
+
+msgid "TIME_7"
+msgstr "薄暮"
+
+msgid "TIME_8"
+msgstr "夜"
+
+msgid "TIME_9"
+msgstr "真夜中"
+
+msgid "TIME_HOUR"
+msgstr "時"
+
+msgid "TIME_MINUTE"
+msgstr "分"
+
+msgid "TIME_SET"
+msgstr "時刻を設定"
+
+msgid "RESET_TIME"
+msgstr "時刻をリセット"
+
+msgid "RESET_WEATHER"
+msgstr "天気をリセット"
+
+msgid "RESET_LIGHTING"
+msgstr "照明をリセット"
+
+msgid "RESET_KEYS"
+msgstr "キー設定をリセット"
+
+msgid "SET_HOUR"
+msgstr "現在時刻"
+
+msgid "SET_AUTO_TIME"
+msgstr "時間を進める"
+
+msgid "SET_TIME_SCALE"
+msgstr "時間倍率"
+
+msgid "SET_SEASON"
+msgstr "季節"
+
+msgid "SEASON_0"
+msgstr "春"
+
+msgid "SEASON_1"
+msgstr "夏"
+
+msgid "SEASON_2"
+msgstr "秋"
+
+msgid "SEASON_3"
+msgstr "冬"
+
+msgid "SET_SUN_MANUAL"
+msgstr "太陽の位置を手動設定"
+
+msgid "SET_SUN_AZIMUTH"
+msgstr "方位角"
+
+msgid "SET_SUN_ELEVATION"
+msgstr "高度角"
+
+msgid "SET_SUN_ENERGY"
+msgstr "太陽の強さ"
+
+msgid "SET_WEATHER"
+msgstr "天気"
+
+msgid "WEATHER_0"
+msgstr "快晴"
+
+msgid "WEATHER_1"
+msgstr "晴れ時々曇り"
+
+msgid "WEATHER_2"
+msgstr "曇り"
+
+msgid "WEATHER_3"
+msgstr "小雨"
+
+msgid "WEATHER_4"
+msgstr "雨"
+
+msgid "WEATHER_5"
+msgstr "大雨"
+
+msgid "WEATHER_6"
+msgstr "雨上がり"
+
+msgid "WEATHER_7"
+msgstr "霧"
+
+msgid "SET_CLOUD"
+msgstr "雲量"
+
+msgid "SET_RAIN"
+msgstr "雨の強さ"
+
+msgid "SET_RAIN_SPEED"
+msgstr "雨の速さ"
+
+msgid "SET_WIND_DIRECTION"
+msgstr "風向"
+
+msgid "SET_WIND_SPEED"
+msgstr "風速"
+
+msgid "SET_FOG_DENSITY"
+msgstr "霧の濃さ"
+
+msgid "SET_WETNESS"
+msgstr "地面の濡れ具合"
+
+msgid "SET_PUDDLES"
+msgstr "水たまりの量"
+
+msgid "SET_RAIN_GLASS"
+msgstr "ガラスの雨粒"
+
+msgid "SET_TRANSITION"
+msgstr "天気の移行時間"
+
+msgid "SET_SUN_ENABLED"
+msgstr "太陽光"
+
+msgid "SET_SUN_COLOR"
+msgstr "太陽の色"
+
+msgid "SET_AMBIENT_COLOR"
+msgstr "環境光の色"
+
+msgid "SET_AMBIENT_ENERGY"
+msgstr "環境光の強さ"
+
+msgid "SET_EXPOSURE"
+msgstr "露出"
+
+msgid "SET_TEMPERATURE"
+msgstr "色温度"
+
+msgid "SET_SKY_BRIGHTNESS"
+msgstr "空の明るさ"
+
+msgid "SET_INDOOR_LIGHTS"
+msgstr "室内照明"
+
+msgid "LIGHT_MODE_0"
+msgstr "自動"
+
+msgid "LIGHT_MODE_1"
+msgstr "すべて点灯"
+
+msgid "LIGHT_MODE_2"
+msgstr "すべて消灯"
+
+msgid "LIGHT_MODE_3"
+msgstr "建物ごと"
+
+msgid "LIGHT_MODE_4"
+msgstr "部屋ごと"
+
+msgid "SET_STREET_LIGHTS"
+msgstr "外灯"
+
+msgid "SET_WINDOWS_GLOW"
+msgstr "窓明かり"
+
+msgid "SET_SHADOWS"
+msgstr "影"
+
+msgid "SET_SHADOW_DISTANCE"
+msgstr "影の描画距離"
+
+msgid "SET_SHADOW_BIAS"
+msgstr "影のバイアス"
+
+msgid "SET_INDIRECT"
+msgstr "間接光"
+
+msgid "SET_REFLECTION_PROBE"
+msgstr "反射プローブ"
+
+msgid "SET_SSAO"
+msgstr "環境遮蔽 SSAO"
+
+msgid "SET_SSIL"
+msgstr "間接光 SSIL"
+
+msgid "SET_SSR"
+msgstr "画面空間反射 SSR"
+
+msgid "SET_FOG"
+msgstr "霧"
+
+msgid "SET_GLOW"
+msgstr "グロー"
+
+msgid "SET_TONEMAP"
+msgstr "トーンマッピング"
+
+msgid "TONEMAP_0"
+msgstr "リニア"
+
+msgid "TONEMAP_1"
+msgstr "Reinhard"
+
+msgid "TONEMAP_2"
+msgstr "Filmic"
+
+msgid "TONEMAP_3"
+msgstr "ACES"
+
+msgid "TONEMAP_4"
+msgstr "AgX"
+
+msgid "COLOR_RED"
+msgstr "赤"
+
+msgid "COLOR_GREEN"
+msgstr "緑"
+
+msgid "COLOR_BLUE"
+msgstr "青"
+
+msgid "SET_PLAYER_MODE"
+msgstr "移動モード"
+
+msgid "MODE_0"
+msgstr "徒歩"
+
+msgid "MODE_1"
+msgstr "飛行"
+
+msgid "MODE_2"
+msgstr "衝突なし"
+
+msgid "SET_WALK_SPEED"
+msgstr "歩く速さ"
+
+msgid "SET_SPRINT_SPEED"
+msgstr "走る速さ"
+
+msgid "SET_CROUCH_SPEED"
+msgstr "しゃがむ速さ"
+
+msgid "SET_FLY_SPEED"
+msgstr "飛行速度"
+
+msgid "SET_GRAVITY"
+msgstr "重力"
+
+msgid "SET_JUMP_HEIGHT"
+msgstr "ジャンプの高さ"
+
+msgid "SET_EYE_HEIGHT"
+msgstr "視点の高さ"
+
+msgid "SET_FOV"
+msgstr "垂直視野角"
+
+msgid "SET_SENSITIVITY"
+msgstr "マウス感度"
+
+msgid "SET_STEP_HEIGHT"
+msgstr "段差の上限"
+
+msgid "SET_BODY_HEIGHT"
+msgstr "プレイヤーの身長"
+
+msgid "SET_BODY_RADIUS"
+msgstr "衝突半径"
+
+msgid "SET_HEAD_BOB"
+msgstr "歩行時の揺れ"
+
+msgid "SET_INVERT_Y"
+msgstr "上下反転"
+
+msgid "SET_SPRINT_TOGGLE"
+msgstr "ダッシュ切り替え"
+
+msgid "SET_CROUCH_TOGGLE"
+msgstr "しゃがみ切り替え"
+
+msgid "SET_FREEZE_PLAYER"
+msgstr "プレイヤーを固定"
+
+msgid "CMD_ZERO_VELOCITY"
+msgstr "速度をリセット"
+
+msgid "CMD_SAFE"
+msgstr "安全な場所へ"
+
+msgid "SET_QUALITY"
+msgstr "画質プリセット"
+
+msgid "QUALITY_0"
+msgstr "低"
+
+msgid "QUALITY_1"
+msgstr "中"
+
+msgid "QUALITY_2"
+msgstr "高"
+
+msgid "QUALITY_3"
+msgstr "最高"
+
+msgid "QUALITY_4"
+msgstr "カスタム"
+
+msgid "SET_RESOLUTION"
+msgstr "解像度"
+
+msgid "SET_FULLSCREEN"
+msgstr "全画面"
+
+msgid "SET_VSYNC"
+msgstr "垂直同期"
+
+msgid "SET_FPS_LIMIT"
+msgstr "最大フレームレート"
+
+msgid "SET_RENDER_SCALE"
+msgstr "描画倍率"
+
+msgid "SET_MSAA"
+msgstr "マルチサンプル MSAA"
+
+msgid "SET_TAA"
+msgstr "時間アンチエイリアス TAA"
+
+msgid "SET_FSR"
+msgstr "超解像 FSR"
+
+msgid "SET_FXAA"
+msgstr "高速アンチエイリアス FXAA"
+
+msgid "SET_SHADOW_QUALITY"
+msgstr "影の品質"
+
+msgid "SET_TEXTURE_FILTER"
+msgstr "テクスチャフィルタ"
+
+msgid "FILTER_0"
+msgstr "ニアレスト"
+
+msgid "FILTER_1"
+msgstr "リニア"
+
+msgid "FILTER_2"
+msgstr "異方性"
+
+msgid "SET_ANISOTROPY"
+msgstr "異方性フィルタ"
+
+msgid "SET_LOD_BIAS"
+msgstr "LOD バイアス"
+
+msgid "SET_OCCLUSION"
+msgstr "オクルージョンカリング"
+
+msgid "SET_VEGETATION"
+msgstr "植生密度"
+
+msgid "SET_VIEW_DISTANCE"
+msgstr "描画距離"
+
+msgid "SET_GLASS_QUALITY"
+msgstr "ガラスの品質"
+
+msgid "SET_WATER_QUALITY"
+msgstr "水面反射の品質"
+
+msgid "SET_POSTPROCESS"
+msgstr "ポストプロセス"
+
+msgid "SET_SHADER_QUALITY"
+msgstr "シェーダーの品質"
+
+msgid "SET_UI_SCALE"
+msgstr "表示倍率"
+
+msgid "FPS_NONE"
+msgstr "無制限"
+
+msgid "FPS_FORMAT"
+msgstr "{value} fps"
+
+msgid "RESTART_NEEDED"
+msgstr "再起動後に適用"
+
+msgid "CMD_OPEN_NEARBY"
+msgstr "近くの扉を開く"
+
+msgid "CMD_CLOSE_NEARBY"
+msgstr "近くの扉を閉じる"
+
+msgid "CMD_RESET_NEARBY"
+msgstr "近くの物をリセット"
+
+msgid "CMD_RESET_INTERACTIONS"
+msgstr "校内の操作をリセット"
+
+msgid "SET_SHOW_INTERACTIONS"
+msgstr "操作範囲を表示"
+
+msgid "SET_SHOW_COLLISIONS"
+msgstr "当たり判定を表示"
+
+msgid "SET_INSPECTOR"
+msgstr "シーンの表示"
+
+msgid "INSPECT_0"
+msgstr "通常"
+
+msgid "INSPECT_1"
+msgstr "ワイヤーフレーム"
+
+msgid "INSPECT_2"
+msgstr "陰影なし"
+
+msgid "INSPECT_3"
+msgstr "法線"
+
+msgid "INSPECT_4"
+msgstr "深度"
+
+msgid "INSPECT_5"
+msgstr "マテリアル ID"
+
+msgid "INSPECT_6"
+msgstr "UV 座標"
+
+msgid "INSPECT_7"
+msgstr "当たり判定"
+
+msgid "INSPECT_8"
+msgstr "操作対象"
+
+msgid "INSPECT_9"
+msgstr "建物の区分"
+
+msgid "INSPECT_10"
+msgstr "境界ボックス"
+
+msgid "INSPECT_11"
+msgstr "LOD レベル"
+
+msgid "INSPECT_12"
+msgstr "透明オブジェクト"
+
+msgid "INSPECT_13"
+msgstr "光源"
+
+msgid "INSPECT_14"
+msgstr "反射プローブ"
+
+msgid "INSPECT_15"
+msgstr "間接光の範囲"
+
+msgid "SET_FREE_CAMERA"
+msgstr "フリーカメラ"
+
+msgid "SET_HUD"
+msgstr "照準と通知を表示"
+
+msgid "SET_PROMPTS"
+msgstr "操作ヒントを表示"
+
+msgid "SET_GRID"
+msgstr "三分割ガイド"
+
+msgid "SET_DOF"
+msgstr "被写界深度"
+
+msgid "SET_FOCUS_DISTANCE"
+msgstr "ピント距離"
+
+msgid "SET_FREEZE_TIME"
+msgstr "時刻を固定"
+
+msgid "SET_FREEZE_WEATHER"
+msgstr "天気を固定"
+
+msgid "STAT_FOCAL"
+msgstr "換算焦点距離"
+
+msgid "CMD_SCREENSHOT"
+msgstr "画面表示なしで撮影"
+
+msgid "CMD_SCREENSHOT_HIRES"
+msgstr "高解像度で撮影"
+
+msgid "CMD_CAMERA_BOOKMARK"
+msgstr "カメラを保存"
+
+msgid "CMD_CAMERA_BOOKMARKS"
+msgstr "保存した視点を見る"
+
+msgid "CAMERA_DIST"
+msgstr "{value} m"
+
+msgid "TIME_LABEL"
+msgstr "{h} 時 {m} 分"
+
+msgid "TONEMAP_5"
+msgstr "Khronos PBR Neutral"
+
+msgid "SET_BUILDING_LIGHTS"
+msgstr "現在の建物"
+
+msgid "SET_ROOM_LIGHTS"
+msgstr "現在の部屋"
+
+msgid "LIGHTING_NOTE"
+msgstr "個別のスイッチを優先し、次に部屋、建物、学校全体の順で適用します。"
+
+msgid "SUN_AUTO_NOTE"
+msgstr "手動設定をオンにすると方位角と高度角を変更できます。"
+
+msgid "TELEPORT_NOTE"
+msgstr "Godot のワールド座標をメートルで入力してください。上方向は Y 軸です。"
+
+msgid "INPUT_HINT_FLIGHT"
+msgstr "{up} で上昇、{down} で下降。ホイールで飛行速度を調整。"
+
+msgid "MSG_INVALID_TIME"
+msgstr "時は 0～23、分は 0～59 の範囲で入力してください。"
+
+msgid "EDIT_VALUE"
+msgstr "{label}を入力"
+
+msgid "VALUE_RANGE"
+msgstr "{label}　{min} ～ {max}"
+
+msgid "MSG_INVALID_VALUE"
+msgstr "範囲内の数値を入力してください。"
+
+msgid "SEARCH_PLACES"
+msgstr "Ctrl + F で場所、部屋番号、ブックマークを検索できます。"
+
+msgid "SET_SPRINT_MULTIPLIER"
+msgstr "ダッシュ倍率"
+
+msgid "PLACE_WITH_CODE"
+msgstr "{place} · {code}"
+
+msgid "KEY_HINT"
+msgstr "{action}   {key}"

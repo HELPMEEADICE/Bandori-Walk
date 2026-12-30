@@ -1,0 +1,115 @@
+uniform sampler2D roof_map : hint_default_black, filter_nearest, repeat_disable;
+uniform sampler3D room_map : filter_linear, repeat_disable;
+uniform bool has_room_map = false;
+uniform bool use_probe = false;
+
+vec2 bw_world_uv(vec2 xz) {
+	return (xz-bw_roof.xy)/max(vec2(.0001), bw_roof.zw);
+}
+
+bool bw_grid_contains(vec2 uv) {
+	return bw_roof.z > 0. && bw_roof.w > 0. && all(greaterThanEqual(uv, vec2(0.))) && all(lessThan(uv,vec2(1.)));
+}
+
+float bw_height(vec2 xz) {
+	vec2 uv = bw_world_uv(xz);
+	if (!bw_grid_contains(uv)) return 65000.;
+	return textureLod(roof_map, uv, 0.).r;
+}
+
+// A column is wet only if the point sits on (or above) its highest surface.
+// Damp under awnings fades faster than in exposed paving.
+float bw_exposure(vec3 wp) {
+	return smoothstep(-.12,-.015,wp.y - bw_height(wp.xz));
+}
+
+// A conservative four-corner query stops wind-slanted drops at roofs and eaves.
+float bw_rain_limit(vec2 xz) {
+	vec2 uv = bw_world_uv(xz);
+	if (!bw_grid_contains(uv)) return 65000.;
+	vec2 pad = .52/vec2(textureSize(roof_map,0));
+	float a = textureLod(roof_map, uv-pad, 0.).r;
+	float b = textureLod(roof_map, uv+pad, 0.).r;
+	float c = textureLod(roof_map, uv+vec2(pad.x,-pad.y), 0.).r;
+	float d = textureLod(roof_map, uv+vec2(-pad.x,pad.y), 0.).r;
+	return max(max(a,b),max(c,d));
+}
+
+// Sky occlusion follows each face, not the camera. Probe outward, beyond the wall
+// thickness. The two distances avoid a hard step across reveals and around eaves.
+vec4 bw_shelter(vec3 wp, vec3 wn) {
+	if (bw_roof.z < .01) return vec4(0.,0.,0.,1.);
+	vec2 uv=bw_world_uv(wp.xz);
+	if (!bw_grid_contains(uv)) return vec4(0.,0.,0.,1.);
+	vec2 dir=wn.xz/max(vec2(.001),bw_roof.zw);
+	float h1=textureLod(roof_map,uv+dir*.31,0.).r;
+	float h2=textureLod(roof_map,uv+dir*1.05,0.).r;
+	float offset=wp.y+mix(.10,-.08,smoothstep(.44,.99,-wn.y));
+	float shade=.46*smoothstep(.0,.21,h1-offset)+.54*smoothstep(.0,.21,h2-offset);
+	vec4 profile=bw_shade;
+	if (has_room_map && shade>.001 && bw_sun.w>.001 && bw_quality.w>.5) {
+		vec4 delta=textureLod(room_map,vec3(uv,(wp.y+2.5)/32.),0.)-vec4(128./255.);
+		profile *= max(vec4(.09),vec4(1.)+delta*(4.*bw_sun.w));
+	}
+	return vec4(profile.rgb*shade,mix(1.,min(1.,profile.a),shade));
+}
+
+// A sky-only reflection probe overestimates the solid angle seen by polished trim
+// and glazing frames. Keep direct highlights, limit only ambient specular light.
+float bw_sky_response(float room, float metal, float roughness, float facing_up) {
+	float floor_gloss=(1.-smoothstep(.18,.31,roughness))*smoothstep(.79,.996,facing_up);
+	return room*(1.-.756*metal)*(1.-.245*floor_gloss*(1.-room));
+}
+
+// Approximate the solid angle of a roof above a reflector. Godot otherwise falls
+// back to the open sky on glossy floors, indoor pool water and polished metal.
+// Leave local specular lights, Fresnel and any SSR contributions enabled.
+vec4 bw_local_radiance(vec3 wp, vec3 wn, vec3 eye, float metal, float rough, vec4 shelter) {
+	float polish=1.-smoothstep(.24,.49,rough);
+	float response=clamp(polish+.97*metal,0.,1.);
+	if (response<.002 || use_probe || bw_quality.w<.5 || !bw_grid_contains(bw_world_uv(wp.xz))) return vec4(0.);
+	vec3 ray = reflect(-normalize(eye-wp), wn);
+	float covered=1.-smoothstep(.0,.26,wp.y-bw_height(wp.xz+wn.xz*.53)+.23);
+	float underside=1.-smoothstep(-.46,.03,ray.y);
+	// A grazing ray sees the band of windows at the horizon before it meets
+	// the ceiling. Keep more open-sky contribution at those shallow angles.
+	float obstruction=max(covered*mix(.48,.89,smoothstep(.0,.77,ray.y)),underside*.39);
+	float level=bw_conditions.w;
+	vec3 lower=vec3(.135,.157,.178)*level;
+	vec3 inside=vec3(.039,.057,.088)*level+.77*shelter.rgb;
+	vec3 tint=mix(lower,inside,covered);
+	return vec4(tint,obstruction*response);
+}
+
+// Local radial ripples are tied to independent world-space cells.
+vec2 bw_ring(vec2 p, float clock) {
+	vec2 i = floor(p);
+	float seed = bw_hash12(i);
+	vec2 centre = vec2(.32 + .36 * fract(seed*17.), .32 + .36 * fract(seed*11.));
+	vec2 xy = fract(p)-centre;
+	float r = length(xy);
+	float t = fract(clock + seed);
+	float d = r - t*.29;
+	float ring = cos(d*99.) * exp(-abs(d)*39.) * (1.-smoothstep(.06,.9,t));
+	return xy * ring / max(.032,r);
+}
+
+void bw_moisture(vec3 wp, vec3 wn, float camera_distance, mat3 to_view, inout vec3 albedo, inout vec3 emission, inout vec3 normal, inout float spec, inout float rough) {
+	if (bw_conditions.y < .001 || wn.y < .32 || bw_roof.z < .01) return;
+	float exposed = bw_exposure(wp);
+	if (exposed < .01) return;
+	float wet = exposed*smoothstep(.32,.96,wn.y)*bw_conditions.y;
+	float patch = .64*bw_noise2(wp.xz*.87) + .36*bw_noise2(wp.xz*3.03);
+	float water = wet * smoothstep(.78 - .58*bw_conditions.z, .96 - .56*bw_conditions.z, patch)*bw_conditions.z;
+	float wet_swatch = wet*(.76+.24*patch);
+	albedo *= (1.-.31*wet_swatch-.08*water);
+	emission *= 1.-.27*wet_swatch;
+	rough = mix(rough, min(rough,.265), wet_swatch);
+	rough = mix(rough, .066, water);
+	spec = mix(spec, max(.56,spec), wet) + water*.18;
+	if (water > .015 && bw_conditions.x > .01 && bw_quality.w > .5 && camera_distance < 38.) {
+		float t = bw_wind.z;
+		vec2 rain = bw_ring(wp.xz*2.31,t*1.47) + bw_ring(wp.zx*3.55,t*1.06).yx;
+		normal = normalize(normal+to_view*vec3(rain.x,0.,rain.y)*water*bw_conditions.x*.22*(1.-smoothstep(9.,38.,camera_distance)));
+	}
+}

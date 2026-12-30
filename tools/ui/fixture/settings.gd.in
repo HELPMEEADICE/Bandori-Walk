@@ -1,0 +1,197 @@
+## Appended to the isolated SceneTree fixture by verify.py. Production scripts
+## never preload this test code, and the test project has a distinct user://.
+
+var settings_probe: Dictionary = {}
+var dynamic_keys := ["school", "places", "bookmarks", "bindings", "disabled_actions", "inspector_modes", "building_lights", "room_lights"]
+var places_source := {}
+var probed: Dictionary = {}
+
+
+func _load_host_values() -> void:
+	var Prefs := load("res://tests/host_preferences.gd")
+	var Lighting := load("res://tests/host_light.gd")
+	pref = Prefs.new()
+	pref.setup(Lighting.KEYS, true)
+	verify(pref.nodisk, "users' preferences disabled for this fixture")
+	var extra := {}
+	settings.bindings = pref.key_labels()
+	settings.inspector_modes = Lighting.INSPECTOR_MODES.duplicate()
+	for key in dynamic_keys:
+		extra[key] = settings.get(key)
+	settings = pref.values
+	settings.merge(extra)
+	places_source = JSON.parse_string(FileAccess.get_file_as_string("res://tests/places.json"))
+	settings_probe = {
+		"defaults":pref.defaults.size(),
+		"ranges":pref.RANGES.size(),
+		"bindings":pref.CONTROLS.size(),
+		"inspector_modes":settings.inspector_modes,
+		"dynamic":dynamic_keys.duplicate(),
+		"probe":probed,
+		"places":{},
+		"presets":[],
+	}
+
+
+func audit_one_widget(id: String, node: Control, path: String) -> void:
+	var actual: Variant = settings[id]
+	var endpoints: Array = pref.RANGES.get(id, [])
+	var entry: Dictionary = probed.get(id, {"pages":[], "class":node.get_class(), "type":type_string(typeof(actual)), "value":str(actual), "range":endpoints})
+	if not path in entry.pages:
+		entry.pages.append(path)
+	probed[id] = entry
+	verify(node.is_visible_in_tree(), id + " hidden " + path)
+	if node is HSlider:
+		verify(actual is int or actual is float, id + " invalid numeric")
+		verify(endpoints.size() == 2, id + " ranges missing")
+		if endpoints.size() == 2:
+			verify(is_equal_approx(node.min_value, float(endpoints[0])) and is_equal_approx(node.max_value, float(endpoints[1])), id + " bounds disagree with preferences")
+		verify(is_equal_approx(node.value,float(actual)), id + " mismatch " + str(node.value) + " expected " + str(actual))
+		if id != "hour":
+			verify(node.get_parent().get_child(2).get_meta("edit_value", "") == id, id + " no exact value editor")
+	elif node is OptionButton:
+		var values: Array = node.get_meta("values")
+		verify(node.selected >= 0 and values[node.selected] == actual, id + " wrong current selection " + str(actual))
+		verify(node.item_count == values.size(), id + " missing choice")
+		if endpoints.size() == 2:
+			verify(is_equal_approx(float(values.min()), float(endpoints[0])) and is_equal_approx(float(values.max()), float(endpoints[1])), id + " option bounds")
+		for value in values:
+			verify(pref.validated(id, value) == value, id + " unaccepted option " + str(value))
+		entry.options = values
+	elif node is GridContainer:
+		var values := []
+		for cell in node.get_children():
+			values.append(cell.get_meta("value"))
+		verify(actual in values, id + " not among choices")
+		for value in values:
+			verify(pref.validated(id,value) == value, id + " unaccepted tile " + str(value))
+		if id == "inspector":
+			verify(values == settings.inspector_modes, "inspector modes differ from the advertised modes")
+		elif endpoints.size() == 2:
+			verify(values == range(endpoints[0], endpoints[1]+1), id + " incomplete tile range")
+		entry.options = values
+	elif node is Button and actual is Color:
+		verify(node.text == "#" + actual.to_html(false).to_upper(), id + " wrong swatch")
+	elif node is Button and actual is bool:
+		verify(node.toggle_mode and node.button_pressed == actual, id + " switch differs from preference")
+	else:
+		warn("unsupported control type " + id + " " + str(node))
+
+
+func audit_settings_page(path: String) -> void:
+	if path == "pause/language":
+		var langs := []
+		for locale in Ink.LANGUAGE_NAMES:
+			verify(ui.deck.elements.has("lang_" + locale), "no language " + locale)
+			langs.append(locale)
+			verify(pref.validated("language", locale) == locale, "invalid locale for preferences " + locale)
+		probed.language = {"pages":[path],"options":langs, "value":settings.language}
+	if path == "pause/controls":
+		for id in pref.CONTROLS:
+			var tag := "key_" + str(id)
+			verify(ui.deck.elements.has(tag), "no binding control for " + id)
+			if ui.deck.elements.has(tag):
+				verify(ui.deck.elements[tag].text == pref.key_labels()[id], id + " binding label mismatch")
+	if path.begins_with("debug/"):
+		verify(ui.deck._tab_buttons.keys() == Deck.TABS, "missing debug tab " + path)
+		verify(settings.debug_page == ui.page, "last debug page not set")
+		probed.debug_page = {"pages":["debug/*"],"value":settings.debug_page,"options":Deck.TABS}
+	for id in ui.deck.elements:
+		var node: Control = ui.deck.elements[id]
+		if pref.defaults.has(id):
+			audit_one_widget(id, node, path)
+		elif id == "sprint_multiplier":
+			verify(is_equal_approx(node.value, float(settings.sprint_speed)/settings.walk_speed),"computed sprint mismatch")
+		elif id in ["room_lights", "building_lights"]:
+			verify(node is OptionButton and node.item_count == 3, id + " scope choices mismatch")
+		elif node is HSlider or node is OptionButton or node is GridContainer or (node is Button and node.toggle_mode):
+			warn(id + " has no corresponding host preference")
+
+
+func settings_audit() -> void:
+	profile = "host"
+	verify(pref.defaults.size() > 0, "host defaults not loaded")
+	for key in pref.RANGES:
+		verify(pref.defaults.has(key), "range without preference " + key)
+	for key in pref.PRESETS:
+		verify(pref.defaults.has(key), "preset without preference " + key)
+	settings.sun_manual = true
+	settings.language = "zh_CN"
+	for route in ["pause","debug"]:
+		for page in (PAGES if route == "pause" else Deck.TABS):
+			if route == "pause":
+				ui.show_pause(page)
+			else:
+				ui.show_debug(page)
+			await check_panel(route + "_" + page)
+			audit_settings_page(route + "/" + page)
+			if page == "overview":
+				# Synthetic unit inputs. No fabricated performance data are displayed.
+				verify(ui.deck._whole_count(10324990.0) == "10,324,990", "group monitor counts as integers")
+				verify(ui.deck._whole_count(-1) == tr("MENU_UNKNOWN"),"reject invalid performance data")
+				verify(ui.deck._whole_count(INF) == tr("MENU_UNKNOWN"),"reject non-finite metrics")
+	for key in pref.defaults:
+		verify(probed.has(key), "preference without visible control " + key)
+	var search_ids := {}
+	ui.deck._index()
+	for result in ui.deck._search_list:
+		search_ids[result[2]] = true
+		verify(tr(result[1]) == result[1] and not str(result[1]).begins_with("SET_"), "untranslated search " + str(result))
+	for key in probed:
+		for path in probed[key].pages:
+			if str(path).begins_with("debug/") and key != "debug_page":
+				verify(search_ids.has(key), "unsearchable control " + key)
+				break
+	for tier in range(4):
+		pref.set_quality(tier)
+		for page in ["rendering", "lighting"]:
+			ui.show_debug(page)
+			await check_panel("quality_%d_%s" % [tier,page])
+			audit_settings_page("debug/" + page)
+		settings_probe.presets.append(tier)
+	ui.show_debug("rendering")
+	await settle()
+	ui.deck.elements.render_scale.value = 0.74
+	ui.deck.poll()
+	verify(settings.quality == 4 and ui.deck.elements.quality.selected == 4, "custom quality not reflected")
+	pref.set_quality(2)
+	settings.sun_manual = false
+	ui.show_debug("time")
+	await settle()
+	verify(not ui.deck.elements.has("sun_azimuth") and not ui.deck.elements.has("sun_elevation"), "angles exposed while automatic")
+	settings.erase("building_lights")
+	settings.erase("room_lights")
+	ui.show_debug("lighting")
+	await settle()
+	verify(not ui.deck.elements.has("building_lights") and not ui.deck.elements.has("room_lights"), "outdoors must hide inactive lighting scopes")
+	settings.disabled_actions = ["reload", "gate"]
+	ui.show_debug("school")
+	await settle()
+	verify(not ui.deck.elements.has("gate") and not ui.deck.elements.has("reload"), "invalid actions should be hidden")
+	ui.show_pause()
+	await settle()
+	verify(not ui.deck.elements.has("menu_gate"), "inactive gate shortcut should be hidden")
+	settings.disabled_actions = []
+	for school in Ink.SCHOOLS:
+		verify(places_source.has(school), "school places absent " + school)
+		if not places_source.has(school):
+			continue
+		settings.school = school
+		settings.places = places_source[school]
+		settings_probe.places[school] = settings.places.size()
+		for locale in Ink.LANGUAGE_NAMES:
+			settings.language = locale
+			ui.show_debug("teleport")
+			await check_panel(school + "_" + locale + "_places", locale == "en")
+			ui.deck._index()
+			var seen := {}
+			for place in settings.places:
+				var id := "place_" + str(place.id)
+				verify(not seen.has(id), school + " duplicate place id " + id)
+				seen[id] = true
+				verify(ui.deck.elements.has(id), school + " missing place " + id)
+				verify(tr(place.name) != str(place.name), locale + " untranslated " + place.name)
+				var count: int = ui.deck._search_list.filter(func(x):return x[2] == id).size()
+				verify(count == 1, school + " unsearchable place " + id)
+	print("HOST_AUDIT defaults=", pref.defaults.size(), " controls=", probed.size(), " ranges=",pref.RANGES.size()," bindings=",pref.CONTROLS.size()," places=",settings_probe.places)
+

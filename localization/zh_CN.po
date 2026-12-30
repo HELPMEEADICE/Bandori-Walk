@@ -1,0 +1,1377 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "APP_TITLE"
+msgstr "漫步邦多利"
+
+msgid "SCHOOL_HANASAKIGAWA"
+msgstr "花咲川女子学园"
+
+msgid "SCHOOL_HANEOKA"
+msgstr "羽丘女子学园"
+
+msgid "SCHOOL_TSUKINOMORI"
+msgstr "月之森女子学园"
+
+msgid "SHORT_HANASAKIGAWA"
+msgstr "花咲川"
+
+msgid "SHORT_HANEOKA"
+msgstr "羽丘"
+
+msgid "SHORT_TSUKINOMORI"
+msgstr "月之森"
+
+msgid "LOAD_TITLE"
+msgstr "前往校园"
+
+msgid "LOAD_PROGRESS"
+msgstr "正在载入"
+
+msgid "LOAD_READY"
+msgstr "准备就绪"
+
+msgid "MENU_PAUSED"
+msgstr "已暂停"
+
+msgid "MENU_RESUME"
+msgstr "继续漫游"
+
+msgid "MENU_SCHOOL"
+msgstr "切换学校"
+
+msgid "MENU_GATE"
+msgstr "返回校门"
+
+msgid "MENU_RENDERING"
+msgstr "图像设置"
+
+msgid "MENU_CONTROLS"
+msgstr "操作设置"
+
+msgid "MENU_LANGUAGE"
+msgstr "语言"
+
+msgid "MENU_RESET"
+msgstr "恢复默认设置"
+
+msgid "MENU_ABOUT"
+msgstr "关于"
+
+msgid "MENU_QUIT"
+msgstr "退出游戏"
+
+msgid "ABOUT_BODY"
+msgstr "在三座校园，按自己的步调散步。从正门出发，沿走廊、庭院和楼梯，找一间喜欢的教室。"
+
+msgid "ABOUT_NOTE"
+msgstr "非官方同人作品。校园布局含依据画面推定和原创补充的部分。"
+
+msgid "ABOUT_LICENSE"
+msgstr "界面字体"
+
+msgid "ABOUT_CREDITS"
+msgstr "字体许可随游戏附带。"
+
+msgid "MENU_BACK"
+msgstr "返回"
+
+msgid "MENU_CLOSE"
+msgstr "关闭"
+
+msgid "MENU_CANCEL"
+msgstr "取消"
+
+msgid "MENU_CONFIRM"
+msgstr "确认"
+
+msgid "MENU_APPLY"
+msgstr "应用"
+
+msgid "MENU_YES"
+msgstr "是"
+
+msgid "MENU_NO"
+msgstr "否"
+
+msgid "MENU_QUIT_CONFIRM"
+msgstr "结束这次漫游吗？"
+
+msgid "MENU_RESET_CONFIRM"
+msgstr "将操作、画面和环境设置恢复为默认值吗？"
+
+msgid "MENU_RESET_OBJECTS_CONFIRM"
+msgstr "恢复本校所有可交互物件的初始状态吗？"
+
+msgid "MENU_DELETE_CONFIRM"
+msgstr "删除书签“{name}”吗？"
+
+msgid "MENU_ACTIVE"
+msgstr "当前"
+
+msgid "MENU_RELOAD"
+msgstr "重新加载学校"
+
+msgid "MENU_UNKNOWN"
+msgstr "N/A"
+
+msgid "MENU_OUTSIDE"
+msgstr "室外"
+
+msgid "MENU_NONE"
+msgstr "无"
+
+msgid "MENU_OFF"
+msgstr "关闭"
+
+msgid "MENU_ON"
+msgstr "开启"
+
+msgid "MENU_AUTO"
+msgstr "自动"
+
+msgid "MENU_DEFAULT"
+msgstr "默认"
+
+msgid "MENU_NAME"
+msgstr "名称"
+
+msgid "MENU_NEW"
+msgstr "新建"
+
+msgid "MENU_SEARCH"
+msgstr "查找地点和设置"
+
+msgid "MENU_RESULTS"
+msgstr "搜索结果"
+
+msgid "MENU_EMPTY"
+msgstr "没有匹配的设置"
+
+msgid "MENU_LANGUAGE_NOTE"
+msgstr "切换后立即生效，自动记住选择。"
+
+msgid "MENU_BIND_HINT"
+msgstr "选择一个按键以更改绑定。按 Esc 取消。"
+
+msgid "MENU_DEBUG_HINT"
+msgstr "打开调试工具"
+
+msgid "INPUT_FORWARD"
+msgstr "向前"
+
+msgid "INPUT_BACKWARD"
+msgstr "向后"
+
+msgid "INPUT_LEFT"
+msgstr "向左"
+
+msgid "INPUT_RIGHT"
+msgstr "向右"
+
+msgid "INPUT_SPRINT"
+msgstr "加速"
+
+msgid "INPUT_JUMP"
+msgstr "跳跃"
+
+msgid "INPUT_CROUCH"
+msgstr "蹲下"
+
+msgid "INPUT_INTERACT"
+msgstr "交互"
+
+msgid "INPUT_FLASHLIGHT"
+msgstr "手电筒"
+
+msgid "INPUT_PAUSE"
+msgstr "暂停"
+
+msgid "INPUT_DEBUG"
+msgstr "调试工具"
+
+msgid "INPUT_FULLSCREEN"
+msgstr "全屏"
+
+msgid "INPUT_SCREENSHOT"
+msgstr "截图"
+
+msgid "INPUT_MOUSE"
+msgstr "鼠标观察"
+
+msgid "INPUT_MOUSE_LEFT"
+msgstr "鼠标左键"
+
+msgid "INPUT_MOUSE_RIGHT"
+msgstr "鼠标右键"
+
+msgid "INPUT_MOUSE_WHEEL"
+msgstr "滚轮"
+
+msgid "INPUT_UNBOUND"
+msgstr "未绑定"
+
+msgid "INPUT_SPEED_HINT"
+msgstr "空格上升，C 下降，滚轮调节飞行速度。"
+
+msgid "ACTION_OPEN_DOOR"
+msgstr "开门"
+
+msgid "ACTION_CLOSE_DOOR"
+msgstr "关门"
+
+msgid "ACTION_CALL_ELEVATOR"
+msgstr "呼叫电梯"
+
+msgid "ACTION_CALL_UP"
+msgstr "呼叫上行电梯"
+
+msgid "ACTION_CALL_DOWN"
+msgstr "呼叫下行电梯"
+
+msgid "ACTION_SELECT_FLOOR"
+msgstr "前往 {floor} 楼"
+
+msgid "ACTION_OPEN_ELEVATOR"
+msgstr "打开电梯门"
+
+msgid "ACTION_CLOSE_ELEVATOR"
+msgstr "关闭电梯门"
+
+msgid "ACTION_PRESS"
+msgstr "按下按钮"
+
+msgid "ACTION_LIGHT_ON"
+msgstr "开灯"
+
+msgid "ACTION_LIGHT_OFF"
+msgstr "关灯"
+
+msgid "ACTION_OPEN_WINDOW"
+msgstr "打开窗户"
+
+msgid "ACTION_CLOSE_WINDOW"
+msgstr "关上窗户"
+
+msgid "ACTION_OPEN"
+msgstr "打开"
+
+msgid "ACTION_CLOSE"
+msgstr "关闭"
+
+msgid "ACTION_INTERACT"
+msgstr "交互"
+
+msgid "ACTION_OPEN_CURTAIN"
+msgstr "拉开窗帘"
+
+msgid "ACTION_CLOSE_CURTAIN"
+msgstr "拉上窗帘"
+
+msgid "ACTION_OPEN_DRAWER"
+msgstr "拉开抽屉"
+
+msgid "ACTION_CLOSE_DRAWER"
+msgstr "推回抽屉"
+
+msgid "ACTION_OPEN_CABINET"
+msgstr "打开柜门"
+
+msgid "ACTION_CLOSE_CABINET"
+msgstr "关上柜门"
+
+msgid "LIFT_IDLE"
+msgstr "待机"
+
+msgid "LIFT_CALL_RECEIVED"
+msgstr "已接收呼叫"
+
+msgid "LIFT_DOOR_OPENING"
+msgstr "开门中"
+
+msgid "LIFT_DOOR_OPEN"
+msgstr "已开门"
+
+msgid "LIFT_DOOR_CLOSING"
+msgstr "关门中"
+
+msgid "LIFT_ACCELERATING"
+msgstr "加速中"
+
+msgid "LIFT_MOVING"
+msgstr "运行中"
+
+msgid "LIFT_DECELERATING"
+msgstr "减速中"
+
+msgid "LIFT_ARRIVED"
+msgstr "已抵达"
+
+msgid "LIFT_BLOCKED"
+msgstr "门口有阻挡"
+
+msgid "DOOR_OPEN"
+msgstr "已打开"
+
+msgid "DOOR_CLOSED"
+msgstr "已关闭"
+
+msgid "DOOR_OPENING"
+msgstr "打开中"
+
+msgid "DOOR_CLOSING"
+msgstr "关闭中"
+
+msgid "DOOR_BLOCKED"
+msgstr "受阻"
+
+msgid "MSG_LOAD_FAILED"
+msgstr "无法载入{school}，请重试。"
+
+msgid "MSG_SCREENSHOT"
+msgstr "截图已保存到 {path}"
+
+msgid "MSG_SCREENSHOT_FAILED"
+msgstr "截图保存失败"
+
+msgid "MSG_SAFE"
+msgstr "已返回安全位置"
+
+msgid "MSG_BLOCKED"
+msgstr "有物体挡住了去路"
+
+msgid "MSG_UNSAFE"
+msgstr "该位置没有足够的落脚空间"
+
+msgid "MSG_SAVED"
+msgstr "已保存"
+
+msgid "MSG_RESET"
+msgstr "已恢复默认设置"
+
+msgid "MSG_BOOKMARK_SAVED"
+msgstr "已保存当前位置和视角"
+
+msgid "MSG_CONFLICT"
+msgstr "按键已占用，请选择其他按键。"
+
+msgid "MSG_NO_TARGET"
+msgstr "附近没有可操作的物件"
+
+msgid "MSG_REBIND"
+msgstr "按下新键，或按 Esc 取消"
+
+msgid "MSG_REBOUND"
+msgstr "已更新按键"
+
+msgid "MSG_COPIED"
+msgstr "已复制坐标"
+
+msgid "MSG_FOCUS"
+msgstr "点击画面继续漫游"
+
+msgid "MSG_LOADING"
+msgstr "正在准备校园"
+
+msgid "MSG_CANCELLED"
+msgstr "已取消"
+
+msgid "MSG_TELEPORTED"
+msgstr "已抵达目的地"
+
+msgid "MSG_INVALID_COORDS"
+msgstr "请输入三个有效的坐标值"
+
+msgid "MSG_INVALID_NAME"
+msgstr "请填写书签名"
+
+msgid "PLACE_GATE"
+msgstr "校门"
+
+msgid "PLACE_ENTRANCE"
+msgstr "昇降口"
+
+msgid "PLACE_MAIN"
+msgstr "主教学楼"
+
+msgid "PLACE_CLASSROOM"
+msgstr "教室"
+
+msgid "PLACE_STAIRS"
+msgstr "楼梯"
+
+msgid "PLACE_ROOF"
+msgstr "屋顶"
+
+msgid "PLACE_COURT"
+msgstr "中庭"
+
+msgid "PLACE_FIELD"
+msgstr "操场"
+
+msgid "PLACE_GYM"
+msgstr "体育馆"
+
+msgid "PLACE_HALL"
+msgstr "礼堂"
+
+msgid "PLACE_MUSIC"
+msgstr "音乐教室"
+
+msgid "PLACE_COUNCIL"
+msgstr "学生会室"
+
+msgid "PLACE_ASTRONOMY"
+msgstr "天文部室"
+
+msgid "PLACE_GARDEN"
+msgstr "花园"
+
+msgid "PLACE_GAZEBO"
+msgstr "庭院凉亭"
+
+msgid "PLACE_LIBRARY"
+msgstr "图书馆"
+
+msgid "PLACE_POOL"
+msgstr "泳池"
+
+msgid "PLACE_CORRIDOR"
+msgstr "走廊"
+
+msgid "PLACE_CAFETERIA"
+msgstr "食堂"
+
+msgid "PLACE_CLUB"
+msgstr "部室楼"
+
+msgid "PLACE_LIFT"
+msgstr "电梯厅"
+
+msgid "PLACE_ARCADE"
+msgstr "拱廊"
+
+msgid "PLACE_FOUNTAIN"
+msgstr "喷泉"
+
+msgid "PLACE_STAGE"
+msgstr "舞台"
+
+msgid "PLACE_LOCKERS"
+msgstr "鞋柜"
+
+msgid "PLACE_TENNIS"
+msgstr "网球场"
+
+msgid "PLACE_TRACK"
+msgstr "跑道"
+
+msgid "PLACE_AUDITORIUM"
+msgstr "礼堂"
+
+msgid "PLACE_ARCHERY"
+msgstr "弓道场"
+
+msgid "PLACE_LAB"
+msgstr "实验室"
+
+msgid "PLACE_PRACTICE"
+msgstr "合奏室"
+
+msgid "PLACE_BILLBOARD"
+msgstr "公告栏"
+
+msgid "PLACE_STREET"
+msgstr "校外街道"
+
+msgid "PLACE_BRIDGE"
+msgstr "连廊"
+
+msgid "PLACE_PAVILION"
+msgstr "庭园亭"
+
+msgid "PLACE_STUDENT_COUNCIL"
+msgstr "学生会室"
+
+msgid "PLACE_ELEVATOR"
+msgstr "电梯"
+
+msgid "PLACE_RECEPTION"
+msgstr "门厅"
+
+msgid "PLACE_ROOF_ACCESS"
+msgstr "屋顶入口"
+
+msgid "DEBUG_TITLE"
+msgstr "调试工具"
+
+msgid "DEBUG_OVERVIEW"
+msgstr "概览"
+
+msgid "DEBUG_SCHOOL"
+msgstr "学校"
+
+msgid "DEBUG_TELEPORT"
+msgstr "地点"
+
+msgid "DEBUG_TIME"
+msgstr "时间"
+
+msgid "DEBUG_WEATHER"
+msgstr "天气"
+
+msgid "DEBUG_LIGHTING"
+msgstr "光照"
+
+msgid "DEBUG_PLAYER"
+msgstr "玩家"
+
+msgid "DEBUG_RENDERING"
+msgstr "渲染"
+
+msgid "DEBUG_INTERACTION"
+msgstr "交互"
+
+msgid "DEBUG_INSPECTOR"
+msgstr "场景分析"
+
+msgid "DEBUG_PHOTO"
+msgstr "摄影"
+
+msgid "DEBUG_SIMULATION"
+msgstr "调试时继续模拟"
+
+msgid "STAT_VERSION"
+msgstr "游戏版本"
+
+msgid "STAT_GODOT"
+msgstr "引擎版本"
+
+msgid "STAT_SCHOOL"
+msgstr "学校"
+
+msgid "STAT_BUILDING"
+msgstr "建筑"
+
+msgid "STAT_FLOOR"
+msgstr "楼层"
+
+msgid "STAT_ROOM"
+msgstr "房间"
+
+msgid "STAT_POSITION"
+msgstr "玩家坐标"
+
+msgid "STAT_CAMERA_POSITION"
+msgstr "相机坐标"
+
+msgid "STAT_CAMERA_DIRECTION"
+msgstr "相机方向"
+
+msgid "STAT_FOV"
+msgstr "垂直视场角"
+
+msgid "STAT_HOUR"
+msgstr "时间"
+
+msgid "STAT_WEATHER"
+msgstr "天气"
+
+msgid "STAT_FPS"
+msgstr "帧率"
+
+msgid "STAT_FRAME_MS"
+msgstr "帧时间"
+
+msgid "STAT_CPU_MS"
+msgstr "CPU 时间"
+
+msgid "STAT_GPU_MS"
+msgstr "GPU 时间"
+
+msgid "STAT_DRAW_CALLS"
+msgstr "绘制调用"
+
+msgid "STAT_OBJECTS"
+msgstr "可见物体"
+
+msgid "STAT_TRIANGLES"
+msgstr "三角面"
+
+msgid "STAT_NODES"
+msgstr "节点"
+
+msgid "STAT_RAM_MB"
+msgstr "内存"
+
+msgid "STAT_VRAM_MB"
+msgstr "显存"
+
+msgid "STAT_RESOURCES"
+msgstr "已加载资源"
+
+msgid "STAT_TARGET"
+msgstr "瞄准物体"
+
+msgid "STAT_ASSET_VERSION"
+msgstr "资产版本"
+
+msgid "STAT_BUILDINGS"
+msgstr "建筑列表"
+
+msgid "STAT_LOAD_MS"
+msgstr "加载耗时"
+
+msgid "STAT_OBJECT_ID"
+msgstr "物体 ID"
+
+msgid "STAT_OBJECT_BUILDING"
+msgstr "所属建筑"
+
+msgid "STAT_DOOR_STATE"
+msgstr "门状态"
+
+msgid "STAT_LIFT_FLOOR"
+msgstr "当前楼层"
+
+msgid "STAT_LIFT_TARGET"
+msgstr "目标楼层"
+
+msgid "STAT_LIFT_STATE"
+msgstr "运行状态"
+
+msgid "STAT_LIFT_QUEUE"
+msgstr "请求队列"
+
+msgid "STAT_BUTTON_BINDING"
+msgstr "按钮绑定"
+
+msgid "GROUP_STATUS"
+msgstr "当前状态"
+
+msgid "GROUP_LOCATION"
+msgstr "当前位置"
+
+msgid "GROUP_PERFORMANCE"
+msgstr "性能"
+
+msgid "GROUP_RESOURCES"
+msgstr "资源"
+
+msgid "GROUP_CAMPUS"
+msgstr "校园"
+
+msgid "GROUP_WAYPOINTS"
+msgstr "校园地点"
+
+msgid "GROUP_BOOKMARKS"
+msgstr "我的书签"
+
+msgid "GROUP_COORDINATES"
+msgstr "世界坐标"
+
+msgid "GROUP_TIME"
+msgstr "时刻"
+
+msgid "GROUP_PRESETS"
+msgstr "快速预设"
+
+msgid "GROUP_CYCLE"
+msgstr "时间流逝"
+
+msgid "GROUP_SUN"
+msgstr "太阳"
+
+msgid "GROUP_SKY"
+msgstr "天空"
+
+msgid "GROUP_RAIN"
+msgstr "降雨"
+
+msgid "GROUP_WIND"
+msgstr "风"
+
+msgid "GROUP_GROUND"
+msgstr "地表"
+
+msgid "GROUP_AMBIENT"
+msgstr "环境光"
+
+msgid "GROUP_LIGHTS"
+msgstr "灯光"
+
+msgid "GROUP_SHADOWS"
+msgstr "阴影"
+
+msgid "GROUP_EFFECTS"
+msgstr "效果"
+
+msgid "GROUP_MOVEMENT"
+msgstr "移动"
+
+msgid "GROUP_PHYSICS"
+msgstr "物理"
+
+msgid "GROUP_VIEW"
+msgstr "视角"
+
+msgid "GROUP_BINDINGS"
+msgstr "按键绑定"
+
+msgid "GROUP_DISPLAY"
+msgstr "显示"
+
+msgid "GROUP_QUALITY"
+msgstr "画质"
+
+msgid "GROUP_EDGES"
+msgstr "抗锯齿"
+
+msgid "GROUP_DETAILS"
+msgstr "细节"
+
+msgid "GROUP_OBJECT"
+msgstr "交互对象"
+
+msgid "GROUP_LIFT"
+msgstr "电梯"
+
+msgid "GROUP_ACTIONS"
+msgstr "操作"
+
+msgid "GROUP_ANALYSIS"
+msgstr "显示模式"
+
+msgid "GROUP_OVERLAYS"
+msgstr "叠加显示"
+
+msgid "GROUP_CAMERA"
+msgstr "相机"
+
+msgid "GROUP_LENS"
+msgstr "镜头"
+
+msgid "GROUP_CAPTURE"
+msgstr "拍摄"
+
+msgid "GROUP_FREEZE"
+msgstr "冻结"
+
+msgid "GROUP_INTERFACE"
+msgstr "界面"
+
+msgid "GROUP_LANGUAGE"
+msgstr "显示语言"
+
+msgid "GROUP_ABOUT"
+msgstr "关于本作"
+
+msgid "COPY_COORDS"
+msgstr "复制坐标"
+
+msgid "GO_BACK"
+msgstr "返回上一处"
+
+msgid "GO_COORDS"
+msgstr "前往坐标"
+
+msgid "BOOKMARK_NEW"
+msgstr "保存位置与视角"
+
+msgid "BOOKMARK_EMPTY"
+msgstr "还没有书签"
+
+msgid "BOOKMARK_NAME"
+msgstr "书签名"
+
+msgid "BOOKMARK_RENAME"
+msgstr "重命名"
+
+msgid "BOOKMARK_DELETE"
+msgstr "删除"
+
+msgid "BOOKMARK_SAVE"
+msgstr "保存"
+
+msgid "BOOKMARK_VISIT"
+msgstr "前往"
+
+msgid "TIME_0"
+msgstr "清晨"
+
+msgid "TIME_1"
+msgstr "上学"
+
+msgid "TIME_2"
+msgstr "上午"
+
+msgid "TIME_3"
+msgstr "正午"
+
+msgid "TIME_4"
+msgstr "午后"
+
+msgid "TIME_5"
+msgstr "放学"
+
+msgid "TIME_6"
+msgstr "黄昏"
+
+msgid "TIME_7"
+msgstr "蓝调时刻"
+
+msgid "TIME_8"
+msgstr "夜晚"
+
+msgid "TIME_9"
+msgstr "午夜"
+
+msgid "TIME_HOUR"
+msgstr "小时"
+
+msgid "TIME_MINUTE"
+msgstr "分钟"
+
+msgid "TIME_SET"
+msgstr "应用时刻"
+
+msgid "RESET_TIME"
+msgstr "恢复默认时间"
+
+msgid "RESET_WEATHER"
+msgstr "恢复默认天气"
+
+msgid "RESET_LIGHTING"
+msgstr "恢复默认光照"
+
+msgid "RESET_KEYS"
+msgstr "恢复默认按键"
+
+msgid "SET_HOUR"
+msgstr "当前时间"
+
+msgid "SET_AUTO_TIME"
+msgstr "自动推进时间"
+
+msgid "SET_TIME_SCALE"
+msgstr "时间倍率"
+
+msgid "SET_SEASON"
+msgstr "季节"
+
+msgid "SEASON_0"
+msgstr "春"
+
+msgid "SEASON_1"
+msgstr "夏"
+
+msgid "SEASON_2"
+msgstr "秋"
+
+msgid "SEASON_3"
+msgstr "冬"
+
+msgid "SET_SUN_MANUAL"
+msgstr "手动调整太阳"
+
+msgid "SET_SUN_AZIMUTH"
+msgstr "方位角"
+
+msgid "SET_SUN_ELEVATION"
+msgstr "高度角"
+
+msgid "SET_SUN_ENERGY"
+msgstr "太阳强度"
+
+msgid "SET_WEATHER"
+msgstr "天气"
+
+msgid "WEATHER_0"
+msgstr "晴天"
+
+msgid "WEATHER_1"
+msgstr "多云"
+
+msgid "WEATHER_2"
+msgstr "阴天"
+
+msgid "WEATHER_3"
+msgstr "小雨"
+
+msgid "WEATHER_4"
+msgstr "中雨"
+
+msgid "WEATHER_5"
+msgstr "大雨"
+
+msgid "WEATHER_6"
+msgstr "雨后"
+
+msgid "WEATHER_7"
+msgstr "雾天"
+
+msgid "SET_CLOUD"
+msgstr "云量"
+
+msgid "SET_RAIN"
+msgstr "降雨强度"
+
+msgid "SET_RAIN_SPEED"
+msgstr "雨滴速度"
+
+msgid "SET_WIND_DIRECTION"
+msgstr "风向"
+
+msgid "SET_WIND_SPEED"
+msgstr "风速"
+
+msgid "SET_FOG_DENSITY"
+msgstr "雾密度"
+
+msgid "SET_WETNESS"
+msgstr "地面湿度"
+
+msgid "SET_PUDDLES"
+msgstr "水坑强度"
+
+msgid "SET_RAIN_GLASS"
+msgstr "玻璃雨滴"
+
+msgid "SET_TRANSITION"
+msgstr "天气过渡时间"
+
+msgid "SET_SUN_ENABLED"
+msgstr "太阳光"
+
+msgid "SET_SUN_COLOR"
+msgstr "太阳颜色"
+
+msgid "SET_AMBIENT_COLOR"
+msgstr "环境光颜色"
+
+msgid "SET_AMBIENT_ENERGY"
+msgstr "环境光强度"
+
+msgid "SET_EXPOSURE"
+msgstr "曝光"
+
+msgid "SET_TEMPERATURE"
+msgstr "色温"
+
+msgid "SET_SKY_BRIGHTNESS"
+msgstr "天空亮度"
+
+msgid "SET_INDOOR_LIGHTS"
+msgstr "室内照明"
+
+msgid "LIGHT_MODE_0"
+msgstr "自动"
+
+msgid "LIGHT_MODE_1"
+msgstr "全部打开"
+
+msgid "LIGHT_MODE_2"
+msgstr "全部关闭"
+
+msgid "LIGHT_MODE_3"
+msgstr "按建筑"
+
+msgid "LIGHT_MODE_4"
+msgstr "按房间"
+
+msgid "SET_STREET_LIGHTS"
+msgstr "校园路灯"
+
+msgid "SET_WINDOWS_GLOW"
+msgstr "窗户发光"
+
+msgid "SET_SHADOWS"
+msgstr "阴影"
+
+msgid "SET_SHADOW_DISTANCE"
+msgstr "阴影距离"
+
+msgid "SET_SHADOW_BIAS"
+msgstr "阴影偏移"
+
+msgid "SET_INDIRECT"
+msgstr "间接光"
+
+msgid "SET_REFLECTION_PROBE"
+msgstr "反射探针"
+
+msgid "SET_SSAO"
+msgstr "环境遮蔽 SSAO"
+
+msgid "SET_SSIL"
+msgstr "间接光 SSIL"
+
+msgid "SET_SSR"
+msgstr "屏幕空间反射 SSR"
+
+msgid "SET_FOG"
+msgstr "雾"
+
+msgid "SET_GLOW"
+msgstr "辉光"
+
+msgid "SET_TONEMAP"
+msgstr "色调映射"
+
+msgid "TONEMAP_0"
+msgstr "线性"
+
+msgid "TONEMAP_1"
+msgstr "Reinhard"
+
+msgid "TONEMAP_2"
+msgstr "Filmic"
+
+msgid "TONEMAP_3"
+msgstr "ACES"
+
+msgid "TONEMAP_4"
+msgstr "AgX"
+
+msgid "COLOR_RED"
+msgstr "红"
+
+msgid "COLOR_GREEN"
+msgstr "绿"
+
+msgid "COLOR_BLUE"
+msgstr "蓝"
+
+msgid "SET_PLAYER_MODE"
+msgstr "移动模式"
+
+msgid "MODE_0"
+msgstr "步行"
+
+msgid "MODE_1"
+msgstr "飞行"
+
+msgid "MODE_2"
+msgstr "穿墙"
+
+msgid "SET_WALK_SPEED"
+msgstr "步行速度"
+
+msgid "SET_SPRINT_SPEED"
+msgstr "冲刺速度"
+
+msgid "SET_CROUCH_SPEED"
+msgstr "蹲行速度"
+
+msgid "SET_FLY_SPEED"
+msgstr "飞行速度"
+
+msgid "SET_GRAVITY"
+msgstr "重力"
+
+msgid "SET_JUMP_HEIGHT"
+msgstr "跳跃高度"
+
+msgid "SET_EYE_HEIGHT"
+msgstr "视点高度"
+
+msgid "SET_FOV"
+msgstr "垂直视场角"
+
+msgid "SET_SENSITIVITY"
+msgstr "鼠标灵敏度"
+
+msgid "SET_STEP_HEIGHT"
+msgstr "跨步高度"
+
+msgid "SET_BODY_HEIGHT"
+msgstr "玩家身高"
+
+msgid "SET_BODY_RADIUS"
+msgstr "碰撞半径"
+
+msgid "SET_HEAD_BOB"
+msgstr "行走晃动"
+
+msgid "SET_INVERT_Y"
+msgstr "反转 Y 轴"
+
+msgid "SET_SPRINT_TOGGLE"
+msgstr "按一下切换加速"
+
+msgid "SET_CROUCH_TOGGLE"
+msgstr "按一下切换蹲下"
+
+msgid "SET_FREEZE_PLAYER"
+msgstr "冻结玩家"
+
+msgid "CMD_ZERO_VELOCITY"
+msgstr "重置速度"
+
+msgid "CMD_SAFE"
+msgstr "返回安全位置"
+
+msgid "SET_QUALITY"
+msgstr "画质预设"
+
+msgid "QUALITY_0"
+msgstr "低"
+
+msgid "QUALITY_1"
+msgstr "中"
+
+msgid "QUALITY_2"
+msgstr "高"
+
+msgid "QUALITY_3"
+msgstr "极高"
+
+msgid "QUALITY_4"
+msgstr "自定义"
+
+msgid "SET_RESOLUTION"
+msgstr "分辨率"
+
+msgid "SET_FULLSCREEN"
+msgstr "全屏"
+
+msgid "SET_VSYNC"
+msgstr "垂直同步"
+
+msgid "SET_FPS_LIMIT"
+msgstr "帧率上限"
+
+msgid "SET_RENDER_SCALE"
+msgstr "渲染比例"
+
+msgid "SET_MSAA"
+msgstr "多重采样 MSAA"
+
+msgid "SET_TAA"
+msgstr "时间抗锯齿 TAA"
+
+msgid "SET_FSR"
+msgstr "超分辨率 FSR"
+
+msgid "SET_FXAA"
+msgstr "快速抗锯齿 FXAA"
+
+msgid "SET_SHADOW_QUALITY"
+msgstr "阴影质量"
+
+msgid "SET_TEXTURE_FILTER"
+msgstr "纹理过滤"
+
+msgid "FILTER_0"
+msgstr "最近邻"
+
+msgid "FILTER_1"
+msgstr "线性"
+
+msgid "FILTER_2"
+msgstr "各向异性"
+
+msgid "SET_ANISOTROPY"
+msgstr "各向异性过滤"
+
+msgid "SET_LOD_BIAS"
+msgstr "细节层级偏移"
+
+msgid "SET_OCCLUSION"
+msgstr "遮挡剔除"
+
+msgid "SET_VEGETATION"
+msgstr "植被密度"
+
+msgid "SET_VIEW_DISTANCE"
+msgstr "渲染距离"
+
+msgid "SET_GLASS_QUALITY"
+msgstr "玻璃质量"
+
+msgid "SET_WATER_QUALITY"
+msgstr "水面反射质量"
+
+msgid "SET_POSTPROCESS"
+msgstr "后处理"
+
+msgid "SET_SHADER_QUALITY"
+msgstr "着色器质量"
+
+msgid "SET_UI_SCALE"
+msgstr "界面缩放"
+
+msgid "FPS_NONE"
+msgstr "不限"
+
+msgid "FPS_FORMAT"
+msgstr "{value} 帧/秒"
+
+msgid "RESTART_NEEDED"
+msgstr "重新启动后生效"
+
+msgid "CMD_OPEN_NEARBY"
+msgstr "打开附近的门"
+
+msgid "CMD_CLOSE_NEARBY"
+msgstr "关闭附近的门"
+
+msgid "CMD_RESET_NEARBY"
+msgstr "重置附近物件"
+
+msgid "CMD_RESET_INTERACTIONS"
+msgstr "重置本校交互"
+
+msgid "SET_SHOW_INTERACTIONS"
+msgstr "显示交互区域"
+
+msgid "SET_SHOW_COLLISIONS"
+msgstr "显示碰撞体"
+
+msgid "SET_INSPECTOR"
+msgstr "场景显示"
+
+msgid "INSPECT_0"
+msgstr "正常"
+
+msgid "INSPECT_1"
+msgstr "线框"
+
+msgid "INSPECT_2"
+msgstr "无光照"
+
+msgid "INSPECT_3"
+msgstr "法线"
+
+msgid "INSPECT_4"
+msgstr "深度"
+
+msgid "INSPECT_5"
+msgstr "材质 ID"
+
+msgid "INSPECT_6"
+msgstr "UV 坐标"
+
+msgid "INSPECT_7"
+msgstr "碰撞体"
+
+msgid "INSPECT_8"
+msgstr "交互对象"
+
+msgid "INSPECT_9"
+msgstr "建筑分区"
+
+msgid "INSPECT_10"
+msgstr "包围盒"
+
+msgid "INSPECT_11"
+msgstr "细节层级"
+
+msgid "INSPECT_12"
+msgstr "透明物体"
+
+msgid "INSPECT_13"
+msgstr "光源"
+
+msgid "INSPECT_14"
+msgstr "反射探针"
+
+msgid "INSPECT_15"
+msgstr "间接光覆盖"
+
+msgid "SET_FREE_CAMERA"
+msgstr "自由相机"
+
+msgid "SET_HUD"
+msgstr "显示准星和通知"
+
+msgid "SET_PROMPTS"
+msgstr "显示交互提示"
+
+msgid "SET_GRID"
+msgstr "三分构图网格"
+
+msgid "SET_DOF"
+msgstr "景深"
+
+msgid "SET_FOCUS_DISTANCE"
+msgstr "对焦距离"
+
+msgid "SET_FREEZE_TIME"
+msgstr "冻结时间"
+
+msgid "SET_FREEZE_WEATHER"
+msgstr "冻结天气"
+
+msgid "STAT_FOCAL"
+msgstr "等效焦距"
+
+msgid "CMD_SCREENSHOT"
+msgstr "无界面截图"
+
+msgid "CMD_SCREENSHOT_HIRES"
+msgstr "高分辨率截图"
+
+msgid "CMD_CAMERA_BOOKMARK"
+msgstr "保存相机视角"
+
+msgid "CMD_CAMERA_BOOKMARKS"
+msgstr "查看相机书签"
+
+msgid "CAMERA_DIST"
+msgstr "{value} 米"
+
+msgid "TIME_LABEL"
+msgstr "{h} 时 {m} 分"
+
+msgid "TONEMAP_5"
+msgstr "Khronos PBR Neutral"
+
+msgid "SET_BUILDING_LIGHTS"
+msgstr "本栋照明"
+
+msgid "SET_ROOM_LIGHTS"
+msgstr "本室照明"
+
+msgid "LIGHTING_NOTE"
+msgstr "单独的灯具开关优先，其次是房间、建筑和全校设置。"
+
+msgid "SUN_AUTO_NOTE"
+msgstr "开启手动调整后可设置方位角和高度角。"
+
+msgid "TELEPORT_NOTE"
+msgstr "输入 Godot 世界坐标，单位为米，Y 轴向上。"
+
+msgid "INPUT_HINT_FLIGHT"
+msgstr "{up} 上升，{down} 下降，滚轮调节飞行速度。"
+
+msgid "MSG_INVALID_TIME"
+msgstr "请输入 0 至 23 的小时和 0 至 59 的分钟。"
+
+msgid "EDIT_VALUE"
+msgstr "输入{label}"
+
+msgid "VALUE_RANGE"
+msgstr "{label} · {min} 至 {max}"
+
+msgid "MSG_INVALID_VALUE"
+msgstr "请输入范围内的数字。"
+
+msgid "SEARCH_PLACES"
+msgstr "按 Ctrl + F 可搜索地点、室号或书签。"
+
+msgid "SET_SPRINT_MULTIPLIER"
+msgstr "冲刺倍率"
+
+msgid "PLACE_WITH_CODE"
+msgstr "{place} · {code}"
+
+msgid "KEY_HINT"
+msgstr "{action}   {key}"

@@ -1,0 +1,1377 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Bandori Walk 0.1.0\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "APP_TITLE"
+msgstr "뱅드림 산책"
+
+msgid "SCHOOL_HANASAKIGAWA"
+msgstr "하나사키가와 여학원"
+
+msgid "SCHOOL_HANEOKA"
+msgstr "하네오카 여학원"
+
+msgid "SCHOOL_TSUKINOMORI"
+msgstr "츠키노모리 여학원"
+
+msgid "SHORT_HANASAKIGAWA"
+msgstr "하나사키가와"
+
+msgid "SHORT_HANEOKA"
+msgstr "하네오카"
+
+msgid "SHORT_TSUKINOMORI"
+msgstr "츠키노모리"
+
+msgid "LOAD_TITLE"
+msgstr "다음 학교"
+
+msgid "LOAD_PROGRESS"
+msgstr "불러오는 중"
+
+msgid "LOAD_READY"
+msgstr "준비 완료"
+
+msgid "MENU_PAUSED"
+msgstr "일시 정지"
+
+msgid "MENU_RESUME"
+msgstr "산책 계속하기"
+
+msgid "MENU_SCHOOL"
+msgstr "학교 변경"
+
+msgid "MENU_GATE"
+msgstr "정문으로 돌아가기"
+
+msgid "MENU_RENDERING"
+msgstr "화면 설정"
+
+msgid "MENU_CONTROLS"
+msgstr "조작 설정"
+
+msgid "MENU_LANGUAGE"
+msgstr "언어"
+
+msgid "MENU_RESET"
+msgstr "기본 설정 복원"
+
+msgid "MENU_ABOUT"
+msgstr "정보"
+
+msgid "MENU_QUIT"
+msgstr "게임 종료"
+
+msgid "ABOUT_BODY"
+msgstr "세 학교를 천천히 거닐어 보세요. 정문에서 출발해 복도와 안뜰, 계단을 지나 마음에 드는 교실을 찾아보세요."
+
+msgid "ABOUT_NOTE"
+msgstr "비공식 팬 작품입니다. 학교 배치에는 화면을 바탕으로 추정하거나 새로 만든 부분이 있습니다."
+
+msgid "ABOUT_LICENSE"
+msgstr "화면 글꼴"
+
+msgid "ABOUT_CREDITS"
+msgstr "게임에 글꼴 라이선스가 포함되어 있습니다."
+
+msgid "MENU_BACK"
+msgstr "뒤로"
+
+msgid "MENU_CLOSE"
+msgstr "닫기"
+
+msgid "MENU_CANCEL"
+msgstr "취소"
+
+msgid "MENU_CONFIRM"
+msgstr "확인"
+
+msgid "MENU_APPLY"
+msgstr "적용"
+
+msgid "MENU_YES"
+msgstr "예"
+
+msgid "MENU_NO"
+msgstr "아니요"
+
+msgid "MENU_QUIT_CONFIRM"
+msgstr "산책을 마칠까요?"
+
+msgid "MENU_RESET_CONFIRM"
+msgstr "조작, 화면 및 환경 설정을 기본값으로 되돌릴까요?"
+
+msgid "MENU_RESET_OBJECTS_CONFIRM"
+msgstr "이 학교에서 조작할 수 있는 모든 물체를 초기화할까요?"
+
+msgid "MENU_DELETE_CONFIRM"
+msgstr "‘{name}’ 책갈피를 삭제할까요?"
+
+msgid "MENU_ACTIVE"
+msgstr "현재"
+
+msgid "MENU_RELOAD"
+msgstr "학교 다시 불러오기"
+
+msgid "MENU_UNKNOWN"
+msgstr "N/A"
+
+msgid "MENU_OUTSIDE"
+msgstr "야외"
+
+msgid "MENU_NONE"
+msgstr "없음"
+
+msgid "MENU_OFF"
+msgstr "끄기"
+
+msgid "MENU_ON"
+msgstr "켜기"
+
+msgid "MENU_AUTO"
+msgstr "자동"
+
+msgid "MENU_DEFAULT"
+msgstr "기본"
+
+msgid "MENU_NAME"
+msgstr "이름"
+
+msgid "MENU_NEW"
+msgstr "새로 만들기"
+
+msgid "MENU_SEARCH"
+msgstr "장소 및 설정 검색"
+
+msgid "MENU_RESULTS"
+msgstr "검색 결과"
+
+msgid "MENU_EMPTY"
+msgstr "일치하는 설정 없음"
+
+msgid "MENU_LANGUAGE_NOTE"
+msgstr "선택한 언어는 즉시 적용되며 다음 실행 시에도 유지됩니다."
+
+msgid "MENU_BIND_HINT"
+msgstr "바꿀 키를 선택하세요. Esc 키로 취소할 수 있습니다."
+
+msgid "MENU_DEBUG_HINT"
+msgstr "디버그 도구 열기"
+
+msgid "INPUT_FORWARD"
+msgstr "앞으로"
+
+msgid "INPUT_BACKWARD"
+msgstr "뒤로"
+
+msgid "INPUT_LEFT"
+msgstr "왼쪽으로"
+
+msgid "INPUT_RIGHT"
+msgstr "오른쪽으로"
+
+msgid "INPUT_SPRINT"
+msgstr "달리기"
+
+msgid "INPUT_JUMP"
+msgstr "점프"
+
+msgid "INPUT_CROUCH"
+msgstr "웅크리기"
+
+msgid "INPUT_INTERACT"
+msgstr "상호 작용"
+
+msgid "INPUT_FLASHLIGHT"
+msgstr "손전등"
+
+msgid "INPUT_PAUSE"
+msgstr "일시 정지"
+
+msgid "INPUT_DEBUG"
+msgstr "디버그 도구"
+
+msgid "INPUT_FULLSCREEN"
+msgstr "전체 화면"
+
+msgid "INPUT_SCREENSHOT"
+msgstr "스크린샷"
+
+msgid "INPUT_MOUSE"
+msgstr "시점 이동"
+
+msgid "INPUT_MOUSE_LEFT"
+msgstr "마우스 왼쪽"
+
+msgid "INPUT_MOUSE_RIGHT"
+msgstr "마우스 오른쪽"
+
+msgid "INPUT_MOUSE_WHEEL"
+msgstr "마우스 휠"
+
+msgid "INPUT_UNBOUND"
+msgstr "미지정"
+
+msgid "INPUT_SPEED_HINT"
+msgstr "스페이스로 상승, C로 하강합니다. 휠로 비행 속도를 조절합니다."
+
+msgid "ACTION_OPEN_DOOR"
+msgstr "문 열기"
+
+msgid "ACTION_CLOSE_DOOR"
+msgstr "문 닫기"
+
+msgid "ACTION_CALL_ELEVATOR"
+msgstr "엘리베이터 호출"
+
+msgid "ACTION_CALL_UP"
+msgstr "올라가는 엘리베이터 호출"
+
+msgid "ACTION_CALL_DOWN"
+msgstr "내려가는 엘리베이터 호출"
+
+msgid "ACTION_SELECT_FLOOR"
+msgstr "{floor}층으로 이동"
+
+msgid "ACTION_OPEN_ELEVATOR"
+msgstr "엘리베이터 문 열기"
+
+msgid "ACTION_CLOSE_ELEVATOR"
+msgstr "엘리베이터 문 닫기"
+
+msgid "ACTION_PRESS"
+msgstr "버튼 누르기"
+
+msgid "ACTION_LIGHT_ON"
+msgstr "조명 켜기"
+
+msgid "ACTION_LIGHT_OFF"
+msgstr "조명 끄기"
+
+msgid "ACTION_OPEN_WINDOW"
+msgstr "창문 열기"
+
+msgid "ACTION_CLOSE_WINDOW"
+msgstr "창문 닫기"
+
+msgid "ACTION_OPEN"
+msgstr "열기"
+
+msgid "ACTION_CLOSE"
+msgstr "닫기"
+
+msgid "ACTION_INTERACT"
+msgstr "상호 작용"
+
+msgid "ACTION_OPEN_CURTAIN"
+msgstr "커튼 열기"
+
+msgid "ACTION_CLOSE_CURTAIN"
+msgstr "커튼 닫기"
+
+msgid "ACTION_OPEN_DRAWER"
+msgstr "서랍 열기"
+
+msgid "ACTION_CLOSE_DRAWER"
+msgstr "서랍 닫기"
+
+msgid "ACTION_OPEN_CABINET"
+msgstr "수납장 열기"
+
+msgid "ACTION_CLOSE_CABINET"
+msgstr "수납장 닫기"
+
+msgid "LIFT_IDLE"
+msgstr "대기 중"
+
+msgid "LIFT_CALL_RECEIVED"
+msgstr "호출 접수"
+
+msgid "LIFT_DOOR_OPENING"
+msgstr "문 열리는 중"
+
+msgid "LIFT_DOOR_OPEN"
+msgstr "문 열림"
+
+msgid "LIFT_DOOR_CLOSING"
+msgstr "문 닫히는 중"
+
+msgid "LIFT_ACCELERATING"
+msgstr "가속 중"
+
+msgid "LIFT_MOVING"
+msgstr "이동 중"
+
+msgid "LIFT_DECELERATING"
+msgstr "감속 중"
+
+msgid "LIFT_ARRIVED"
+msgstr "도착"
+
+msgid "LIFT_BLOCKED"
+msgstr "문에 장애물 감지"
+
+msgid "DOOR_OPEN"
+msgstr "열림"
+
+msgid "DOOR_CLOSED"
+msgstr "닫힘"
+
+msgid "DOOR_OPENING"
+msgstr "열리는 중"
+
+msgid "DOOR_CLOSING"
+msgstr "닫히는 중"
+
+msgid "DOOR_BLOCKED"
+msgstr "막힘"
+
+msgid "MSG_LOAD_FAILED"
+msgstr "{school}을 불러오지 못했습니다. 다시 시도하세요."
+
+msgid "MSG_SCREENSHOT"
+msgstr "{path}에 저장했습니다."
+
+msgid "MSG_SCREENSHOT_FAILED"
+msgstr "스크린샷을 저장할 수 없습니다."
+
+msgid "MSG_SAFE"
+msgstr "안전한 위치로 돌아왔습니다."
+
+msgid "MSG_BLOCKED"
+msgstr "앞을 가로막는 물체가 있습니다."
+
+msgid "MSG_UNSAFE"
+msgstr "이 위치에는 안전하게 설 공간이 없습니다."
+
+msgid "MSG_SAVED"
+msgstr "저장했습니다."
+
+msgid "MSG_RESET"
+msgstr "기본 설정을 복원했습니다."
+
+msgid "MSG_BOOKMARK_SAVED"
+msgstr "위치와 시점을 저장했습니다."
+
+msgid "MSG_CONFLICT"
+msgstr "이미 사용 중인 키입니다. 다른 키를 선택하세요."
+
+msgid "MSG_NO_TARGET"
+msgstr "근처에 조작할 수 있는 물체가 없습니다."
+
+msgid "MSG_REBIND"
+msgstr "새 키를 누르세요. Esc로 취소합니다."
+
+msgid "MSG_REBOUND"
+msgstr "키 설정을 변경했습니다."
+
+msgid "MSG_COPIED"
+msgstr "좌표를 복사했습니다."
+
+msgid "MSG_FOCUS"
+msgstr "화면을 클릭해 산책을 계속하세요"
+
+msgid "MSG_LOADING"
+msgstr "학교 준비 중"
+
+msgid "MSG_CANCELLED"
+msgstr "취소했습니다."
+
+msgid "MSG_TELEPORTED"
+msgstr "도착했습니다."
+
+msgid "MSG_INVALID_COORDS"
+msgstr "올바른 좌표 값 세 개를 입력하세요."
+
+msgid "MSG_INVALID_NAME"
+msgstr "책갈피 이름을 입력하세요."
+
+msgid "PLACE_GATE"
+msgstr "정문"
+
+msgid "PLACE_ENTRANCE"
+msgstr "학생 현관"
+
+msgid "PLACE_MAIN"
+msgstr "본관"
+
+msgid "PLACE_CLASSROOM"
+msgstr "교실"
+
+msgid "PLACE_STAIRS"
+msgstr "계단"
+
+msgid "PLACE_ROOF"
+msgstr "옥상"
+
+msgid "PLACE_COURT"
+msgstr "안뜰"
+
+msgid "PLACE_FIELD"
+msgstr "운동장"
+
+msgid "PLACE_GYM"
+msgstr "체육관"
+
+msgid "PLACE_HALL"
+msgstr "강당"
+
+msgid "PLACE_MUSIC"
+msgstr "음악실"
+
+msgid "PLACE_COUNCIL"
+msgstr "학생회실"
+
+msgid "PLACE_ASTRONOMY"
+msgstr "천문부실"
+
+msgid "PLACE_GARDEN"
+msgstr "정원"
+
+msgid "PLACE_GAZEBO"
+msgstr "정자"
+
+msgid "PLACE_LIBRARY"
+msgstr "도서관"
+
+msgid "PLACE_POOL"
+msgstr "수영장"
+
+msgid "PLACE_CORRIDOR"
+msgstr "복도"
+
+msgid "PLACE_CAFETERIA"
+msgstr "식당"
+
+msgid "PLACE_CLUB"
+msgstr "동아리관"
+
+msgid "PLACE_LIFT"
+msgstr "엘리베이터 홀"
+
+msgid "PLACE_ARCADE"
+msgstr "아케이드"
+
+msgid "PLACE_FOUNTAIN"
+msgstr "분수"
+
+msgid "PLACE_STAGE"
+msgstr "무대"
+
+msgid "PLACE_LOCKERS"
+msgstr "신발장"
+
+msgid "PLACE_TENNIS"
+msgstr "테니스장"
+
+msgid "PLACE_TRACK"
+msgstr "달리기 트랙"
+
+msgid "PLACE_AUDITORIUM"
+msgstr "강당"
+
+msgid "PLACE_ARCHERY"
+msgstr "궁도장"
+
+msgid "PLACE_LAB"
+msgstr "실험실"
+
+msgid "PLACE_PRACTICE"
+msgstr "합주실"
+
+msgid "PLACE_BILLBOARD"
+msgstr "게시판"
+
+msgid "PLACE_STREET"
+msgstr "학교 앞 거리"
+
+msgid "PLACE_BRIDGE"
+msgstr "연결 통로"
+
+msgid "PLACE_PAVILION"
+msgstr "정원 정자"
+
+msgid "PLACE_STUDENT_COUNCIL"
+msgstr "학생회실"
+
+msgid "PLACE_ELEVATOR"
+msgstr "엘리베이터"
+
+msgid "PLACE_RECEPTION"
+msgstr "현관 홀"
+
+msgid "PLACE_ROOF_ACCESS"
+msgstr "옥상 입구"
+
+msgid "DEBUG_TITLE"
+msgstr "디버그 도구"
+
+msgid "DEBUG_OVERVIEW"
+msgstr "개요"
+
+msgid "DEBUG_SCHOOL"
+msgstr "학교"
+
+msgid "DEBUG_TELEPORT"
+msgstr "장소"
+
+msgid "DEBUG_TIME"
+msgstr "시간"
+
+msgid "DEBUG_WEATHER"
+msgstr "날씨"
+
+msgid "DEBUG_LIGHTING"
+msgstr "조명"
+
+msgid "DEBUG_PLAYER"
+msgstr "플레이어"
+
+msgid "DEBUG_RENDERING"
+msgstr "렌더링"
+
+msgid "DEBUG_INTERACTION"
+msgstr "상호 작용"
+
+msgid "DEBUG_INSPECTOR"
+msgstr "장면 분석"
+
+msgid "DEBUG_PHOTO"
+msgstr "사진"
+
+msgid "DEBUG_SIMULATION"
+msgstr "디버그 중에도 시뮬레이션"
+
+msgid "STAT_VERSION"
+msgstr "게임 버전"
+
+msgid "STAT_GODOT"
+msgstr "엔진 버전"
+
+msgid "STAT_SCHOOL"
+msgstr "학교"
+
+msgid "STAT_BUILDING"
+msgstr "건물"
+
+msgid "STAT_FLOOR"
+msgstr "층"
+
+msgid "STAT_ROOM"
+msgstr "방"
+
+msgid "STAT_POSITION"
+msgstr "플레이어 좌표"
+
+msgid "STAT_CAMERA_POSITION"
+msgstr "카메라 좌표"
+
+msgid "STAT_CAMERA_DIRECTION"
+msgstr "카메라 방향"
+
+msgid "STAT_FOV"
+msgstr "수직 시야각"
+
+msgid "STAT_HOUR"
+msgstr "시간"
+
+msgid "STAT_WEATHER"
+msgstr "날씨"
+
+msgid "STAT_FPS"
+msgstr "프레임 속도"
+
+msgid "STAT_FRAME_MS"
+msgstr "프레임 시간"
+
+msgid "STAT_CPU_MS"
+msgstr "CPU 시간"
+
+msgid "STAT_GPU_MS"
+msgstr "GPU 시간"
+
+msgid "STAT_DRAW_CALLS"
+msgstr "드로 콜"
+
+msgid "STAT_OBJECTS"
+msgstr "보이는 물체"
+
+msgid "STAT_TRIANGLES"
+msgstr "삼각형"
+
+msgid "STAT_NODES"
+msgstr "노드"
+
+msgid "STAT_RAM_MB"
+msgstr "메모리"
+
+msgid "STAT_VRAM_MB"
+msgstr "비디오 메모리"
+
+msgid "STAT_RESOURCES"
+msgstr "불러온 리소스"
+
+msgid "STAT_TARGET"
+msgstr "조준 대상"
+
+msgid "STAT_ASSET_VERSION"
+msgstr "에셋 버전"
+
+msgid "STAT_BUILDINGS"
+msgstr "건물 목록"
+
+msgid "STAT_LOAD_MS"
+msgstr "로딩 시간"
+
+msgid "STAT_OBJECT_ID"
+msgstr "물체 ID"
+
+msgid "STAT_OBJECT_BUILDING"
+msgstr "소속 건물"
+
+msgid "STAT_DOOR_STATE"
+msgstr "문 상태"
+
+msgid "STAT_LIFT_FLOOR"
+msgstr "현재 층"
+
+msgid "STAT_LIFT_TARGET"
+msgstr "목표 층"
+
+msgid "STAT_LIFT_STATE"
+msgstr "작동 상태"
+
+msgid "STAT_LIFT_QUEUE"
+msgstr "요청 목록"
+
+msgid "STAT_BUTTON_BINDING"
+msgstr "버튼 연결"
+
+msgid "GROUP_STATUS"
+msgstr "현재 상태"
+
+msgid "GROUP_LOCATION"
+msgstr "현재 위치"
+
+msgid "GROUP_PERFORMANCE"
+msgstr "성능"
+
+msgid "GROUP_RESOURCES"
+msgstr "리소스"
+
+msgid "GROUP_CAMPUS"
+msgstr "캠퍼스"
+
+msgid "GROUP_WAYPOINTS"
+msgstr "학교 내 장소"
+
+msgid "GROUP_BOOKMARKS"
+msgstr "내 책갈피"
+
+msgid "GROUP_COORDINATES"
+msgstr "월드 좌표"
+
+msgid "GROUP_TIME"
+msgstr "시각"
+
+msgid "GROUP_PRESETS"
+msgstr "프리셋"
+
+msgid "GROUP_CYCLE"
+msgstr "시간 흐름"
+
+msgid "GROUP_SUN"
+msgstr "태양"
+
+msgid "GROUP_SKY"
+msgstr "하늘"
+
+msgid "GROUP_RAIN"
+msgstr "비"
+
+msgid "GROUP_WIND"
+msgstr "바람"
+
+msgid "GROUP_GROUND"
+msgstr "지면"
+
+msgid "GROUP_AMBIENT"
+msgstr "환경광"
+
+msgid "GROUP_LIGHTS"
+msgstr "조명"
+
+msgid "GROUP_SHADOWS"
+msgstr "그림자"
+
+msgid "GROUP_EFFECTS"
+msgstr "효과"
+
+msgid "GROUP_MOVEMENT"
+msgstr "이동"
+
+msgid "GROUP_PHYSICS"
+msgstr "물리"
+
+msgid "GROUP_VIEW"
+msgstr "시점"
+
+msgid "GROUP_BINDINGS"
+msgstr "키 설정"
+
+msgid "GROUP_DISPLAY"
+msgstr "화면"
+
+msgid "GROUP_QUALITY"
+msgstr "화질"
+
+msgid "GROUP_EDGES"
+msgstr "안티에일리어싱"
+
+msgid "GROUP_DETAILS"
+msgstr "세부 설정"
+
+msgid "GROUP_OBJECT"
+msgstr "상호 작용 대상"
+
+msgid "GROUP_LIFT"
+msgstr "엘리베이터"
+
+msgid "GROUP_ACTIONS"
+msgstr "조작"
+
+msgid "GROUP_ANALYSIS"
+msgstr "표시 모드"
+
+msgid "GROUP_OVERLAYS"
+msgstr "오버레이"
+
+msgid "GROUP_CAMERA"
+msgstr "카메라"
+
+msgid "GROUP_LENS"
+msgstr "렌즈"
+
+msgid "GROUP_CAPTURE"
+msgstr "촬영"
+
+msgid "GROUP_FREEZE"
+msgstr "고정"
+
+msgid "GROUP_INTERFACE"
+msgstr "인터페이스"
+
+msgid "GROUP_LANGUAGE"
+msgstr "표시 언어"
+
+msgid "GROUP_ABOUT"
+msgstr "작품 정보"
+
+msgid "COPY_COORDS"
+msgstr "좌표 복사"
+
+msgid "GO_BACK"
+msgstr "이전 위치"
+
+msgid "GO_COORDS"
+msgstr "좌표로 이동"
+
+msgid "BOOKMARK_NEW"
+msgstr "위치와 시점 저장"
+
+msgid "BOOKMARK_EMPTY"
+msgstr "저장한 책갈피가 없습니다."
+
+msgid "BOOKMARK_NAME"
+msgstr "책갈피 이름"
+
+msgid "BOOKMARK_RENAME"
+msgstr "이름 변경"
+
+msgid "BOOKMARK_DELETE"
+msgstr "삭제"
+
+msgid "BOOKMARK_SAVE"
+msgstr "저장"
+
+msgid "BOOKMARK_VISIT"
+msgstr "이동"
+
+msgid "TIME_0"
+msgstr "새벽"
+
+msgid "TIME_1"
+msgstr "등교"
+
+msgid "TIME_2"
+msgstr "오전"
+
+msgid "TIME_3"
+msgstr "정오"
+
+msgid "TIME_4"
+msgstr "오후"
+
+msgid "TIME_5"
+msgstr "방과 후"
+
+msgid "TIME_6"
+msgstr "해 질 녘"
+
+msgid "TIME_7"
+msgstr "땅거미"
+
+msgid "TIME_8"
+msgstr "밤"
+
+msgid "TIME_9"
+msgstr "자정"
+
+msgid "TIME_HOUR"
+msgstr "시"
+
+msgid "TIME_MINUTE"
+msgstr "분"
+
+msgid "TIME_SET"
+msgstr "시간 설정"
+
+msgid "RESET_TIME"
+msgstr "시간 초기화"
+
+msgid "RESET_WEATHER"
+msgstr "날씨 초기화"
+
+msgid "RESET_LIGHTING"
+msgstr "조명 초기화"
+
+msgid "RESET_KEYS"
+msgstr "키 설정 초기화"
+
+msgid "SET_HOUR"
+msgstr "현재 시각"
+
+msgid "SET_AUTO_TIME"
+msgstr "시간 흐름"
+
+msgid "SET_TIME_SCALE"
+msgstr "시간 배율"
+
+msgid "SET_SEASON"
+msgstr "계절"
+
+msgid "SEASON_0"
+msgstr "봄"
+
+msgid "SEASON_1"
+msgstr "여름"
+
+msgid "SEASON_2"
+msgstr "가을"
+
+msgid "SEASON_3"
+msgstr "겨울"
+
+msgid "SET_SUN_MANUAL"
+msgstr "태양 위치 수동 설정"
+
+msgid "SET_SUN_AZIMUTH"
+msgstr "방위각"
+
+msgid "SET_SUN_ELEVATION"
+msgstr "고도각"
+
+msgid "SET_SUN_ENERGY"
+msgstr "태양광 세기"
+
+msgid "SET_WEATHER"
+msgstr "날씨"
+
+msgid "WEATHER_0"
+msgstr "맑음"
+
+msgid "WEATHER_1"
+msgstr "구름 많음"
+
+msgid "WEATHER_2"
+msgstr "흐림"
+
+msgid "WEATHER_3"
+msgstr "가랑비"
+
+msgid "WEATHER_4"
+msgstr "비"
+
+msgid "WEATHER_5"
+msgstr "폭우"
+
+msgid "WEATHER_6"
+msgstr "비 갠 뒤"
+
+msgid "WEATHER_7"
+msgstr "안개"
+
+msgid "SET_CLOUD"
+msgstr "구름 양"
+
+msgid "SET_RAIN"
+msgstr "강수 강도"
+
+msgid "SET_RAIN_SPEED"
+msgstr "빗방울 속도"
+
+msgid "SET_WIND_DIRECTION"
+msgstr "풍향"
+
+msgid "SET_WIND_SPEED"
+msgstr "풍속"
+
+msgid "SET_FOG_DENSITY"
+msgstr "안개 밀도"
+
+msgid "SET_WETNESS"
+msgstr "지면 습도"
+
+msgid "SET_PUDDLES"
+msgstr "물웅덩이"
+
+msgid "SET_RAIN_GLASS"
+msgstr "유리창 빗방울"
+
+msgid "SET_TRANSITION"
+msgstr "날씨 전환 시간"
+
+msgid "SET_SUN_ENABLED"
+msgstr "햇빛"
+
+msgid "SET_SUN_COLOR"
+msgstr "태양 색상"
+
+msgid "SET_AMBIENT_COLOR"
+msgstr "환경광 색상"
+
+msgid "SET_AMBIENT_ENERGY"
+msgstr "환경광 세기"
+
+msgid "SET_EXPOSURE"
+msgstr "노출"
+
+msgid "SET_TEMPERATURE"
+msgstr "색온도"
+
+msgid "SET_SKY_BRIGHTNESS"
+msgstr "하늘 밝기"
+
+msgid "SET_INDOOR_LIGHTS"
+msgstr "실내조명"
+
+msgid "LIGHT_MODE_0"
+msgstr "자동"
+
+msgid "LIGHT_MODE_1"
+msgstr "모두 켜기"
+
+msgid "LIGHT_MODE_2"
+msgstr "모두 끄기"
+
+msgid "LIGHT_MODE_3"
+msgstr "건물별"
+
+msgid "LIGHT_MODE_4"
+msgstr "방별"
+
+msgid "SET_STREET_LIGHTS"
+msgstr "교내 가로등"
+
+msgid "SET_WINDOWS_GLOW"
+msgstr "창문 불빛"
+
+msgid "SET_SHADOWS"
+msgstr "그림자"
+
+msgid "SET_SHADOW_DISTANCE"
+msgstr "그림자 거리"
+
+msgid "SET_SHADOW_BIAS"
+msgstr "그림자 편향"
+
+msgid "SET_INDIRECT"
+msgstr "간접광"
+
+msgid "SET_REFLECTION_PROBE"
+msgstr "반사 프로브"
+
+msgid "SET_SSAO"
+msgstr "주변광 차폐 SSAO"
+
+msgid "SET_SSIL"
+msgstr "간접광 SSIL"
+
+msgid "SET_SSR"
+msgstr "화면 공간 반사 SSR"
+
+msgid "SET_FOG"
+msgstr "안개"
+
+msgid "SET_GLOW"
+msgstr "발광"
+
+msgid "SET_TONEMAP"
+msgstr "톤 매핑"
+
+msgid "TONEMAP_0"
+msgstr "선형"
+
+msgid "TONEMAP_1"
+msgstr "Reinhard"
+
+msgid "TONEMAP_2"
+msgstr "Filmic"
+
+msgid "TONEMAP_3"
+msgstr "ACES"
+
+msgid "TONEMAP_4"
+msgstr "AgX"
+
+msgid "COLOR_RED"
+msgstr "빨강"
+
+msgid "COLOR_GREEN"
+msgstr "초록"
+
+msgid "COLOR_BLUE"
+msgstr "파랑"
+
+msgid "SET_PLAYER_MODE"
+msgstr "이동 모드"
+
+msgid "MODE_0"
+msgstr "걷기"
+
+msgid "MODE_1"
+msgstr "비행"
+
+msgid "MODE_2"
+msgstr "충돌 무시"
+
+msgid "SET_WALK_SPEED"
+msgstr "걷기 속도"
+
+msgid "SET_SPRINT_SPEED"
+msgstr "달리기 속도"
+
+msgid "SET_CROUCH_SPEED"
+msgstr "웅크리기 속도"
+
+msgid "SET_FLY_SPEED"
+msgstr "비행 속도"
+
+msgid "SET_GRAVITY"
+msgstr "중력"
+
+msgid "SET_JUMP_HEIGHT"
+msgstr "점프 높이"
+
+msgid "SET_EYE_HEIGHT"
+msgstr "눈높이"
+
+msgid "SET_FOV"
+msgstr "수직 시야각"
+
+msgid "SET_SENSITIVITY"
+msgstr "마우스 감도"
+
+msgid "SET_STEP_HEIGHT"
+msgstr "걸음 높이"
+
+msgid "SET_BODY_HEIGHT"
+msgstr "플레이어 키"
+
+msgid "SET_BODY_RADIUS"
+msgstr "충돌 반경"
+
+msgid "SET_HEAD_BOB"
+msgstr "머리 흔들림"
+
+msgid "SET_INVERT_Y"
+msgstr "Y축 반전"
+
+msgid "SET_SPRINT_TOGGLE"
+msgstr "달리기 전환"
+
+msgid "SET_CROUCH_TOGGLE"
+msgstr "웅크리기 전환"
+
+msgid "SET_FREEZE_PLAYER"
+msgstr "플레이어 고정"
+
+msgid "CMD_ZERO_VELOCITY"
+msgstr "속도 초기화"
+
+msgid "CMD_SAFE"
+msgstr "안전 위치로"
+
+msgid "SET_QUALITY"
+msgstr "화질 프리셋"
+
+msgid "QUALITY_0"
+msgstr "낮음"
+
+msgid "QUALITY_1"
+msgstr "중간"
+
+msgid "QUALITY_2"
+msgstr "높음"
+
+msgid "QUALITY_3"
+msgstr "최고"
+
+msgid "QUALITY_4"
+msgstr "사용자 설정"
+
+msgid "SET_RESOLUTION"
+msgstr "해상도"
+
+msgid "SET_FULLSCREEN"
+msgstr "전체 화면"
+
+msgid "SET_VSYNC"
+msgstr "수직 동기화"
+
+msgid "SET_FPS_LIMIT"
+msgstr "최대 프레임"
+
+msgid "SET_RENDER_SCALE"
+msgstr "렌더링 배율"
+
+msgid "SET_MSAA"
+msgstr "멀티샘플링 MSAA"
+
+msgid "SET_TAA"
+msgstr "시간적 안티에일리어싱 TAA"
+
+msgid "SET_FSR"
+msgstr "업스케일링 FSR"
+
+msgid "SET_FXAA"
+msgstr "고속 안티에일리어싱 FXAA"
+
+msgid "SET_SHADOW_QUALITY"
+msgstr "그림자 품질"
+
+msgid "SET_TEXTURE_FILTER"
+msgstr "텍스처 필터"
+
+msgid "FILTER_0"
+msgstr "최근접"
+
+msgid "FILTER_1"
+msgstr "선형"
+
+msgid "FILTER_2"
+msgstr "이방성"
+
+msgid "SET_ANISOTROPY"
+msgstr "이방성 필터"
+
+msgid "SET_LOD_BIAS"
+msgstr "LOD 편향"
+
+msgid "SET_OCCLUSION"
+msgstr "오클루전 컬링"
+
+msgid "SET_VEGETATION"
+msgstr "식생 밀도"
+
+msgid "SET_VIEW_DISTANCE"
+msgstr "렌더링 거리"
+
+msgid "SET_GLASS_QUALITY"
+msgstr "유리 품질"
+
+msgid "SET_WATER_QUALITY"
+msgstr "수면 반사 품질"
+
+msgid "SET_POSTPROCESS"
+msgstr "후처리"
+
+msgid "SET_SHADER_QUALITY"
+msgstr "셰이더 품질"
+
+msgid "SET_UI_SCALE"
+msgstr "화면 배율"
+
+msgid "FPS_NONE"
+msgstr "무제한"
+
+msgid "FPS_FORMAT"
+msgstr "{value} fps"
+
+msgid "RESTART_NEEDED"
+msgstr "다시 시작한 후 적용"
+
+msgid "CMD_OPEN_NEARBY"
+msgstr "주변 문 열기"
+
+msgid "CMD_CLOSE_NEARBY"
+msgstr "주변 문 닫기"
+
+msgid "CMD_RESET_NEARBY"
+msgstr "주변 물체 초기화"
+
+msgid "CMD_RESET_INTERACTIONS"
+msgstr "학교 물체 초기화"
+
+msgid "SET_SHOW_INTERACTIONS"
+msgstr "상호 작용 영역 표시"
+
+msgid "SET_SHOW_COLLISIONS"
+msgstr "충돌체 표시"
+
+msgid "SET_INSPECTOR"
+msgstr "장면 표시"
+
+msgid "INSPECT_0"
+msgstr "일반"
+
+msgid "INSPECT_1"
+msgstr "와이어프레임"
+
+msgid "INSPECT_2"
+msgstr "음영 없음"
+
+msgid "INSPECT_3"
+msgstr "노멀"
+
+msgid "INSPECT_4"
+msgstr "깊이"
+
+msgid "INSPECT_5"
+msgstr "재질 ID"
+
+msgid "INSPECT_6"
+msgstr "UV 좌표"
+
+msgid "INSPECT_7"
+msgstr "충돌체"
+
+msgid "INSPECT_8"
+msgstr "상호 작용 물체"
+
+msgid "INSPECT_9"
+msgstr "건물 구역"
+
+msgid "INSPECT_10"
+msgstr "경계 상자"
+
+msgid "INSPECT_11"
+msgstr "LOD 단계"
+
+msgid "INSPECT_12"
+msgstr "투명 물체"
+
+msgid "INSPECT_13"
+msgstr "광원"
+
+msgid "INSPECT_14"
+msgstr "반사 프로브"
+
+msgid "INSPECT_15"
+msgstr "간접광 범위"
+
+msgid "SET_FREE_CAMERA"
+msgstr "자유 카메라"
+
+msgid "SET_HUD"
+msgstr "조준점 및 알림 표시"
+
+msgid "SET_PROMPTS"
+msgstr "상호 작용 안내 표시"
+
+msgid "SET_GRID"
+msgstr "삼분할 격자"
+
+msgid "SET_DOF"
+msgstr "피사계 심도"
+
+msgid "SET_FOCUS_DISTANCE"
+msgstr "초점 거리"
+
+msgid "SET_FREEZE_TIME"
+msgstr "시간 고정"
+
+msgid "SET_FREEZE_WEATHER"
+msgstr "날씨 고정"
+
+msgid "STAT_FOCAL"
+msgstr "환산 초점 거리"
+
+msgid "CMD_SCREENSHOT"
+msgstr "화면 표시 없이 촬영"
+
+msgid "CMD_SCREENSHOT_HIRES"
+msgstr "고해상도 PNG"
+
+msgid "CMD_CAMERA_BOOKMARK"
+msgstr "카메라 시점 저장"
+
+msgid "CMD_CAMERA_BOOKMARKS"
+msgstr "저장한 시점 보기"
+
+msgid "CAMERA_DIST"
+msgstr "{value} m"
+
+msgid "TIME_LABEL"
+msgstr "{h}시 {m}분"
+
+msgid "TONEMAP_5"
+msgstr "Khronos PBR Neutral"
+
+msgid "SET_BUILDING_LIGHTS"
+msgstr "현재 건물 조명"
+
+msgid "SET_ROOM_LIGHTS"
+msgstr "현재 방 조명"
+
+msgid "LIGHTING_NOTE"
+msgstr "개별 스위치, 방, 건물, 학교 전체 순서로 우선 적용합니다."
+
+msgid "SUN_AUTO_NOTE"
+msgstr "수동 설정을 켜면 태양의 방위각과 고도각을 변경할 수 있습니다."
+
+msgid "TELEPORT_NOTE"
+msgstr "Godot 월드 좌표를 미터 단위로 입력하세요. 위쪽은 Y축입니다."
+
+msgid "INPUT_HINT_FLIGHT"
+msgstr "{up} 키로 상승, {down} 키로 하강합니다. 휠로 비행 속도를 조절합니다."
+
+msgid "MSG_INVALID_TIME"
+msgstr "시는 0~23, 분은 0~59 사이로 입력하세요."
+
+msgid "EDIT_VALUE"
+msgstr "{label} 입력"
+
+msgid "VALUE_RANGE"
+msgstr "{label} · {min} ~ {max}"
+
+msgid "MSG_INVALID_VALUE"
+msgstr "표시된 범위 안의 숫자를 입력하세요."
+
+msgid "SEARCH_PLACES"
+msgstr "Ctrl + F로 장소, 방 번호 또는 책갈피를 검색할 수 있습니다."
+
+msgid "SET_SPRINT_MULTIPLIER"
+msgstr "달리기 배율"
+
+msgid "PLACE_WITH_CODE"
+msgstr "{place} · {code}"
+
+msgid "KEY_HINT"
+msgstr "{action}   {key}"

@@ -1,0 +1,461 @@
+# key | zh_CN | ja | en | ko
+APP_TITLE|漫步邦多利|バンドリ散歩|Bandori Walk|뱅드림 산책
+SCHOOL_HANASAKIGAWA|花咲川女子学园|花咲川女子学園|Hanasakigawa Girls' Academy|하나사키가와 여학원
+SCHOOL_HANEOKA|羽丘女子学园|羽丘女子学園|Haneoka Girls' Academy|하네오카 여학원
+SCHOOL_TSUKINOMORI|月之森女子学园|月ノ森女子学園|Tsukinomori Girls' Academy|츠키노모리 여학원
+SHORT_HANASAKIGAWA|花咲川|花咲川|Hanasakigawa|하나사키가와
+SHORT_HANEOKA|羽丘|羽丘|Haneoka|하네오카
+SHORT_TSUKINOMORI|月之森|月ノ森|Tsukinomori|츠키노모리
+LOAD_TITLE|前往校园|キャンパスへ|Next stop|다음 학교
+LOAD_PROGRESS|正在载入|読み込み中|Loading|불러오는 중
+LOAD_READY|准备就绪|準備完了|Ready|준비 완료
+MENU_PAUSED|已暂停|一時停止中|Paused|일시 정지
+MENU_RESUME|继续漫游|散歩を続ける|Resume walk|산책 계속하기
+MENU_SCHOOL|切换学校|学校を変える|Change school|학교 변경
+MENU_GATE|返回校门|正門に戻る|Return to gate|정문으로 돌아가기
+MENU_RENDERING|图像设置|グラフィック設定|Graphics|화면 설정
+MENU_CONTROLS|操作设置|操作設定|Controls|조작 설정
+MENU_LANGUAGE|语言|言語|Language|언어
+MENU_RESET|恢复默认设置|設定を初期化|Restore defaults|기본 설정 복원
+MENU_ABOUT|关于|この作品について|About|정보
+MENU_QUIT|退出游戏|ゲームを終了|Quit game|게임 종료
+ABOUT_BODY|在三座校园，按自己的步调散步。从正门出发，沿走廊、庭院和楼梯，找一间喜欢的教室。|三つの学校を自分のペースで歩いてみませんか。正門から廊下や中庭、階段をたどり、お気に入りの教室を探しましょう。|Take your time across three campuses. Follow the paths, corridors and stairs to a classroom you like.|세 학교를 천천히 거닐어 보세요. 정문에서 출발해 복도와 안뜰, 계단을 지나 마음에 드는 교실을 찾아보세요.
+ABOUT_NOTE|非官方同人作品。校园布局含依据画面推定和原创补充的部分。|非公式のファン作品です。校内の配置には映像からの推定と独自の創作を含みます。|An unofficial fan project. The campus layouts include interpretations and original additions.|비공식 팬 작품입니다. 학교 배치에는 화면을 바탕으로 추정하거나 새로 만든 부분이 있습니다.
+ABOUT_LICENSE|界面字体|表示フォント|Interface fonts|화면 글꼴
+ABOUT_CREDITS|字体许可随游戏附带。|フォントのライセンスは同梱されています。|Font licenses are included with the game.|게임에 글꼴 라이선스가 포함되어 있습니다.
+MENU_BACK|返回|戻る|Back|뒤로
+MENU_CLOSE|关闭|閉じる|Close|닫기
+MENU_CANCEL|取消|キャンセル|Cancel|취소
+MENU_CONFIRM|确认|決定|Confirm|확인
+MENU_APPLY|应用|適用|Apply|적용
+MENU_YES|是|はい|Yes|예
+MENU_NO|否|いいえ|No|아니요
+MENU_QUIT_CONFIRM|结束这次漫游吗？|散歩を終わりますか？|End this walk?|산책을 마칠까요?
+MENU_RESET_CONFIRM|将操作、画面和环境设置恢复为默认值吗？|操作・画面・環境の設定を初期値に戻しますか？|Reset controls, graphics and environment settings?|조작, 화면 및 환경 설정을 기본값으로 되돌릴까요?
+MENU_RESET_OBJECTS_CONFIRM|恢复本校所有可交互物件的初始状态吗？|この学校の操作できる物をすべて初期状態に戻しますか？|Reset all interactive objects at this school?|이 학교에서 조작할 수 있는 모든 물체를 초기화할까요?
+MENU_DELETE_CONFIRM|删除书签“{name}”吗？|「{name}」を削除しますか？|Delete “{name}”?|‘{name}’ 책갈피를 삭제할까요?
+MENU_ACTIVE|当前|現在|Current|현재
+MENU_RELOAD|重新加载学校|学校を再読み込み|Reload school|학교 다시 불러오기
+MENU_UNKNOWN|N/A|N/A|N/A|N/A
+MENU_OUTSIDE|室外|屋外|Outdoors|야외
+MENU_NONE|无|なし|None|없음
+MENU_OFF|关闭|オフ|Off|끄기
+MENU_ON|开启|オン|On|켜기
+MENU_AUTO|自动|自動|Auto|자동
+MENU_DEFAULT|默认|標準|Default|기본
+MENU_NAME|名称|名前|Name|이름
+MENU_NEW|新建|新規|New|새로 만들기
+MENU_SEARCH|查找地点和设置|場所・設定を検索|Search places and settings|장소 및 설정 검색
+MENU_RESULTS|搜索结果|検索結果|Search results|검색 결과
+MENU_EMPTY|没有匹配的设置|一致する設定はありません|No matching settings|일치하는 설정 없음
+MENU_LANGUAGE_NOTE|切换后立即生效，自动记住选择。|すぐに反映され、次回の起動時にも適用されます。|Changes apply immediately and are saved for your next walk.|선택한 언어는 즉시 적용되며 다음 실행 시에도 유지됩니다.
+MENU_BIND_HINT|选择一个按键以更改绑定。按 Esc 取消。|変更するキーを選択してください。Esc でキャンセルできます。|Select a key to rebind. Press Esc to cancel.|바꿀 키를 선택하세요. Esc 키로 취소할 수 있습니다.
+MENU_DEBUG_HINT|打开调试工具|デバッグを開く|Open debug tools|디버그 도구 열기
+INPUT_FORWARD|向前|前進|Move forward|앞으로
+INPUT_BACKWARD|向后|後退|Move backward|뒤로
+INPUT_LEFT|向左|左に移動|Move left|왼쪽으로
+INPUT_RIGHT|向右|右に移動|Move right|오른쪽으로
+INPUT_SPRINT|加速|ダッシュ|Sprint|달리기
+INPUT_JUMP|跳跃|ジャンプ|Jump|점프
+INPUT_CROUCH|蹲下|しゃがむ|Crouch|웅크리기
+INPUT_INTERACT|交互|調べる・操作|Interact|상호 작용
+INPUT_FLASHLIGHT|手电筒|懐中電灯|Flashlight|손전등
+INPUT_PAUSE|暂停|一時停止|Pause|일시 정지
+INPUT_DEBUG|调试工具|デバッグ|Debug tools|디버그 도구
+INPUT_FULLSCREEN|全屏|全画面|Fullscreen|전체 화면
+INPUT_SCREENSHOT|截图|スクリーンショット|Screenshot|스크린샷
+INPUT_MOUSE|鼠标观察|視点操作|Look around|시점 이동
+INPUT_MOUSE_LEFT|鼠标左键|マウス左ボタン|Left mouse|마우스 왼쪽
+INPUT_MOUSE_RIGHT|鼠标右键|マウス右ボタン|Right mouse|마우스 오른쪽
+INPUT_MOUSE_WHEEL|滚轮|ホイール|Mouse wheel|마우스 휠
+INPUT_UNBOUND|未绑定|未割り当て|Unbound|미지정
+INPUT_SPEED_HINT|空格上升，C 下降，滚轮调节飞行速度。|スペースで上昇、C で下降。ホイールで飛行速度を調整。|Space to rise, C to descend. Scroll to change flight speed.|스페이스로 상승, C로 하강합니다. 휠로 비행 속도를 조절합니다.
+ACTION_OPEN_DOOR|开门|ドアを開ける|Open door|문 열기
+ACTION_CLOSE_DOOR|关门|ドアを閉める|Close door|문 닫기
+ACTION_CALL_ELEVATOR|呼叫电梯|エレベーターを呼ぶ|Call elevator|엘리베이터 호출
+ACTION_CALL_UP|呼叫上行电梯|上りを呼ぶ|Call elevator up|올라가는 엘리베이터 호출
+ACTION_CALL_DOWN|呼叫下行电梯|下りを呼ぶ|Call elevator down|내려가는 엘리베이터 호출
+ACTION_SELECT_FLOOR|前往 {floor} 楼|{floor} 階へ行く|Go to floor {floor}|{floor}층으로 이동
+ACTION_OPEN_ELEVATOR|打开电梯门|扉を開ける|Open elevator doors|엘리베이터 문 열기
+ACTION_CLOSE_ELEVATOR|关闭电梯门|扉を閉める|Close elevator doors|엘리베이터 문 닫기
+ACTION_PRESS|按下按钮|ボタンを押す|Press button|버튼 누르기
+ACTION_LIGHT_ON|开灯|照明をつける|Turn lights on|조명 켜기
+ACTION_LIGHT_OFF|关灯|照明を消す|Turn lights off|조명 끄기
+ACTION_OPEN_WINDOW|打开窗户|窓を開ける|Open window|창문 열기
+ACTION_CLOSE_WINDOW|关上窗户|窓を閉める|Close window|창문 닫기
+ACTION_OPEN|打开|開ける|Open|열기
+ACTION_CLOSE|关闭|閉める|Close|닫기
+ACTION_INTERACT|交互|操作する|Interact|상호 작용
+ACTION_OPEN_CURTAIN|拉开窗帘|カーテンを開ける|Open curtain|커튼 열기
+ACTION_CLOSE_CURTAIN|拉上窗帘|カーテンを閉める|Close curtain|커튼 닫기
+ACTION_OPEN_DRAWER|拉开抽屉|引き出しを開ける|Open drawer|서랍 열기
+ACTION_CLOSE_DRAWER|推回抽屉|引き出しを閉める|Close drawer|서랍 닫기
+ACTION_OPEN_CABINET|打开柜门|戸棚を開ける|Open cabinet|수납장 열기
+ACTION_CLOSE_CABINET|关上柜门|戸棚を閉める|Close cabinet|수납장 닫기
+LIFT_IDLE|待机|待機中|Idle|대기 중
+LIFT_CALL_RECEIVED|已接收呼叫|呼び出し受付|Call received|호출 접수
+LIFT_DOOR_OPENING|开门中|開扉中|Opening|문 열리는 중
+LIFT_DOOR_OPEN|已开门|扉が開いています|Open|문 열림
+LIFT_DOOR_CLOSING|关门中|閉扉中|Closing|문 닫히는 중
+LIFT_ACCELERATING|加速中|加速中|Accelerating|가속 중
+LIFT_MOVING|运行中|運転中|Moving|이동 중
+LIFT_DECELERATING|减速中|減速中|Decelerating|감속 중
+LIFT_ARRIVED|已抵达|到着|Arrived|도착
+LIFT_BLOCKED|门口有阻挡|障害物を検知|Doorway blocked|문에 장애물 감지
+DOOR_OPEN|已打开|開いています|Open|열림
+DOOR_CLOSED|已关闭|閉まっています|Closed|닫힘
+DOOR_OPENING|打开中|開いています|Opening|열리는 중
+DOOR_CLOSING|关闭中|閉じています|Closing|닫히는 중
+DOOR_BLOCKED|受阻|障害物あり|Blocked|막힘
+MSG_LOAD_FAILED|无法载入{school}，请重试。|{school}を読み込めません。もう一度お試しください。|Could not load {school}. Please try again.|{school}을 불러오지 못했습니다. 다시 시도하세요.
+MSG_SCREENSHOT|截图已保存到 {path}|{path} に保存しました|Screenshot saved to {path}|{path}에 저장했습니다.
+MSG_SCREENSHOT_FAILED|截图保存失败|画像を保存できませんでした|Could not save screenshot|스크린샷을 저장할 수 없습니다.
+MSG_SAFE|已返回安全位置|安全な位置に戻りました|Returned to a safe position|안전한 위치로 돌아왔습니다.
+MSG_BLOCKED|有物体挡住了去路|障害物があります|Something is in the way|앞을 가로막는 물체가 있습니다.
+MSG_UNSAFE|该位置没有足够的落脚空间|ここには立てるスペースがありません|There is no safe footing here|이 위치에는 안전하게 설 공간이 없습니다.
+MSG_SAVED|已保存|保存しました|Saved|저장했습니다.
+MSG_RESET|已恢复默认设置|設定を初期化しました|Defaults restored|기본 설정을 복원했습니다.
+MSG_BOOKMARK_SAVED|已保存当前位置和视角|現在地と視点を保存しました|Saved position and view|위치와 시점을 저장했습니다.
+MSG_CONFLICT|按键已占用，请选择其他按键。|すでに割り当てられたキーです。別のキーを選んでください。|That key is in use. Choose another.|이미 사용 중인 키입니다. 다른 키를 선택하세요.
+MSG_NO_TARGET|附近没有可操作的物件|近くに操作できる物がありません|No interactive objects nearby|근처에 조작할 수 있는 물체가 없습니다.
+MSG_REBIND|按下新键，或按 Esc 取消|新しいキーを押してください。Esc でキャンセル|Press a new key or Esc to cancel|새 키를 누르세요. Esc로 취소합니다.
+MSG_REBOUND|已更新按键|キー設定を更新しました|Key binding updated|키 설정을 변경했습니다.
+MSG_COPIED|已复制坐标|座標をコピーしました|Coordinates copied|좌표를 복사했습니다.
+MSG_FOCUS|点击画面继续漫游|クリックして散歩を続ける|Click to resume your walk|화면을 클릭해 산책을 계속하세요
+MSG_LOADING|正在准备校园|校内を準備中|Preparing campus|학교 준비 중
+MSG_CANCELLED|已取消|キャンセルしました|Cancelled|취소했습니다.
+MSG_TELEPORTED|已抵达目的地|目的地に着きました|Arrived|도착했습니다.
+MSG_INVALID_COORDS|请输入三个有效的坐标值|有効な座標を三つ入力してください|Enter three valid coordinates|올바른 좌표 값 세 개를 입력하세요.
+MSG_INVALID_NAME|请填写书签名|名前を入力してください|Enter a bookmark name|책갈피 이름을 입력하세요.
+# 地点与调试
+PLACE_GATE|校门|正門|Front gate|정문
+PLACE_ENTRANCE|昇降口|昇降口|Student entrance|학생 현관
+PLACE_MAIN|主教学楼|本校舎|Main building|본관
+PLACE_CLASSROOM|教室|教室|Classroom|교실
+PLACE_STAIRS|楼梯|階段|Stairs|계단
+PLACE_ROOF|屋顶|屋上|Rooftop|옥상
+PLACE_COURT|中庭|中庭|Courtyard|안뜰
+PLACE_FIELD|操场|校庭|School grounds|운동장
+PLACE_GYM|体育馆|体育館|Gymnasium|체육관
+PLACE_HALL|礼堂|講堂|Assembly hall|강당
+PLACE_MUSIC|音乐教室|音楽室|Music room|음악실
+PLACE_COUNCIL|学生会室|生徒会室|Student council|학생회실
+PLACE_ASTRONOMY|天文部室|天文部室|Astronomy club|천문부실
+PLACE_GARDEN|花园|庭園|Garden|정원
+PLACE_GAZEBO|庭院凉亭|あずまや|Gazebo|정자
+PLACE_LIBRARY|图书馆|図書館|Library|도서관
+PLACE_POOL|泳池|プール|Pool|수영장
+PLACE_CORRIDOR|走廊|廊下|Corridor|복도
+PLACE_CAFETERIA|食堂|食堂|Cafeteria|식당
+PLACE_CLUB|部室楼|部室棟|Club building|동아리관
+PLACE_LIFT|电梯厅|エレベーターホール|Elevator lobby|엘리베이터 홀
+PLACE_ARCADE|拱廊|アーケード|Arcade|아케이드
+PLACE_FOUNTAIN|喷泉|噴水|Fountain|분수
+PLACE_STAGE|舞台|舞台|Stage|무대
+PLACE_LOCKERS|鞋柜|下駄箱|Shoe lockers|신발장
+PLACE_TENNIS|网球场|テニスコート|Tennis court|테니스장
+PLACE_TRACK|跑道|トラック|Running track|달리기 트랙
+PLACE_AUDITORIUM|礼堂|講堂|Auditorium|강당
+PLACE_ARCHERY|弓道场|弓道場|Archery hall|궁도장
+PLACE_LAB|实验室|実験室|Laboratory|실험실
+PLACE_PRACTICE|合奏室|合奏室|Rehearsal room|합주실
+PLACE_BILLBOARD|公告栏|掲示板|Notice board|게시판
+PLACE_STREET|校外街道|通学路|Street|학교 앞 거리
+PLACE_BRIDGE|连廊|渡り廊下|Connecting walkway|연결 통로
+PLACE_PAVILION|庭园亭|庭園のあずまや|Garden pavilion|정원 정자
+PLACE_STUDENT_COUNCIL|学生会室|生徒会室|Student council|학생회실
+PLACE_ELEVATOR|电梯|エレベーター|Elevator|엘리베이터
+PLACE_RECEPTION|门厅|玄関ホール|Entry hall|현관 홀
+PLACE_ROOF_ACCESS|屋顶入口|屋上入口|Roof access|옥상 입구
+DEBUG_TITLE|调试工具|デバッグ|Debug tools|디버그 도구
+DEBUG_OVERVIEW|概览|概要|Overview|개요
+DEBUG_SCHOOL|学校|学校|School|학교
+DEBUG_TELEPORT|地点|移動|Teleport|장소
+DEBUG_TIME|时间|時刻|Time|시간
+DEBUG_WEATHER|天气|天気|Weather|날씨
+DEBUG_LIGHTING|光照|照明|Lighting|조명
+DEBUG_PLAYER|玩家|プレイヤー|Player|플레이어
+DEBUG_RENDERING|渲染|描画|Rendering|렌더링
+DEBUG_INTERACTION|交互|操作対象|Interaction|상호 작용
+DEBUG_INSPECTOR|场景分析|シーン解析|Inspector|장면 분석
+DEBUG_PHOTO|摄影|撮影|Photo|사진
+DEBUG_SIMULATION|调试时继续模拟|デバッグ中も進行|Simulate while debugging|디버그 중에도 시뮬레이션
+STAT_VERSION|游戏版本|ゲームのバージョン|Game version|게임 버전
+STAT_GODOT|引擎版本|エンジンのバージョン|Godot version|엔진 버전
+STAT_SCHOOL|学校|学校|School|학교
+STAT_BUILDING|建筑|建物|Building|건물
+STAT_FLOOR|楼层|階|Floor|층
+STAT_ROOM|房间|部屋|Room|방
+STAT_POSITION|玩家坐标|プレイヤー座標|Position|플레이어 좌표
+STAT_CAMERA_POSITION|相机坐标|カメラ座標|Camera position|카메라 좌표
+STAT_CAMERA_DIRECTION|相机方向|カメラの向き|Camera direction|카메라 방향
+STAT_FOV|垂直视场角|垂直視野角|Vertical FOV|수직 시야각
+STAT_HOUR|时间|時刻|Time|시간
+STAT_WEATHER|天气|天気|Weather|날씨
+STAT_FPS|帧率|フレームレート|Frame rate|프레임 속도
+STAT_FRAME_MS|帧时间|フレーム時間|Frame time|프레임 시간
+STAT_CPU_MS|CPU 时间|CPU 時間|CPU time|CPU 시간
+STAT_GPU_MS|GPU 时间|GPU 時間|GPU time|GPU 시간
+STAT_DRAW_CALLS|绘制调用|描画コール|Draw calls|드로 콜
+STAT_OBJECTS|可见物体|表示オブジェクト|Visible objects|보이는 물체
+STAT_TRIANGLES|三角面|三角形|Triangles|삼각형
+STAT_NODES|节点|ノード|Nodes|노드
+STAT_RAM_MB|内存|メモリ|Memory|메모리
+STAT_VRAM_MB|显存|ビデオメモリ|Video memory|비디오 메모리
+STAT_RESOURCES|已加载资源|読込済みリソース|Loaded resources|불러온 리소스
+STAT_TARGET|瞄准物体|照準の対象|Target|조준 대상
+STAT_ASSET_VERSION|资产版本|アセットの版|Asset version|에셋 버전
+STAT_BUILDINGS|建筑列表|建物一覧|Buildings|건물 목록
+STAT_LOAD_MS|加载耗时|読込時間|Load time|로딩 시간
+STAT_OBJECT_ID|物体 ID|オブジェクト ID|Object ID|물체 ID
+STAT_OBJECT_BUILDING|所属建筑|所在建物|Building|소속 건물
+STAT_DOOR_STATE|门状态|扉の状態|Door state|문 상태
+STAT_LIFT_FLOOR|当前楼层|現在階|Current floor|현재 층
+STAT_LIFT_TARGET|目标楼层|目的階|Destination|목표 층
+STAT_LIFT_STATE|运行状态|運転状態|Elevator state|작동 상태
+STAT_LIFT_QUEUE|请求队列|待機リスト|Request queue|요청 목록
+STAT_BUTTON_BINDING|按钮绑定|ボタンの接続先|Button binding|버튼 연결
+GROUP_STATUS|当前状态|現在の状態|Status|현재 상태
+GROUP_LOCATION|当前位置|現在地|Location|현재 위치
+GROUP_PERFORMANCE|性能|パフォーマンス|Performance|성능
+GROUP_RESOURCES|资源|リソース|Resources|리소스
+GROUP_CAMPUS|校园|キャンパス|Campus|캠퍼스
+GROUP_WAYPOINTS|校园地点|校内の場所|Places|학교 내 장소
+GROUP_BOOKMARKS|我的书签|ブックマーク|Bookmarks|내 책갈피
+GROUP_COORDINATES|世界坐标|ワールド座標|World coordinates|월드 좌표
+GROUP_TIME|时刻|時刻|Time of day|시각
+GROUP_PRESETS|快速预设|プリセット|Presets|프리셋
+GROUP_CYCLE|时间流逝|時間の流れ|Clock|시간 흐름
+GROUP_SUN|太阳|太陽|Sun|태양
+GROUP_SKY|天空|空|Sky|하늘
+GROUP_RAIN|降雨|雨|Rain|비
+GROUP_WIND|风|風|Wind|바람
+GROUP_GROUND|地表|地面|Ground|지면
+GROUP_AMBIENT|环境光|環境光|Ambient light|환경광
+GROUP_LIGHTS|灯光|照明|Lights|조명
+GROUP_SHADOWS|阴影|影|Shadows|그림자
+GROUP_EFFECTS|效果|エフェクト|Effects|효과
+GROUP_MOVEMENT|移动|移動|Movement|이동
+GROUP_PHYSICS|物理|物理|Physics|물리
+GROUP_VIEW|视角|視点|View|시점
+GROUP_BINDINGS|按键绑定|キー設定|Key bindings|키 설정
+GROUP_DISPLAY|显示|画面|Display|화면
+GROUP_QUALITY|画质|画質|Quality|화질
+GROUP_EDGES|抗锯齿|アンチエイリアス|Anti-aliasing|안티에일리어싱
+GROUP_DETAILS|细节|ディテール|Detail|세부 설정
+GROUP_OBJECT|交互对象|操作対象|Object|상호 작용 대상
+GROUP_LIFT|电梯|エレベーター|Elevator|엘리베이터
+GROUP_ACTIONS|操作|操作|Actions|조작
+GROUP_ANALYSIS|显示模式|表示モード|View mode|표시 모드
+GROUP_OVERLAYS|叠加显示|オーバーレイ|Overlays|오버레이
+GROUP_CAMERA|相机|カメラ|Camera|카메라
+GROUP_LENS|镜头|レンズ|Lens|렌즈
+GROUP_CAPTURE|拍摄|撮影|Capture|촬영
+GROUP_FREEZE|冻结|固定|Freeze|고정
+GROUP_INTERFACE|界面|画面表示|Interface|인터페이스
+GROUP_LANGUAGE|显示语言|表示言語|Display language|표시 언어
+GROUP_ABOUT|关于本作|この作品について|About the game|작품 정보
+COPY_COORDS|复制坐标|座標をコピー|Copy position|좌표 복사
+GO_BACK|返回上一处|前の場所へ|Previous place|이전 위치
+GO_COORDS|前往坐标|ここへ移動|Go to position|좌표로 이동
+BOOKMARK_NEW|保存位置与视角|場所と視点を保存|Save position and view|위치와 시점 저장
+BOOKMARK_EMPTY|还没有书签|ブックマークはありません|No bookmarks yet|저장한 책갈피가 없습니다.
+BOOKMARK_NAME|书签名|ブックマーク名|Bookmark name|책갈피 이름
+BOOKMARK_RENAME|重命名|名前を変更|Rename|이름 변경
+BOOKMARK_DELETE|删除|削除|Delete|삭제
+BOOKMARK_SAVE|保存|保存|Save|저장
+BOOKMARK_VISIT|前往|移動|Go|이동
+# 时间、气象与光照
+TIME_0|清晨|早朝|Dawn|새벽
+TIME_1|上学|登校|Arrival|등교
+TIME_2|上午|午前|Morning|오전
+TIME_3|正午|正午|Noon|정오
+TIME_4|午后|午後|Afternoon|오후
+TIME_5|放学|放課後|After class|방과 후
+TIME_6|黄昏|夕暮れ|Sunset|해 질 녘
+TIME_7|蓝调时刻|薄暮|Twilight|땅거미
+TIME_8|夜晚|夜|Night|밤
+TIME_9|午夜|真夜中|Midnight|자정
+TIME_HOUR|小时|時|Hour|시
+TIME_MINUTE|分钟|分|Minute|분
+TIME_SET|应用时刻|時刻を設定|Set time|시간 설정
+RESET_TIME|恢复默认时间|時刻をリセット|Reset time|시간 초기화
+RESET_WEATHER|恢复默认天气|天気をリセット|Reset weather|날씨 초기화
+RESET_LIGHTING|恢复默认光照|照明をリセット|Reset lighting|조명 초기화
+RESET_KEYS|恢复默认按键|キー設定をリセット|Reset key bindings|키 설정 초기화
+SET_HOUR|当前时间|現在時刻|Current time|현재 시각
+SET_AUTO_TIME|自动推进时间|時間を進める|Advance time|시간 흐름
+SET_TIME_SCALE|时间倍率|時間倍率|Time scale|시간 배율
+SET_SEASON|季节|季節|Season|계절
+SEASON_0|春|春|Spring|봄
+SEASON_1|夏|夏|Summer|여름
+SEASON_2|秋|秋|Autumn|가을
+SEASON_3|冬|冬|Winter|겨울
+SET_SUN_MANUAL|手动调整太阳|太陽の位置を手動設定|Manual sun position|태양 위치 수동 설정
+SET_SUN_AZIMUTH|方位角|方位角|Azimuth|방위각
+SET_SUN_ELEVATION|高度角|高度角|Elevation|고도각
+SET_SUN_ENERGY|太阳强度|太陽の強さ|Sun energy|태양광 세기
+SET_WEATHER|天气|天気|Weather|날씨
+WEATHER_0|晴天|快晴|Clear|맑음
+WEATHER_1|多云|晴れ時々曇り|Cloudy|구름 많음
+WEATHER_2|阴天|曇り|Overcast|흐림
+WEATHER_3|小雨|小雨|Light rain|가랑비
+WEATHER_4|中雨|雨|Rain|비
+WEATHER_5|大雨|大雨|Heavy rain|폭우
+WEATHER_6|雨后|雨上がり|After rain|비 갠 뒤
+WEATHER_7|雾天|霧|Fog|안개
+SET_CLOUD|云量|雲量|Cloud cover|구름 양
+SET_RAIN|降雨强度|雨の強さ|Rain intensity|강수 강도
+SET_RAIN_SPEED|雨滴速度|雨の速さ|Fall speed|빗방울 속도
+SET_WIND_DIRECTION|风向|風向|Wind direction|풍향
+SET_WIND_SPEED|风速|風速|Wind speed|풍속
+SET_FOG_DENSITY|雾密度|霧の濃さ|Fog density|안개 밀도
+SET_WETNESS|地面湿度|地面の濡れ具合|Wetness|지면 습도
+SET_PUDDLES|水坑强度|水たまりの量|Puddles|물웅덩이
+SET_RAIN_GLASS|玻璃雨滴|ガラスの雨粒|Raindrops on glass|유리창 빗방울
+SET_TRANSITION|天气过渡时间|天気の移行時間|Transition time|날씨 전환 시간
+SET_SUN_ENABLED|太阳光|太陽光|Sunlight|햇빛
+SET_SUN_COLOR|太阳颜色|太陽の色|Sun tint|태양 색상
+SET_AMBIENT_COLOR|环境光颜色|環境光の色|Ambient tint|환경광 색상
+SET_AMBIENT_ENERGY|环境光强度|環境光の強さ|Ambient energy|환경광 세기
+SET_EXPOSURE|曝光|露出|Exposure|노출
+SET_TEMPERATURE|色温|色温度|Temperature|색온도
+SET_SKY_BRIGHTNESS|天空亮度|空の明るさ|Sky brightness|하늘 밝기
+SET_INDOOR_LIGHTS|室内照明|室内照明|Indoor lights|실내조명
+LIGHT_MODE_0|自动|自動|Automatic|자동
+LIGHT_MODE_1|全部打开|すべて点灯|All on|모두 켜기
+LIGHT_MODE_2|全部关闭|すべて消灯|All off|모두 끄기
+LIGHT_MODE_3|按建筑|建物ごと|By building|건물별
+LIGHT_MODE_4|按房间|部屋ごと|By room|방별
+SET_STREET_LIGHTS|校园路灯|外灯|Path lights|교내 가로등
+SET_WINDOWS_GLOW|窗户发光|窓明かり|Window glow|창문 불빛
+SET_SHADOWS|阴影|影|Shadows|그림자
+SET_SHADOW_DISTANCE|阴影距离|影の描画距離|Shadow distance|그림자 거리
+SET_SHADOW_BIAS|阴影偏移|影のバイアス|Shadow bias|그림자 편향
+SET_INDIRECT|间接光|間接光|Indirect light|간접광
+SET_REFLECTION_PROBE|反射探针|反射プローブ|Reflection probe|반사 프로브
+SET_SSAO|环境遮蔽 SSAO|環境遮蔽 SSAO|Ambient occlusion · SSAO|주변광 차폐 SSAO
+SET_SSIL|间接光 SSIL|間接光 SSIL|Indirect light · SSIL|간접광 SSIL
+SET_SSR|屏幕空间反射 SSR|画面空間反射 SSR|Screen reflections · SSR|화면 공간 반사 SSR
+SET_FOG|雾|霧|Fog|안개
+SET_GLOW|辉光|グロー|Glow|발광
+SET_TONEMAP|色调映射|トーンマッピング|Tone mapping|톤 매핑
+TONEMAP_0|线性|リニア|Linear|선형
+TONEMAP_1|Reinhard|Reinhard|Reinhard|Reinhard
+TONEMAP_2|Filmic|Filmic|Filmic|Filmic
+TONEMAP_3|ACES|ACES|ACES|ACES
+TONEMAP_4|AgX|AgX|AgX|AgX
+COLOR_RED|红|赤|Red|빨강
+COLOR_GREEN|绿|緑|Green|초록
+COLOR_BLUE|蓝|青|Blue|파랑
+# 角色与图像
+SET_PLAYER_MODE|移动模式|移動モード|Movement mode|이동 모드
+MODE_0|步行|徒歩|Walk|걷기
+MODE_1|飞行|飛行|Fly|비행
+MODE_2|穿墙|衝突なし|Noclip|충돌 무시
+SET_WALK_SPEED|步行速度|歩く速さ|Walk speed|걷기 속도
+SET_SPRINT_SPEED|冲刺速度|走る速さ|Sprint speed|달리기 속도
+SET_CROUCH_SPEED|蹲行速度|しゃがむ速さ|Crouch speed|웅크리기 속도
+SET_FLY_SPEED|飞行速度|飛行速度|Flight speed|비행 속도
+SET_GRAVITY|重力|重力|Gravity|중력
+SET_JUMP_HEIGHT|跳跃高度|ジャンプの高さ|Jump height|점프 높이
+SET_EYE_HEIGHT|视点高度|視点の高さ|Eye height|눈높이
+SET_FOV|垂直视场角|垂直視野角|Vertical FOV|수직 시야각
+SET_SENSITIVITY|鼠标灵敏度|マウス感度|Mouse sensitivity|마우스 감도
+SET_STEP_HEIGHT|跨步高度|段差の上限|Step height|걸음 높이
+SET_BODY_HEIGHT|玩家身高|プレイヤーの身長|Player height|플레이어 키
+SET_BODY_RADIUS|碰撞半径|衝突半径|Body radius|충돌 반경
+SET_HEAD_BOB|行走晃动|歩行時の揺れ|Head bob|머리 흔들림
+SET_INVERT_Y|反转 Y 轴|上下反転|Invert Y axis|Y축 반전
+SET_SPRINT_TOGGLE|按一下切换加速|ダッシュ切り替え|Toggle sprint|달리기 전환
+SET_CROUCH_TOGGLE|按一下切换蹲下|しゃがみ切り替え|Toggle crouch|웅크리기 전환
+SET_FREEZE_PLAYER|冻结玩家|プレイヤーを固定|Freeze player|플레이어 고정
+CMD_ZERO_VELOCITY|重置速度|速度をリセット|Stop movement|속도 초기화
+CMD_SAFE|返回安全位置|安全な場所へ|Safe position|안전 위치로
+SET_QUALITY|画质预设|画質プリセット|Preset|화질 프리셋
+QUALITY_0|低|低|Low|낮음
+QUALITY_1|中|中|Medium|중간
+QUALITY_2|高|高|High|높음
+QUALITY_3|极高|最高|Ultra|최고
+QUALITY_4|自定义|カスタム|Custom|사용자 설정
+SET_RESOLUTION|分辨率|解像度|Resolution|해상도
+SET_FULLSCREEN|全屏|全画面|Fullscreen|전체 화면
+SET_VSYNC|垂直同步|垂直同期|VSync|수직 동기화
+SET_FPS_LIMIT|帧率上限|最大フレームレート|Frame limit|최대 프레임
+SET_RENDER_SCALE|渲染比例|描画倍率|Render scale|렌더링 배율
+SET_MSAA|多重采样 MSAA|マルチサンプル MSAA|Multisampling · MSAA|멀티샘플링 MSAA
+SET_TAA|时间抗锯齿 TAA|時間アンチエイリアス TAA|Temporal AA · TAA|시간적 안티에일리어싱 TAA
+SET_FSR|超分辨率 FSR|超解像 FSR|Upscaling · FSR|업스케일링 FSR
+SET_FXAA|快速抗锯齿 FXAA|高速アンチエイリアス FXAA|Fast AA · FXAA|고속 안티에일리어싱 FXAA
+SET_SHADOW_QUALITY|阴影质量|影の品質|Shadow quality|그림자 품질
+SET_TEXTURE_FILTER|纹理过滤|テクスチャフィルタ|Texture filter|텍스처 필터
+FILTER_0|最近邻|ニアレスト|Nearest|최근접
+FILTER_1|线性|リニア|Linear|선형
+FILTER_2|各向异性|異方性|Anisotropic|이방성
+SET_ANISOTROPY|各向异性过滤|異方性フィルタ|Anisotropy|이방성 필터
+SET_LOD_BIAS|细节层级偏移|LOD バイアス|LOD bias|LOD 편향
+SET_OCCLUSION|遮挡剔除|オクルージョンカリング|Occlusion culling|오클루전 컬링
+SET_VEGETATION|植被密度|植生密度|Vegetation density|식생 밀도
+SET_VIEW_DISTANCE|渲染距离|描画距離|View distance|렌더링 거리
+SET_GLASS_QUALITY|玻璃质量|ガラスの品質|Glass quality|유리 품질
+SET_WATER_QUALITY|水面反射质量|水面反射の品質|Water reflections|수면 반사 품질
+SET_POSTPROCESS|后处理|ポストプロセス|Post-processing|후처리
+SET_SHADER_QUALITY|着色器质量|シェーダーの品質|Shader quality|셰이더 품질
+SET_UI_SCALE|界面缩放|表示倍率|UI scale|화면 배율
+FPS_NONE|不限|無制限|Unlimited|무제한
+FPS_FORMAT|{value} 帧/秒|{value} fps|{value} fps|{value} fps
+RESTART_NEEDED|重新启动后生效|再起動後に適用|Applies after restart|다시 시작한 후 적용
+# 交互 · 场景 · 摄影
+CMD_OPEN_NEARBY|打开附近的门|近くの扉を開く|Open nearby doors|주변 문 열기
+CMD_CLOSE_NEARBY|关闭附近的门|近くの扉を閉じる|Close nearby doors|주변 문 닫기
+CMD_RESET_NEARBY|重置附近物件|近くの物をリセット|Reset nearby objects|주변 물체 초기화
+CMD_RESET_INTERACTIONS|重置本校交互|校内の操作をリセット|Reset school objects|학교 물체 초기화
+SET_SHOW_INTERACTIONS|显示交互区域|操作範囲を表示|Interaction zones|상호 작용 영역 표시
+SET_SHOW_COLLISIONS|显示碰撞体|当たり判定を表示|Collision shapes|충돌체 표시
+SET_INSPECTOR|场景显示|シーンの表示|Scene display|장면 표시
+INSPECT_0|正常|通常|Normal|일반
+INSPECT_1|线框|ワイヤーフレーム|Wireframe|와이어프레임
+INSPECT_2|无光照|陰影なし|Unshaded|음영 없음
+INSPECT_3|法线|法線|Normals|노멀
+INSPECT_4|深度|深度|Depth|깊이
+INSPECT_5|材质 ID|マテリアル ID|Material ID|재질 ID
+INSPECT_6|UV 坐标|UV 座標|UV coordinates|UV 좌표
+INSPECT_7|碰撞体|当たり判定|Collision|충돌체
+INSPECT_8|交互对象|操作対象|Interactables|상호 작용 물체
+INSPECT_9|建筑分区|建物の区分|Building zones|건물 구역
+INSPECT_10|包围盒|境界ボックス|Bounds|경계 상자
+INSPECT_11|细节层级|LOD レベル|LOD levels|LOD 단계
+INSPECT_12|透明物体|透明オブジェクト|Transparency|투명 물체
+INSPECT_13|光源|光源|Light sources|광원
+INSPECT_14|反射探针|反射プローブ|Reflection probes|반사 프로브
+INSPECT_15|间接光覆盖|間接光の範囲|GI coverage|간접광 범위
+SET_FREE_CAMERA|自由相机|フリーカメラ|Free camera|자유 카메라
+SET_HUD|显示准星和通知|照準と通知を表示|Reticle and notices|조준점 및 알림 표시
+SET_PROMPTS|显示交互提示|操作ヒントを表示|Interaction prompts|상호 작용 안내 표시
+SET_GRID|三分构图网格|三分割ガイド|Rule of thirds|삼분할 격자
+SET_DOF|景深|被写界深度|Depth of field|피사계 심도
+SET_FOCUS_DISTANCE|对焦距离|ピント距離|Focus distance|초점 거리
+SET_FREEZE_TIME|冻结时间|時刻を固定|Freeze time|시간 고정
+SET_FREEZE_WEATHER|冻结天气|天気を固定|Freeze weather|날씨 고정
+STAT_FOCAL|等效焦距|換算焦点距離|Focal length|환산 초점 거리
+CMD_SCREENSHOT|无界面截图|画面表示なしで撮影|Clean screenshot|화면 표시 없이 촬영
+CMD_SCREENSHOT_HIRES|高分辨率截图|高解像度で撮影|High-resolution PNG|고해상도 PNG
+CMD_CAMERA_BOOKMARK|保存相机视角|カメラを保存|Save camera view|카메라 시점 저장
+CMD_CAMERA_BOOKMARKS|查看相机书签|保存した視点を見る|View saved cameras|저장한 시점 보기
+CAMERA_DIST|{value} 米|{value} m|{value} m|{value} m
+TIME_LABEL|{h} 时 {m} 分|{h} 時 {m} 分|{h}∶{m}|{h}시 {m}분
+TONEMAP_5|Khronos PBR Neutral|Khronos PBR Neutral|Khronos PBR Neutral|Khronos PBR Neutral
+SET_BUILDING_LIGHTS|本栋照明|現在の建物|This building|현재 건물 조명
+SET_ROOM_LIGHTS|本室照明|現在の部屋|This room|현재 방 조명
+LIGHTING_NOTE|单独的灯具开关优先，其次是房间、建筑和全校设置。|個別のスイッチを優先し、次に部屋、建物、学校全体の順で適用します。|Individual switches take priority, followed by room, building and campus settings.|개별 스위치, 방, 건물, 학교 전체 순서로 우선 적용합니다.
+SUN_AUTO_NOTE|开启手动调整后可设置方位角和高度角。|手動設定をオンにすると方位角と高度角を変更できます。|Enable manual position to set the sun’s azimuth and elevation.|수동 설정을 켜면 태양의 방위각과 고도각을 변경할 수 있습니다.
+TELEPORT_NOTE|输入 Godot 世界坐标，单位为米，Y 轴向上。|Godot のワールド座標をメートルで入力してください。上方向は Y 軸です。|Enter Godot world coordinates in metres, with Y pointing up.|Godot 월드 좌표를 미터 단위로 입력하세요. 위쪽은 Y축입니다.
+INPUT_HINT_FLIGHT|{up} 上升，{down} 下降，滚轮调节飞行速度。|{up} で上昇、{down} で下降。ホイールで飛行速度を調整。|{up} to rise, {down} to descend. Scroll to change flight speed.|{up} 키로 상승, {down} 키로 하강합니다. 휠로 비행 속도를 조절합니다.
+MSG_INVALID_TIME|请输入 0 至 23 的小时和 0 至 59 的分钟。|時は 0～23、分は 0～59 の範囲で入力してください。|Enter hours from 0 to 23 and minutes from 0 to 59.|시는 0~23, 분은 0~59 사이로 입력하세요.
+EDIT_VALUE|输入{label}|{label}を入力|Set {label}|{label} 입력
+VALUE_RANGE|{label} · {min} 至 {max}|{label}　{min} ～ {max}|{label} · {min} to {max}|{label} · {min} ~ {max}
+MSG_INVALID_VALUE|请输入范围内的数字。|範囲内の数値を入力してください。|Enter a number in the displayed range.|표시된 범위 안의 숫자를 입력하세요.
+SEARCH_PLACES|按 Ctrl + F 可搜索地点、室号或书签。|Ctrl + F で場所、部屋番号、ブックマークを検索できます。|Use Ctrl + F to find a place, room or bookmark.|Ctrl + F로 장소, 방 번호 또는 책갈피를 검색할 수 있습니다.
+SET_SPRINT_MULTIPLIER|冲刺倍率|ダッシュ倍率|Sprint multiplier|달리기 배율
+PLACE_WITH_CODE|{place} · {code}|{place} · {code}|{place} · {code}|{place} · {code}
+KEY_HINT|{action}   {key}|{action}   {key}|{action}   {key}|{action}   {key}

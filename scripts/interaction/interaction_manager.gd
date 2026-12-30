@@ -1,0 +1,337 @@
+extends Node3D
+## Interactions are indexed by stable source IDs and physics RIDs.
+## Only moving assemblies are ticked, independently of campus size.
+const Geo=preload("res://scripts/world/geometry.gd")
+const Kinematics=preload("res://scripts/interaction/mechanism.gd")
+const MASK:=1|4|8|16|64
+const DOORS:=["door","gate","cubicle"]
+const NAMES:={"door":"DOOR","gate":"DOOR","cubicle":"DOOR","curtain":"CURTAIN","drawer":"DRAWER","cabinet":"CABINET","window":"WINDOW"}
+var campus:Node3D
+var player:CharacterBody3D
+var atmosphere:Node
+var host:Node
+var groups:Dictionary={}
+var bodies:Dictionary={}
+var moving:Dictionary={}
+var modified:Dictionary={}
+var nearby:Dictionary={}
+var _space:RID
+var _ticks:=0.
+var _last_hit:Dictionary={}
+var _prev_tick:=-10.
+var _use_requested:=false
+var _last_minute:=-1
+var _all_ready:=false
+var _on:StandardMaterial3D
+var _off:StandardMaterial3D
+var _markers:Array=[]
+var _active_marks:Dictionary={}
+var blocked_count:=0
+var last_blocked:=""
+var max_parts:=0
+
+func configure(parent_campus:Node3D,actor:CharacterBody3D,environment:Node,controller:Node,prior:Dictionary) -> void:
+	campus=parent_campus
+	player=actor
+	atmosphere=environment
+	host=controller
+	name="Mechanisms"
+	process_physics_priority=-27
+	_space=get_world_3d().space
+	groups=campus.data.moving
+	_on=_indicator_material(Color("50f0c4"))
+	_off=_indicator_material(Color("fa9772"))
+	var start:=Time.get_ticks_usec()
+	for key in groups:
+		build(key,groups[key],prior.get(key))
+		if Time.get_ticks_usec()-start>18000:
+			await get_tree().process_frame
+			start=Time.get_ticks_usec()
+	_all_ready=true
+
+func _indicator_material(color:Color) -> StandardMaterial3D:
+	var mat:=StandardMaterial3D.new()
+	mat.albedo_color=color
+	mat.emission_enabled=true
+	mat.emission=color
+	mat.emission_energy_multiplier=1.35
+	return mat
+
+func _make_indicator(p:Dictionary) -> void:
+	var point:=MeshInstance3D.new()
+	var lamp:=BoxMesh.new()
+	lamp.size=Vector3(.010,.0035,.0025)
+	point.mesh=lamp
+	point.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	point.visibility_range_end=8.0
+	point.transform=p.origin*Transform3D(Basis.IDENTITY,Vector3(.014,.026,.0042))
+	add_child(point)
+	p.indicator=point
+
+func build(key:String,g:Dictionary,prior:Variant) -> void:
+	g.value=float(g.initial if prior==null else prior)
+	g.target=g.value
+	g.blocked=false
+	g.cooldown=-1.
+	if prior!=null:modified[key]=g.value
+	var sum:=Vector3.ZERO
+	var count:=0
+	for p in g.parts:
+		p.origin=Geo.xf(p.base)
+		p.axis=Geo.v(p.spec.get("axis",[0.,1.,0.])) if p.spec.mode!="fold" else Vector3.UP
+		p.handle=campus.handles.get(p.name,[])
+		p.followers=[]
+		for child in p.get("children",[]):
+			var follow:Array=campus.handles.get(child[0],[])
+			if not follow.is_empty():p.followers.append([follow,Geo.xf(child[1])])
+		if p.get("plate",false):_make_indicator(p)
+		var first:=Kinematics.transform(p,g.value)
+		var pick:=true
+		var local_shapes:Array=[]
+		for b in p.boxes:
+			var local:=Geo.xf(b[0])
+			var dim:=Geo.v(b[1])
+			local_shapes.append([local,dim,b[2]])
+			if b[2]!="pick":pick=false
+			sum+=first*local.origin
+			count+=1
+		p.local=local_shapes
+		p.body=RID()
+		if not local_shapes.is_empty():
+			var rid:=PhysicsServer3D.body_create()
+			p.body=rid
+			bodies[rid]=key
+			var layer:=4 if pick else (64 if g.kind=="window" else 16)
+			PhysicsServer3D.body_set_mode(rid,PhysicsServer3D.BODY_MODE_KINEMATIC)
+			PhysicsServer3D.body_set_collision_layer(rid,layer)
+			PhysicsServer3D.body_set_collision_mask(rid,0 if pick else 2)
+			PhysicsServer3D.body_attach_object_instance_id(rid,get_instance_id())
+			for box in local_shapes:
+				PhysicsServer3D.body_add_shape(rid,campus.shape(box[1]).get_rid(),box[0])
+			_set_pose(p,first)
+			PhysicsServer3D.body_set_space(rid,_space)
+		else:_set_pose(p,first)
+	g.center=sum/maxi(1,count)
+	var cell:=Vector2i(floori(g.center.x/6.),floori(g.center.z/6.))
+	if not nearby.has(cell):nearby[cell]=[]
+	nearby[cell].append(key)
+	max_parts=maxi(max_parts,g.parts.size())
+	if g.kind=="light":
+		for p in g.parts:
+			if p.has("indicator"):_markers.append([g,p.indicator])
+			
+func _set_pose(p:Dictionary,t:Transform3D) -> void:
+	if not p.handle.is_empty():Geo.instance_pose(p.handle,t)
+	for f in p.followers:Geo.instance_pose(f[0],t*f[1])
+	p.pose=t
+	if not p.body.is_valid():return
+	var frame:=t.orthonormalized()
+	if p.spec.mode=="retract" or not t.basis.get_scale().is_equal_approx(Vector3.ONE):
+		var delta:=frame.affine_inverse()*t
+		for j in p.local.size():
+			var box:Array=p.local[j]
+			var local:Transform3D=delta*box[0]
+			var size_:Vector3=box[1]*local.basis.get_scale().abs()
+			PhysicsServer3D.body_set_shape(p.body,j,campus.shape(size_.snapped(Vector3.ONE*.001)).get_rid())
+			PhysicsServer3D.body_set_shape_transform(p.body,j,local.orthonormalized())
+	PhysicsServer3D.body_set_state(p.body,PhysicsServer3D.BODY_STATE_TRANSFORM,frame)
+
+func _blocked(p:Dictionary,m:Transform3D) -> bool:
+	if not player.active or player.mode==2:return false
+	for local in p.local:
+		if local[2]=="pick":continue
+		var t:Transform3D=m*local[0]
+		var dim:Vector3=local[1]*t.basis.get_scale().abs()
+		if Kinematics.touches(t.orthonormalized(),dim,player.position,player.volume.height,player.volume.radius):
+			return true
+	return false
+
+func _place(g:Dictionary,q:float,guard:bool=true) -> bool:
+	var transforms:Array[Transform3D]=[]
+	for p in g.parts:
+		var t:=Kinematics.transform(p,q)
+		if guard and _blocked(p,t):return false
+		transforms.append(t)
+	for j in g.parts.size():_set_pose(g.parts[j],transforms[j])
+	g.value=q
+	return true
+
+func set_target(key:String,q:float,immediate:bool=false,guard:bool=true) -> bool:
+	if not groups.has(key):return false
+	var g:Dictionary=groups[key]
+	q=clampf(q,0.,1.)
+	g.blocked=false
+	if g.kind=="light":
+		atmosphere.set_lamp_group(g.group,1 if q>.5 else 2)
+		g.value=q
+		g.target=q
+		for p in g.parts:
+			if p.has("indicator"):p.indicator.material_override=_on if q>.5 else _off
+			elif not p.handle.is_empty() and p.local.size() and p.local[0][2]=="pick":
+				var press:Transform3D=p.origin
+				press.origin+=press.basis.z*.004
+				Geo.instance_pose(p.handle,press)
+				_active_marks[p.name]=[p,.14]
+		modified[key]=q
+		return true
+	g.target=q
+	if immediate:
+		moving.erase(key)
+		if not _place(g,q,guard):
+			g.target=g.value
+			g.blocked=true
+			return false
+	else:
+		var duration:=.64 if g.kind in DOORS else .47
+		if g.kind=="gate":duration=1.6
+		elif g.kind=="curtain":duration=.96
+		g.start=float(g.value)
+		g.elapsed=0.
+		g.duration=maxf(.07,duration*absf(g.target-g.start))
+		moving[key]=g
+	modified[key]=g.target
+	return true
+
+func toggle(key:String) -> bool:
+	if not groups.has(key):return false
+	var g:Dictionary=groups[key]
+	if _ticks<float(g.cooldown):return false
+	g.cooldown=_ticks+.085
+	var open:bool=atmosphere.get_light_state(g.group) if g.kind=="light" else (g.target>.5)
+	return set_target(key,0. if open else 1.)
+
+func _tick_motion(delta:float) -> void:
+	for key in moving.keys():
+		var g:Dictionary=moving[key]
+		g.elapsed+=delta
+		var f:=clampf(g.elapsed/g.duration,0.,1.)
+		var q:=lerpf(g.start,g.target,smoothstep(0.,1.,f))
+		var old:float=g.value
+		var steps:=maxi(1,ceili(absf(old-q)/.026))
+		var clear:=true
+		for j in steps:
+			if not _place(g,lerpf(old,q,float(j+1)/steps)):
+				clear=false
+				break
+		if not clear:
+			g.blocked=true
+			g.target=g.value
+			g.cooldown=_ticks+.05
+			modified[key]=g.value
+			moving.erase(key)
+			last_blocked=key
+			blocked_count+=1
+			if host.has_method("notify_blocked"):host.notify_blocked()
+		elif f>=1.0:
+			moving.erase(key)
+			if is_equal_approx(g.value,g.initial):modified.erase(key)
+	for key in _active_marks.keys():
+		var item:Array=_active_marks[key]
+		item[1]-=delta
+		if item[1]<=0.:
+			Geo.instance_pose(item[0].handle,item[0].origin)
+			_active_marks.erase(key)
+
+func nearby_keys(pos:Vector3,distance:float=5.) -> Array:
+	var center:=Vector2i(floori(pos.x/6.),floori(pos.z/6.))
+	var result:=[]
+	var n:=ceili(distance/6.)
+	for x in range(-n,n+1):
+		for z in range(-n,n+1):
+			for key in nearby.get(center+Vector2i(x,z),[]):
+				if pos.distance_to(groups[key].center)<=distance:result.append(key)
+	return result
+
+func local_action(action:String) -> void:
+	var all_:=action=="reset_interactions"
+	if all_:atmosphere.reset_light_overrides()
+	var keys:Array=modified.keys() if all_ else nearby_keys(player.position,6.)
+	for key in keys:
+		var g:Dictionary=groups[key]
+		if action in ["open_nearby","close_nearby"]:
+			if g.kind in DOORS:set_target(key,1. if action=="open_nearby" else 0.)
+		elif g.kind=="light":
+			atmosphere.set_lamp_group(g.group,0)
+			modified.erase(key)
+		else:set_target(key,float(g.initial))
+
+func cast(eye:Vector3,dir:Vector3) -> Dictionary:
+	var ray:=PhysicsRayQueryParameters3D.create(eye,eye+dir.normalized()*3.25,MASK,[player.get_rid()])
+	var result:=get_world_3d().direct_space_state.intersect_ray(ray)
+	if result.is_empty():return {}
+	var distance:=eye.distance_to(result.position)
+	if not bodies.has(result.rid):
+		if is_instance_valid(campus.lifts) and distance<=2.05:
+			var elevator:Dictionary=campus.lifts.target_info(result.collider)
+			if not elevator.is_empty():
+				elevator.collider=result.collider
+				elevator.distance=distance
+				return elevator
+		# Hanasakigawa has one thin fixed safety pane for a multi-sash unit.
+		# Permit picking a moving sash directly on the other face of that same unit only.
+		var surface:Array=campus.collision_info(result)
+		if surface.is_empty() or surface[2]!="window" or distance>2.:return {}
+		var pick:=PhysicsRayQueryParameters3D.create(eye,result.position+dir*.125,4|16|1,[player.get_rid()])
+		result=get_world_3d().direct_space_state.intersect_ray(pick)
+		if result.is_empty() or not bodies.has(result.rid) or groups[bodies[result.rid]].kind!="window":return {}
+		distance=eye.distance_to(result.position)
+	var key:String=bodies[result.rid]
+	var g:Dictionary=groups[key]
+	if distance>(3.22 if g.kind=="light" and campus.school=="tsukinomori" else (2.25 if g.kind=="gate" else 2.05)):return {}
+	var lit:bool=atmosphere.get_light_state(g.group) if g.kind=="light" else false
+	var verb:="ACTION_CLOSE" if g.target>.5 else "ACTION_OPEN"
+	if NAMES.has(g.kind):verb+="_"+str(NAMES[g.kind])
+	elif g.kind=="light":verb="ACTION_LIGHT_OFF" if lit else "ACTION_LIGHT_ON"
+	return {"key":verb,"id":key,"params":{},"distance":distance,"hit":result.position,"room":campus.data.rooms[int(g.room)],"value":g.value,"moving":moving.has(key),"binding":g.group}
+
+func use() -> bool:
+	var hit:=cast(player.camera.global_position,-player.camera.global_basis.z)
+	if hit.is_empty():return false
+	if hit.has("collider"):return campus.lifts.interact(hit.collider)
+	return toggle(hit.id)
+
+func request_use() -> void:_use_requested=true
+func aimed() -> Dictionary:return _last_hit
+
+func _clocks() -> void:
+	if campus.data.clocks.is_empty():return
+	var minute:=roundi(float(host.get_value("hour"))*60.)
+	if minute==_last_minute:return
+	_last_minute=minute
+	for r in campus.data.clocks:
+		if not campus.handles.has(r[0]):continue
+		var t:=Geo.xf(r[2])
+		var d:=float(minute-(9*60+35))*(TAU/720. if r[1]=="Hour" else TAU/60.)
+		t.basis=t.basis*Basis(Vector3.BACK,d)
+		Geo.instance_pose(campus.handles[r[0]],t)
+
+func _physics_process(delta:float) -> void:
+	if not _all_ready:return
+	_ticks+=delta
+	if not moving.is_empty() or not _active_marks.is_empty():_tick_motion(delta)
+	if _ticks-_prev_tick>=.25:
+		_prev_tick=_ticks
+		_clocks()
+		for pair in _markers:
+			pair[1].material_override=_on if atmosphere.get_light_state(pair[0].group) else _off
+	if not player.input_enabled or not player.active:
+		_use_requested=false
+		if not _last_hit.is_empty():
+			_last_hit={}
+			host.prompt("",{})
+		return
+	var hit:=cast(player.camera.global_position,-player.camera.global_basis.z)
+	if _use_requested:
+		_use_requested=false
+		use()
+	if hit.get("key","")!=_last_hit.get("key","") or hit.get("id","")!=_last_hit.get("id",""):
+		host.prompt(hit.get("key",""),hit.get("params",{}))
+	_last_hit=hit
+
+func _exit_tree() -> void:
+	for body in bodies:PhysicsServer3D.free_rid(body)
+	bodies.clear()
+	moving.clear()
+	nearby.clear()
+
+

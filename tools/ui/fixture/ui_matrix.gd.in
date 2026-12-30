@@ -1,0 +1,421 @@
+extends "res://tests/ui_harness.gd"
+## Exercise real Control event routing at production logical sizes with Vulkan.
+## No game world or production user's configuration is touched.
+
+var surface: SubViewport
+var profile := ""
+var run_stats: Dictionary = {}
+var checked_clicks := 0
+var checked_fields := 0
+var close_mem: Array = []
+var assert_count := 0
+var lang_checks: Dictionary = {}
+
+const SIZES := [
+	Vector2i(1280,720), Vector2i(1366,768), Vector2i(1920,1080), Vector2i(2560,1440),
+	Vector2i(3840,2160), Vector2i(3440,1440), Vector2i(1024,700), Vector2i(1280,1024),
+]
+const PAGES := ["home","school","language","rendering","controls","about"]
+
+
+func _ready() -> void:
+	start = Time.get_ticks_msec()
+	var args := OS.get_cmdline_user_args()
+	run_id = args[0] if not args.is_empty() else "matrix"
+	screenshots = DisplayServer.get_name() != "headless" and not args.has("skip_png")
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://qa/" + run_id))
+	surface = SubViewport.new()
+	surface.disable_3d = true
+	surface.size = Vector2i(1280, 720)
+	surface.size_2d_override = Vector2i(1600, 900)
+	surface.size_2d_override_stretch = true
+	surface.gui_embed_subwindows = true
+	surface.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(surface)
+	var bg := ColorRect.new()
+	bg.color = Color("8badca")
+	surface.add_child(bg)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var header := Label.new()
+	header.text = "UI QA   /   ISOLATED FIXTURE"
+	header.position = Vector2(1240, 24)
+	header.add_theme_color_override("font_color", Color("142441"))
+	surface.add_child(header)
+	settings.bookmarks.append({"id":"long","name":"きらめく夕暮れと放課後の長い散歩道ABCDEFGHIJKLMNOPQRSTUVWXYZ"})
+	settings["building_lights"] = 0
+	settings["room_lights"] = 0
+	_load_host_values()
+	ui = Overlay.new()
+	surface.add_child(ui)
+	ui.setup(self)
+	await settle()
+	print("MATRIX_START ", run_id, " renderer=", RenderingServer.get_current_rendering_driver_name(), " gpu=", RenderingServer.get_video_adapter_name())
+	if args.has("settings"):
+		await settings_audit()
+	elif args.has("actions"):
+		for locale in Ink.LANGUAGE_NAMES:
+			await check_actions(locale)
+	elif args.has("loops"):
+		await loops(15)
+	else:
+		for dim in SIZES:
+			await test_size(dim, 1.0, args.has("fast"))
+		await test_size(Vector2i(1366,768), 1.25, args.has("fast"))
+		await test_size(Vector2i(1920,1080), 0.85, args.has("fast"))
+		await test_size(Vector2i(1280,720), 0.7, args.has("fast"))
+		await test_size(Vector2i(1920,1080), 1.6, args.has("fast"))
+	ui.close()
+	await settle()
+	qa = {"settings_probe":settings_probe,"fixture":"standalone native UI with no campus model", "renderer":RenderingServer.get_current_rendering_driver_name(), "gpu":RenderingServer.get_video_adapter_name(), "id":run_id, "screenshots":captures, "layouts":layouts,"clicks":checked_clicks,"field_count":checked_fields,"assertions":assert_count, "language_checks":lang_checks, "warnings":warnings, "profiles":run_stats, "loop_snapshots":close_mem, "elapsed_ms":Time.get_ticks_msec()-start}
+	var report := FileAccess.open("res://qa/" + run_id + "/matrix.json", FileAccess.WRITE)
+	report.store_string(JSON.stringify(qa,"  "))
+	report.close()
+	print("MATRIX_END ",run_id, " captures=",captures," layouts=",layouts," clicks=",checked_clicks," checks=",assert_count," issues=",warnings.size())
+	get_tree().quit(0 if warnings.is_empty() else 2)
+
+
+func test_size(dim: Vector2i, zoom: float, fast: bool) -> void:
+	profile = "%dx%d_%.2f" % [dim.x,dim.y,zoom]
+	var ratio := minf(dim.x / 1600.0, dim.y / 900.0)
+	surface.size = dim
+	surface.size_2d_override = Vector2i(roundi(dim.x / ratio),roundi(dim.y / ratio))
+	settings.ui_scale = zoom
+	ui.refresh()
+	await settle()
+	print("PROFILE ", profile, " logical=", surface.get_visible_rect().size)
+	var before := [layouts,captures]
+	for locale in Ink.LANGUAGE_NAMES:
+		settings.language = locale
+		ui.scrolls.clear()
+		if not lang_checks.has(locale):
+			ui.refresh()
+			await settle(2)
+			verify_language(locale)
+		var pages := ["home","language"] if fast else PAGES
+		for pause_page in pages:
+			ui.show_pause(pause_page)
+			await check_panel(locale + "_pause_" + pause_page, pause_page == "home" and locale == "zh_CN")
+		var tabs := ["overview","weather","rendering","teleport"] if fast else Deck.TABS
+		for tab in tabs:
+			ui.show_debug(tab)
+			await check_panel(locale + "_" + tab, (tab == "weather" and locale == "en") or (tab == "time" and locale == "ja") or (tab == "rendering" and locale == "ko"))
+		ui.close()
+		await settle(2)
+		for prompt_key in ["ACTION_OPEN_DOOR", "ACTION_SELECT_FLOOR", "ACTION_CLOSE_ELEVATOR", "ACTION_CLOSE_DOOR"]:
+			var lift: bool = prompt_key in Overlay.LIFT_PROMPTS
+			ui.prompt(prompt_key, {"floor":5} if prompt_key == "ACTION_SELECT_FLOOR" else {})
+			await settle(2)
+			var box := ui._hint.get_global_rect()
+			var center := box.get_center() / ui.ui_size
+			var tag: String = profile + "_" + locale + "_" + prompt_key
+			verify(ui._hint.visible and surface.get_visible_rect().encloses(box), tag + " outside viewport")
+			verify(absf(center.x - 0.5) < 0.005 and absf(center.y - (0.86 if lift else 0.74)) < 0.005, tag + " center " + str(center))
+			if lift:
+				verify(box.position.y > ui.ui_size.y * 0.8 and box.end.y < ui.ui_size.y * 0.95, tag + " elevator controls covered")
+			if screenshots and locale == "zh_CN" and profile in ["1280x720_1.00", "1920x1080_1.60"] and prompt_key in ["ACTION_OPEN_DOOR", "ACTION_SELECT_FLOOR"]:
+				await take(tag)
+		ui.prompt("")
+	run_stats[profile] = {"size": [dim.x,dim.y], "logical":str(surface.get_visible_rect().size),"ui_scale":zoom,"layout_count":layouts-before[0],"captures":captures-before[1]}
+
+
+func verify_language(locale: String) -> void:
+	var tr_source: Translation = Overlay.CATALOGS[locale]
+	var chars := {}
+	var keys := tr_source.get_message_list()
+	verify(keys.size() == Overlay.CATALOGS["zh_CN"].get_message_count(), locale + " key count")
+	for key in keys:
+		var expected := str(tr_source.get_message(key))
+		verify(not expected.is_empty() and tr(key) == expected and expected != key, locale + " missing " + key)
+		for c in expected:
+			chars[c.unicode_at(0)] = true
+	var server := TextServerManager.get_primary_interface()
+	for font in [ui.skin.text_font, ui.skin.title_font]:
+		var resources: Array[RID] = font.get_rids()
+		for code_point in chars:
+			var covered := false
+			for rid in resources:
+				if server.font_has_char(rid, code_point) and server.font_get_glyph_index(rid, 16, code_point, 0) != 0:
+					covered = true
+					break
+			verify(covered, locale + " missing glyph " + String.chr(code_point))
+	lang_checks[locale] = {"keys": keys.size(), "unicode_scalars": chars.size(), "fonts_checked":2}
+
+
+func check_panel(key: String, save := false) -> void:
+	await settle(3)
+	var tag := profile + "_" + key
+	layouts += 1
+	if is_instance_valid(ui.deck):
+		var deck := ui.deck
+		var panel := deck._main.get_global_rect()
+		var viewport := surface.get_visible_rect()
+		verify(viewport.grow(1).encloses(panel), tag + " panel overflow " + str(panel))
+		var scrollbar := deck.scroller.get_h_scroll_bar()
+		verify(scrollbar.max_value <= scrollbar.page + 3, tag + " scroll width overflow " + str(scrollbar.max_value - scrollbar.page))
+		audit_widgets(deck, tag)
+		if ui.mode == "debug":
+			var nav: ScrollContainer = deck._tab_buttons.overview.get_parent().get_parent()
+			var vertical := nav.get_v_scroll_bar()
+			verify(vertical.max_value <= vertical.page + 2, tag + " navigation scroll " + str(vertical.max_value - vertical.page))
+		for id in deck.elements:
+			var control: Control = deck.elements[id]
+			if not is_instance_valid(control):
+				warn(tag + " invalid element " + id)
+			elif control.is_visible_in_tree():
+				checked_fields += 1
+				if control is Button or control is HSlider:
+					verify(control.size.y >= 11 and control.size.x >= 11, tag + " collapsed target " + id)
+	if save and screenshots:
+		await take(tag)
+
+
+func take(tag: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image := surface.get_texture().get_image()
+	verify(image.get_size() == surface.size, tag + " wrong image size")
+	var path := "res://qa/%s/%s.png" % [run_id,tag]
+	verify(image.save_png(path) == OK, tag + " write failed")
+	captures += 1
+
+
+func verify(condition: bool, note: String) -> void:
+	assert_count += 1
+	if not condition:
+		warn(note)
+
+
+func _mouse(position: Vector2, pressed: bool, index := MOUSE_BUTTON_LEFT) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	motion.global_position = position
+	surface.push_input(motion, true)
+	var event := InputEventMouseButton.new()
+	event.position = position
+	event.global_position = position
+	event.button_index = index
+	event.pressed = pressed
+	surface.push_input(event, true)
+
+
+func _click(node: Control, ratio := 0.5) -> void:
+	var parent := node.get_parent()
+	while parent and not parent is ScrollContainer:
+		parent = parent.get_parent()
+	if parent is ScrollContainer:
+		parent.ensure_control_visible(node)
+		await settle(2)
+	var point := node.get_global_rect().position + node.size * Vector2(ratio, 0.5)
+	_mouse(point,true)
+	await settle(1)
+	_mouse(point,false)
+	await settle(4)
+	checked_clicks += 1
+
+
+func check_actions(locale: String) -> void:
+	profile = locale
+	settings.language = "en" if locale != "en" else "zh_CN"
+	ui.show_pause()
+	await settle()
+	await _click(ui.deck.elements.menu_language)
+	verify(ui.page == "language", locale + " open language")
+	if ui.page != "language":
+		return
+	await _click(ui.deck.elements["lang_"+locale])
+	verify(ui.language == locale, locale + " language switch")
+	ui.toggle_pause()
+	await settle()
+	await _click(ui.deck.elements.menu_controls)
+	await _click(ui.deck.elements.key_forward)
+	verify(settings.bindings.forward == "K", locale + " rebind")
+	ui.toast("",{},0.0)
+	ui.toggle_pause()
+	await settle()
+	await _click(ui.deck.elements.menu_reset)
+	verify(is_instance_valid(ui.deck._dialog), locale + " confirm reset")
+	ui.toggle_pause()
+	await settle()
+	verify(ui.mode == "pause" and not is_instance_valid(ui.deck._dialog), locale + " dismiss")
+	await _click(ui.deck.elements.menu_resume)
+	verify(ui.mode == "", locale + " resume")
+	ui.toggle_debug()
+	await settle()
+	for tab in Deck.TABS:
+		await _click(ui.deck._tab_buttons[tab])
+		verify(ui.page == tab, locale + " switch tab " + tab)
+	await _click(ui.deck._tab_buttons.time)
+	await _click(ui.deck.elements.time_6)
+	verify(is_equal_approx(settings.hour,17.5), locale + " time preset")
+	await _click(ui.deck.elements.hour,0.5)
+	verify(absf(float(settings.hour)-12.0)<0.35, locale + " time slider " + str(settings.hour))
+	var fields: Array[LineEdit] = ui.deck._clock_inputs
+	fields[0].text = "24"
+	fields[1].text = "99"
+	fields[0].text_submitted.emit("24")
+	verify(absf(float(settings.hour)-12.0) < 0.35 and ui._notice_key == "MSG_INVALID_TIME", locale + " invalid time handled")
+	fields[0].text = "07"
+	fields[1].text = "15"
+	fields[1].text_submitted.emit("15")
+	await settle()
+	verify(is_equal_approx(float(settings.hour), 7.25), locale + " hour and minute entry")
+	ui.toast("",{},0.0)
+	var old_auto: bool = settings.auto_time
+	await _click(ui.deck.elements.auto_time)
+	verify(settings.auto_time != old_auto, locale + " toggle auto time")
+	await _click(ui.deck._tab_buttons.weather)
+	settings.weather = 0
+	await _click(ui.deck.elements.weather.get_child(4))
+	verify(settings.weather == 4, locale + " weather preset")
+	var rain_bar: HSlider = ui.deck.elements.rain
+	var editor: Button = rain_bar.get_parent().get_child(2)
+	await _click(editor)
+	verify(is_instance_valid(ui.deck._dialog), locale + " value modal")
+	if is_instance_valid(ui.deck._dialog):
+		var value: LineEdit = _first_edit(ui.deck._dialog)
+		value.text = "101"
+		value.text_submitted.emit(value.text)
+		verify(is_instance_valid(ui.deck._dialog) and ui._notice_key == "MSG_INVALID_VALUE", locale + " reject invalid percentage")
+		ui.toast("",{},0.0)
+		value.text = "57"
+		if screenshots and locale == "zh_CN":
+			await take("zh_CN_value_modal")
+		value.text_submitted.emit(value.text)
+		await settle()
+		verify(is_equal_approx(float(settings.rain),0.57) and not is_instance_valid(ui.deck._dialog), locale + " percentage entry")
+	await _click(ui.deck._tab_buttons.lighting)
+	verify(ui.deck.elements.has("building_lights") and ui.deck.elements.has("room_lights"), locale + " lighting area controls")
+	await _click(ui.deck.elements.ambient_color)
+	verify(ui.deck.elements.ambient_color.get_parent().get_parent().get_child(1).visible, locale + " RGB sliders")
+	await _click(ui.deck._tab_buttons.rendering)
+	await _click(ui.deck.elements.quality)
+	var popup: PopupMenu = ui.deck.elements.quality.get_popup()
+	verify(popup.visible, locale + " quality selector")
+	if screenshots and locale == "ja":
+		await take("ja_quality_dropdown")
+	popup.hide()
+	var key_event := InputEventKey.new()
+	key_event.keycode = KEY_F
+	key_event.ctrl_pressed = true
+	key_event.pressed = true
+	surface.push_input(key_event, true)
+	key_event.pressed = false
+	surface.push_input(key_event, true)
+	await settle(2)
+	verify(ui.deck._find_row.visible, locale + " keyboard find")
+	if not ui.deck._find_row.visible:
+		ui.deck.search()
+	await settle()
+	ui.deck._finder.text = "fov"
+	ui.deck._finder.text_changed.emit("fov")
+	await settle()
+	verify(ui.deck._results.get_child_count() >= 1, locale + " search match")
+	if ui.deck._results.get_child_count():
+		await _click(ui.deck._results.get_child(0))
+		verify(ui.page == "player", locale + " navigate search")
+	if ui.page == "player":
+		var mult: HSlider = ui.deck.elements.sprint_multiplier
+		mult.value = 2.2
+		await settle()
+		verify(is_equal_approx(float(settings.walk_speed)*2.2, float(settings.sprint_speed)), locale + " multiplier writes sprint speed")
+		ui.deck.elements.walk_speed.value = 2.1
+		await settle()
+		verify(is_equal_approx(mult.value, float(settings.sprint_speed)/float(settings.walk_speed)), locale + " multiplier reads speeds")
+		ui.deck.search()
+		await settle()
+		ui.deck._finder.text = "2-A"
+		ui.deck._finder.text_changed.emit("2-A")
+		await settle()
+		if ui.deck._results.get_child_count():
+			await _click(ui.deck._results.get_child(0))
+			verify(ui.page == "teleport", locale + " searchable places")
+		else:
+			warn(locale + " missing place search")
+	await _click(ui.deck._tab_buttons.teleport)
+	await _click(ui.deck.elements.save_bookmark)
+	var input: LineEdit = _first_edit(ui.deck._dialog)
+	verify(input != null, locale + " bookmark form")
+	if input:
+		input.text = "QA-" + locale
+		input.text_submitted.emit(input.text)
+		await settle()
+		verify(settings.bookmarks[-1].name == "QA-" + locale, locale + " save bookmark")
+	await _click(ui.deck.elements.place_1)
+	verify(history[-1][0] == "teleport" and history[-1][1] == 1, locale + " teleport id")
+	var fold_header: Button = ui.deck.groups.place_1.get_meta("head")
+	await _click(fold_header)
+	verify(not ui.deck.elements.place_1.is_visible_in_tree(), locale + " fold")
+	await _click(fold_header)
+	verify(ui.deck.elements.place_1.is_visible_in_tree(), locale + " unfold")
+	await _click(ui.deck._tab_buttons.photo)
+	var before_grid: bool = settings.grid
+	await _click(ui.deck.elements.grid)
+	verify(ui._grid.visible != before_grid, locale + " composition grid")
+	await _click(ui.deck.elements.screenshot_hires)
+	verify(history[-1][0]=="screenshot_hires", locale + " high-res callback")
+	ui.close()
+	await settle()
+	ui.prompt("ACTION_SELECT_FLOOR", {"floor":5})
+	await settle()
+	var prompt_box := ui._hint.get_global_rect()
+	verify(prompt_box.position.y > ui.ui_size.y * 0.8 and prompt_box.end.y < ui.ui_size.y * 0.95, locale + " keep elevator buttons clear")
+	if screenshots and locale == "zh_CN":
+		await take("zh_CN_target_prompt")
+	ui.prompt("ACTION_CALL_UP")
+	verify(ui._action.text == tr("ACTION_CALL_UP") and ui._hint.visible, locale + " prompt")
+	ui.toggle_pause()
+	await settle()
+	verify(not ui._hint.visible, locale + " paused prompt hidden")
+	ui.toggle_pause()
+	await settle()
+	verify(ui._hint.visible and ui._action.text == tr("ACTION_CALL_UP"), locale + " unchanged target restored")
+	ui.prompt("")
+	verify(not ui._hint.visible, locale + " prompt clear")
+	ui.show_loading("HANEOKA",0.3)
+	await settle()
+	ui.show_loading("HANEOKA",0.85)
+	verify(ui._load_label.text == "85%", locale + " loading progress")
+	await get_tree().create_timer(0.22,true,false,true).timeout
+	verify(is_equal_approx(ui._load_group.self_modulate.a, 1.), locale + " loading fade in")
+	if screenshots and locale == "ko":
+		await take(locale + "_load")
+	ui.close()
+	await settle(1)
+	verify(is_instance_valid(ui._outgoing), locale + " loading reveal begins")
+	ui.show_loading("TSUKINOMORI",0.65)
+	await settle()
+	verify(not is_instance_valid(ui._outgoing) and ui.mode == "loading", locale + " cancel previous reveal")
+	await get_tree().create_timer(0.21,true,false,true).timeout
+	ui.close()
+	await get_tree().create_timer(0.29,true,false,true).timeout
+	await settle()
+	verify(not is_instance_valid(ui._outgoing), locale + " release loading texture")
+
+
+func _first_edit(n: Node) -> LineEdit:
+	if n is LineEdit:
+		return n
+	for child in n.get_children():
+		var r := _first_edit(child)
+		if r:
+			return r
+	return null
+
+
+func loops(count: int) -> void:
+	for cycle in count:
+		settings.language = Ink.LANGUAGE_NAMES.keys()[cycle%4]
+		for tab in Deck.TABS:
+			ui.show_debug(tab)
+			await settle(2)
+		ui.show_pause()
+		await settle(2)
+		ui.close()
+		await settle(4)
+		history.clear()
+		var snapshot := {"cycle":cycle,"nodes":get_tree().get_node_count(),"orphans":Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT),"resources":Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),"memory":Performance.get_monitor(Performance.MEMORY_STATIC)}
+		if not close_mem.is_empty():
+			verify(snapshot.nodes == close_mem[0].nodes, "node count changed at loop " + str(cycle))
+			verify(snapshot.orphans == 0, "orphaned nodes at loop " + str(cycle))
+			verify(snapshot.resources == close_mem[0].resources, "resource count changed at loop " + str(cycle))
+		close_mem.append(snapshot)
+		print("LOOP ",snapshot)
